@@ -1,20 +1,36 @@
+---
+page_type: example
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - code: Jarvis-Docs/docs/jarvisplot/pub/gm95excess/GM95excess-total.yaml
+---
+
 # Example: GM95 Excess
 
-## Publication Note
+This example shows the figures of a published study of the 95 GeV excesses in the Georgi-Machacek model. Six scenes draw the same profile likelihood maps for six parts of the χ².
 
-`gm95excess` corresponds to the formal research work:
-"Unified interpretation of 95 GeV di-photon and di-tau Excesses in the Georgi-Machacek Model"
-by Qin Chang, Xiaokang Du (corresponding author), and Pengxuan Zhu.
+The scenes and the figures were made with Jarvis-PLOT 1.x in February 2026. This page keeps them as they were made.
 
-- ArXiv: [2509.26155](https://arxiv.org/abs/2509.26155)
+## The publication
+
+Qin Chang, Xiaokang Du and Pengxuan Zhu, "Unified interpretation of 95 GeV di-photon and di-tau Excesses in the Georgi-Machacek Model".
+
+- arXiv: [2509.26155](https://arxiv.org/abs/2509.26155)
 - INSPIRE-HEP: [record](https://inspirehep.net/arxiv/2509.26155)
-- Contact to us:
-    - Xiaokang Du ([xkdu@hnas.ac.cn](mailto:xkdu@hnas.ac.cn));
-    - Pengxuan Zhu([pengxuan.zhu@adelaide.edu.au](mailto:pengxuan.zhu@adelaide.edu.au)). 
+- Contacts:
+    - Xiaokang Du, corresponding author ([xkdu@hnas.ac.cn](mailto:xkdu@hnas.ac.cn))
+    - Pengxuan Zhu ([pengxuan.zhu@adelaide.edu.au](mailto:pengxuan.zhu@adelaide.edu.au))
 
-## YAML and Run
+## The scene files
 
-YAML files for direct access (put these 6 files under `docs/jarvisplot/pub/gm95excess/`):
+The six scenes are on this site. Each scene profiles one χ² column of the scan:
+
+- `total`: `X2tot`, the total χ².
+- `total-kappa`: `X2tot` and `X2kappa`.
+- `X295`: the χ² of the 95 GeV excesses.
+- `X2EW`: the χ² of the electroweak constraints.
+- `X2Higgs`: the χ² of the Higgs data.
+- `X2kappa`: the χ² of the Higgs coupling modifiers.
 
 <table class="gm95-yaml-table">
   <colgroup>
@@ -34,11 +50,29 @@ YAML files for direct access (put these 6 files under `docs/jarvisplot/pub/gm95e
   </tbody>
 </table>
 
-## Figure Gallery (All PNG) 
+The data of the scan is not on this site. Each `DataSet[].path` is an absolute path on the computer of the authors.
 
-Current **72 PNG**.
+## Run a scene
 
-Layout rule: 2 rows x 3 columns per observable. Click image to open PDF.
+1. Change `DataSet[].path` to your own data.
+2. Check the scene:
+
+    ```bash
+    jplot doctor GM95excess-total.yaml
+    ```
+
+3. Draw the figures:
+
+    ```bash
+    jplot GM95excess-total.yaml
+    ```
+
+!!! note "NOTE"
+    Jarvis-PLOT 2.1.13 can need changes to these scenes. Correct each key that `jplot doctor` reports. See [Plot Troubleshooting](../faq-troubleshooting.md).
+
+## Figure gallery
+
+The gallery has 72 PNG images. Each observable has two rows of three groups. Click an image to open it at full size.
 
 ### BRB0BRBXGamma
 
@@ -216,3 +250,8 @@ Layout rule: 2 rows x 3 columns per observable. Click image to open PDF.
   <thead><tr><th>X2EW</th><th>X2Higgs</th><th>X2kappa</th></tr></thead>
   <tbody><tr><td><a class="gm95-imglink" href="../gm95excess/X2EW/pmHmh_ProfLogL.png" target="_blank" rel="noopener"><img src="../gm95excess/X2EW/pmHmh_ProfLogL.png" alt="pmHmh" /></a></td><td><a class="gm95-imglink" href="../gm95excess/X2Higgs/pmHmh_ProfLogL.png" target="_blank" rel="noopener"><img src="../gm95excess/X2Higgs/pmHmh_ProfLogL.png" alt="pmHmh" /></a></td><td><a class="gm95-imglink" href="../gm95excess/X2kappa/pmHmh_ProfLogL.png" target="_blank" rel="noopener"><img src="../gm95excess/X2kappa/pmHmh_ProfLogL.png" alt="pmHmh" /></a></td></tr></tbody>
 </table>
+
+## Next steps
+
+- [Research Examples](../../examples/examples.md): the other examples.
+- [profile_2d](../figure-types/profile_2d.md): the profile figure of Jarvis-PLOT 2.1.13.

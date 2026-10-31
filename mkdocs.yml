@@ -17,9 +17,41 @@ extra_css:
 
 plugins:
   - search
+  # A retired or renamed page keeps its old URL: add `old/page.md: new/page.md`.
+  # Move the old file to archive/; tools/check_docs.py checks both sides.
+  - redirects:
+      redirect_maps:
+        core/utils.md: core/yaml_overview.md
+        package/summary.md: index.md
+        samplers/diver.md: samplers/index.md
+        jarvisplot/profiling-preprofiling-cache.md: jarvisplot/transforms.md
+        samplers/dnn.md: samplers/index.md
+        samplers/dream.md: samplers/index.md
+        samplers/dreamlite.md: samplers/index.md
+        samplers/ess.md: samplers/index.md
+        samplers/hmc.md: samplers/index.md
+        samplers/mala.md: samplers/index.md
+        samplers/nuts.md: samplers/index.md
+        samplers/robustam.md: samplers/index.md
+        samplers/tpmcmc.md: samplers/ptmcmc.md
+        samplers/nuisance-profile1d.md: samplers/nuisance.md
+        tutorial/cli.md: core/cli.md
 markdown_extensions:
   - pymdownx.arithmatex:
       generic: true
+  # NOTE / CAUTION / WARNING notices and the page-format helpers of the writing standard:
+  # https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Docs/WRITING_STANDARD.md
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - attr_list
+  - md_in_html
+  - def_list
+  - tables
+  - toc:
+      permalink: true
 extra_javascript:
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
 validation:
@@ -27,34 +59,122 @@ validation:
     omitted_files: ignore
 nav:
   - Home: index.md
-  - YAML Basics:
-      - Practical YAML Introduction: yaml/yaml_introduction.md
-  - Quick Start:
+  - Getting Started:
       - Installation: tutorial/Installation.md
-      - First Scan (EggBox): tutorial/Common_workflow.md
-      - Command Line Tools: tutorial/cli.md
-      - First Module (EggBox): tutorial/eggbox.md
-  - Jarvis-HEP:
-      - Task YAML Structure: core/yaml_overview.md
-      - Sampler Summary: core/samplers.md
-      - Scan Parameters: core/variables.md
+      - "Quick Start: Your First Scan": tutorial/Common_workflow.md
+      - Core Concepts: tutorial/concepts.md
+      - Your First Calculator: tutorial/eggbox.md
+      - YAML Primer: yaml/yaml_introduction.md
+  - The Task Card:
+      - The Task Card: core/yaml_overview.md
+      - Expressions and Tokens: core/symbol.md
+      - The Sampling Block: core/samplers.md
+      - Variables: core/variables.md
       - LogLikelihood: core/likelihood.md
+      - EnvReqs: core/environment.md
+      - Validate a Task Card: core/validation.md
+  - Workflow Backends:
+      - Commands and the Workflow: core/workflow.md
       - Calculators: core/calculator.md
-      - Library Dependencies: core/library.md
-      - Operas: core/operas.md
-      - Environment Requirements: core/environment.md
-      - Symbolic Expressions: core/symbol.md
-      - I/O Formats: core/io_summary.md
-      - Utils: core/utils.md
-      - Core CLI Reference: core/cli.md
-  - Samplers:
-      - Core Samplers: samplers/index.md
-      - Nuisance Samplers: samplers/nuisance.md
-  - Jarvis-PLOT:
-      - Plotting Overview: jarvisplot/jarvisplot.md
-      - Figure Gallery: jarvisplot/gallery.md
-  - Jarvis-Operas:
-      - Operas Overview: package/jarvis-operas.md
+      - File Formats (Jarvis-Portal): core/io_summary.md
+      - LibDeps: core/library.md
+  - Operas:
+      - Operas in the Task Card: core/operas.md
+      - Jarvis-Operas: package/jarvis-operas.md
       - Function Catalog: package/functions.md
-  - Research Examples:
-      - Published Research Using Jarvis: examples/examples.md
+      - Units: package/units.md
+  - Samplers:
+      - Choosing a Sampler: samplers/index.md
+      - Random: samplers/random.md
+      - Grid: samplers/grid.md
+      - CSV: samplers/csv.md
+      - Bridson: samplers/bridson.md
+      - AdaptiveBridson: samplers/adaptivebridson.md
+      - ToyMCMC: samplers/toymcmc.md
+      - MCMC: samplers/mcmc.md
+      - AMMCMC: samplers/ammcmc.md
+      - DRAM: samplers/dram.md
+      - EnsembleMCMC: samplers/ensemblemcmc.md
+      - DEMCMC: samplers/demcmc.md
+      - PTMCMC: samplers/ptmcmc.md
+      - PTEnsemble: samplers/ptensemble.md
+      - MultiNest: samplers/multinest.md
+      - Dynesty: samplers/dynesty.md
+      - SliceMCMC: samplers/slicemcmc.md
+      - External Samplers: samplers/external.md
+      - Nuisance Parameters: samplers/nuisance.md
+  - Running and Outputs:
+      - Command-Line Reference: core/cli.md
+      - Check a Calculator Module: running/check.md
+      - The AI Agent Interface: running/agent.md
+      - Standalone Projects: running/project.md
+      - Checkpoint and Resume: running/checkpoint.md
+      - Scan Outputs: running/outputs.md
+      - Monitor and Stop a Scan: running/monitoring.md
+      - Logs: running/logging.md
+  - Plotting with Jarvis-PLOT:
+      - Jarvis-PLOT Overview: jarvisplot/jarvisplot.md
+      - Plot Quick Start: jarvisplot/quickstart.md
+      - The Plot Scene: jarvisplot/yaml-schema.md
+      - DataSet: jarvisplot/dataset.md
+      - Figures and Layers: jarvisplot/figures-layers.md
+      - Coordinates and Expressions: jarvisplot/coordinates-expressions.md
+      - Functions and Interpolators: jarvisplot/functions-interpolators.md
+      - Axes: jarvisplot/axes-rect-ternary.md
+      - Transforms: jarvisplot/transforms.md
+      - Figure Types:
+          - Figure Types: jarvisplot/figure-types.md
+          - posterior_2d: jarvisplot/figure-types/posterior_2d.md
+          - profile_2d: jarvisplot/figure-types/profile_2d.md
+      - Style Cards and Fonts: jarvisplot/style.md
+      - Plot Methods:
+          - Plot Methods: jarvisplot/methods.md
+          - bar: jarvisplot/methods/bar.md
+          - barh: jarvisplot/methods/barh.md
+          - contour: jarvisplot/methods/contour.md
+          - contourf: jarvisplot/methods/contourf.md
+          - corrplot: jarvisplot/methods/corrplot.md
+          - dynesty_runplot: jarvisplot/methods/dynesty_runplot.md
+          - errorbar: jarvisplot/methods/errorbar.md
+          - fill: jarvisplot/methods/fill.md
+          - fill_between: jarvisplot/methods/fill_between.md
+          - fill_betweenx: jarvisplot/methods/fill_betweenx.md
+          - hist: jarvisplot/methods/hist.md
+          - hist2d: jarvisplot/methods/hist2d.md
+          - imshow: jarvisplot/methods/imshow.md
+          - jpcontour: jarvisplot/methods/jpcontour.md
+          - jpcontourf: jarvisplot/methods/jpcontourf.md
+          - jpfield: jarvisplot/methods/jpfield.md
+          - pcolor: jarvisplot/methods/pcolor.md
+          - pcolormesh: jarvisplot/methods/pcolormesh.md
+          - plot: jarvisplot/methods/plot.md
+          - quiver: jarvisplot/methods/quiver.md
+          - scatter: jarvisplot/methods/scatter.md
+          - stairs: jarvisplot/methods/stairs.md
+          - step: jarvisplot/methods/step.md
+          - tricontour: jarvisplot/methods/tricontour.md
+          - tricontourf: jarvisplot/methods/tricontourf.md
+          - tripcolor: jarvisplot/methods/tripcolor.md
+          - tripcolor_axes: jarvisplot/methods/tripcolor_axes.md
+          - triplot: jarvisplot/methods/triplot.md
+          - voronoi: jarvisplot/methods/voronoi.md
+          - voronoif: jarvisplot/methods/voronoif.md
+      - Plot Recipes: jarvisplot/recipes.md
+      - jplot Commands: jarvisplot/cli.md
+      - Plot Troubleshooting: jarvisplot/faq-troubleshooting.md
+      - Gallery: jarvisplot/gallery.md
+  - Advanced:
+      - Distributed Runtime: advanced/distributed.md
+      - Performance: advanced/performance.md
+      - Reproducibility: advanced/reproducibility.md
+  - Reference:
+      - Glossary: reference/glossary.md
+      - Troubleshooting: reference/troubleshooting.md
+      - Citing Jarvis and the PDF Manual: reference/citing.md
+      - Research Examples:
+          - Research Examples: examples/examples.md
+          - CEPC: jarvisplot/pub/cepc.md
+          - EggBox Dynesty: jarvisplot/pub/eggbox.md
+          - GM95 Excess: jarvisplot/pub/gm95excess.md
+          - HinoLLP: jarvisplot/pub/hinollp.md
+          - SUSYRun2 (EWMSSM): jarvisplot/pub/susy-ewmssm.md

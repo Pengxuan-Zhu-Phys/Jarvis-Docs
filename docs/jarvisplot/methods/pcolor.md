@@ -1,39 +1,27 @@
-# `pcolor`
+---
+page_type: catalog
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - cmd: jplot man pcolor
+  - cmd: jplot cap methods --json
+  - tex: 46-plot-layers
+---
 
-Render a 2D scalar field as a pseudocolor plot. Functionally similar to
-[`pcolormesh`](pcolormesh.md) but slower; prefer `pcolormesh` unless you specifically need
-`pcolor` semantics.
+# pcolor
 
-**Matplotlib:** [`Axes.pcolor`](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.pcolor.html).
-The `x`/`y`/`z` coordinates are forwarded to Matplotlib as a regular grid.
+Draws a colour map on a regular grid, as `pcolormesh` does, with a different Matplotlib function.
 
-**Axes:** rectangular (`ax`).
+- Function: the Matplotlib function `Axes.pcolor`. `style` takes its keyword arguments.
+- Axes families: `any`, `rect`.
+- Required coordinates: `x`, `y`, `z`.
+- Optional coordinates: none.
 
-## Coordinates
-
-| Key | Required | Meaning |
-|-----|:--------:|---------|
-| `x` | **yes** | Grid x edges/centers |
-| `y` | **yes** | Grid y edges/centers |
-| `z` | **yes** | Scalar value per cell |
-
-## Style
-
-| Key | Type | Purpose |
-|-----|------|---------|
-| `cmap` | string | Colormap |
-| `vmin` / `vmax` | float | Color scale limits |
-| `edgecolors` | color | Cell edge color |
-| `alpha` | 0–1 | Opacity |
-
-Any other `Axes.pcolor` keyword is also accepted.
+!!! warning "CAUTION"
+    In Jarvis-PLOT 2.1.13, a `pcolor` layer stops the figure with `pcolor() takes 1 or 3 positional arguments but 0 were given`. Use [pcolormesh](pcolormesh.md) with the same coordinates.
 
 ## Notes
 
-- For density and profile maps, [`pcolormesh`](pcolormesh.md) is the recommended renderer —
-  it is faster and includes built-in gridding for scattered input. Reach for `pcolor` only
-  when you already have a regular grid and need its exact behavior.
+- `pcolormesh` is faster for a large grid.
+- Do not put `lim` or `scale` in `coordinates`. Set the range in `frame`.
 
----
-
-See also: [Plot Methods index](../methods.md) · [`pcolormesh`](pcolormesh.md)
+See [Plot Methods](../methods.md) for the rules of all methods.

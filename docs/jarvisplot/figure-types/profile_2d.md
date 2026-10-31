@@ -1,140 +1,76 @@
-# `profile_2d`
-
-Render a 2D profile-likelihood (or profile-χ²) map: the samples are reduced onto a grid by
-taking the best value per bin, then drawn as a heatmap, optionally with credible-region
-contours. This is the standard frequentist 2D panel.
-
-It is an [encapsulated figure type](../figure-types.md): set `type: profile_2d` on a figure
-and Jarvis-PLOT builds the layers for you.
-
-## What it expands to
-
-You make three orthogonal choices — **how to reduce**, **how to render**, and **whether to
-draw credible regions**:
-
-```
-Layer 1  profile transform → reduced points
-Layer 2  pcolormesh (interp: true or method: grid)  OR  voronoi cells (interp: false)
-Layer 3  contour            ← credible region, if requested
-+ extra_layers (yours)
-```
-
-## Required keys
-
-| Key | Meaning |
-|-----|---------|
-| `data` | DataSet name (or list → concatenated) |
-| `x`, `y` | Axis coordinates `{expr, lim, scale, label}` |
-| `z` | The quantity to profile, e.g. `{expr: LogL, label: "..."}` |
-
-## Type-specific keys
-
-| Key | Default | Purpose |
-|-----|---------|---------|
-| `method` | `bridson` | Reduction grid: `bridson` (quasi-uniform) or `grid` (uniform bins) |
-| `bins` | `100` | Reduction resolution |
-| `objective` | `max` | Per-bin reducer: `max`, `min`, `mean` |
-| `interp` | `true` | `true` → smooth `pcolormesh`; `false` → `voronoi` cells |
-| `grid` | `500` | Interpolation grid size (when `interp: true`) |
-| `grid_points` | `rect` | Reduction geometry: `rect` or `ternary` |
-| `seed` | `null` | RNG seed (for `bridson`) |
-| `credible_region` | **off** | Credible-region contours (see below) |
-| `colorbar` | see [common](../figure-types.md#colorbar-block) | Default label = the `z` label, `vmin` = `auto` |
-
-Plus the [common keys](../figure-types.md#common-keys): `name`, `style_card`, `frame`,
-`extra_layers`.
-
-<aside>
-ℹ️
-<strong>Reduce vs. render</strong>
-
-<code>method</code> chooses how points are <strong>reduced</strong>
-(<code>bridson</code>/<code>grid</code>); <code>interp</code> chooses how the result is
-<strong>rendered</strong> (smooth <code>pcolormesh</code> vs. <code>voronoi</code> cells). They
-are independent — e.g. <code>method: bridson</code> + <code>interp: false</code> draws Voronoi
-cells over quasi-uniform support points.
-
-</aside>
-
-## `credible_region`
-
-Off by default. Provide a block to overlay contours. Choose either statistical `sigma` levels
-or explicit `levels`:
-
-```yaml
-credible_region:
-  sigma: [1, 2]        # σ levels → profile-likelihood contours
-  ndof: 2              # chi-square degrees of freedom (default 2)
-  colors: [black, white]
-  linewidths: [0.2, 0.2]
-```
-
-```yaml
-credible_region:
-  levels: [-10, -5]    # explicit z levels instead of sigma
-  colors: [black]
-```
-
-## Examples
-
-### Minimal
-
-Defaults to `bridson` reduction with smooth interpolation; a colorbar appears automatically.
-
-```yaml
-- name: XY_profLogL
-  type: profile_2d
-  data: my_samples
-  x: {expr: xx, lim: [0.1, 5], scale: log, label: "$x$"}
-  y: {expr: yy, lim: [0, 5], label: "$y$"}
-  z: {expr: LogL, label: "$\\log\\mathcal{L}$"}
-```
-
-### Full — explicit reduction, credible region, custom colorbar
-
-```yaml
-- name: XY_profLogL
-  type: profile_2d
-  data: [df_samples_0, df_samples_1]
-  x: {expr: xx, lim: [0.1, 5], scale: log, label: "$x$"}
-  y: {expr: yy, lim: [0, 5], label: "$y$"}
-  z: {expr: LogL, label: "$\\log\\mathcal{L}$"}
-
-  method: bridson
-  bins: 150
-  objective: max
-  interp: true
-  grid: 500
-
-  colorbar: {cmap: jarvis_rainbow2_r, vmin: -50, vmax: 0}
-
-  credible_region:
-    sigma: [1, 2]
-    colors: [black, white]
-    linewidths: [0.3, 0.3]
-    ndof: 2
-```
-
-### Voronoi-cell rendering
-
-```yaml
-- name: XY_profLogL_cells
-  type: profile_2d
-  data: my_samples
-  x: {expr: xx, lim: [0, 1.4], label: "$x$"}
-  y: {expr: yy, lim: [0, 1.4], label: "$y$"}
-  z: {expr: LogL, label: "$\\log\\mathcal{L}$"}
-  interp: false            # render reduced points directly as Voronoi cells
-```
-
-## Notes
-
-- Use `objective: max` for a log-likelihood (profile the maximum), `objective: min` for a χ²
-  (profile the minimum).
-- `sigma` + `ndof` produce proper profile-likelihood thresholds; use `levels` when you want
-  exact z values instead.
-- To see the exact layers this expands to, run with [`--debug`](../cli.md).
-
+---
+page_type: reference
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - tex: 48-plot-figure-types
+  - cmd: jplot template -h
 ---
 
-See also: [Figure Types index](../figure-types.md) · [`posterior_2d`](posterior_2d.md) · [`profile` transform](../transforms.md#profile) · [`voronoi`](../methods/voronoi.md) · [`pcolormesh`](../methods/pcolormesh.md)
+# profile_2d
+
+The type `profile_2d` shows where an objective, for example `LogL`, is high, with the other parameters free. It makes a profile with the transform `profile`, interpolates it on a grid, and draws it as a colour map.
+
+`posterior_2d` needs a `weight`. `profile_2d` needs an objective `z`. This is the difference between the two map types.
+
+## Keys
+
+| Slot | Required | Default | Meaning |
+| --- | --- | --- | --- |
+| `data` | yes | | The name of a `DataSet` entry |
+| `x`, `y` | yes | | A column name, or a block with `expr`, `lim`, `scale` and `label` |
+| `z` | yes | | The objective |
+| `style` | yes | | The style cards, for example `[a4paper_2x1, rectcmap]` |
+| `method` | no | `bridson` | `bridson` or `grid`, the methods of the transform `profile`. `cell` and `voronoi` are `bridson` without interpolation. `mesh`, `heatmap` and `pcolormesh` are `grid` |
+| `interp` | no | on | `false` stops the interpolation. A block changes one setting, for example `{grid: 300}` |
+| `bins`, `objective`, `grid_points`, `fill_empty`, `empty_value` | no | | The keys of the transform `profile`. The transform calls `bins` `bin`. See [Transforms](../transforms.md#profile) |
+| `credible_region` | no | no contours | Contours at the confidence levels of the profile. Also `contour` |
+| `colorbar`, `extra_layers`, `frame` | no | | As for [posterior_2d](posterior_2d.md) |
+
+The values of `credible_region`:
+
+| Value | Contours |
+| --- | --- |
+| `{sigma: [1, 2], ndof: 2}` | 1σ and 2σ for two degrees of freedom |
+| `{levels: [...]}` | At the values that you write |
+| `true` | The same as `sigma: [1, 2]` |
+
+## Example
+
+```yaml
+Figures:
+  - name: eggbox_profile
+    type: profile_2d
+    style: [a4paper_2x1, rectcmap]
+    data: samples
+    x: {expr: x, lim: [0, 5]}
+    y: {expr: y, lim: [0, 5]}
+    z: {expr: LogL}
+    credible_region: {sigma: [1, 2], ndof: 2}
+```
+
+## What the type writes
+
+`jplot config expand <scene> --figure eggbox_profile` shows three layers:
+
+1. `_profile_bridson` runs `profile` (`method: bridson`, `bin: 100`, `objective: max`). It draws nothing and publishes the profile points with `share_data`.
+2. `_profile_interp` puts the profile points on a 500 × 500 grid with `make_interp_2d`, and draws the grid with `pcolormesh`. It uses `nan_policy: ignore` and `boundary: clamp`, so the map has no white frame and no white patch.
+3. `_credible_region` draws the contours with `contour` and `contour_mode: profile_likelihood`. This layer is there only with `credible_region`.
+
+## Empty cells
+
+With `method: grid` and `interp: false`, Jarvis-PLOT draws each cell as it is. A cell with no sample stays white. With `method: grid` only, Jarvis-PLOT interpolates over the empty cells.
+
+!!! warning "CAUTION"
+    `bins` sets the number of cells of the profile. More cells do not fill a hole. More cells give more empty cells. For a few thousand points, start with the default 100 and decrease it if the map has holes.
+
+!!! danger "WARNING"
+    The interpolation fills a region where the scan has no point. The map looks complete, but it shows values that no sample gave. To see the real coverage, draw the map one time with `method: grid` and `interp: false`.
+
+## Failure modes
+
+| Symptom | Cause | Remedy |
+| --- | --- | --- |
+| A required slot is missing | No `z` | Add `z`. For a weighted scan, use [posterior_2d](posterior_2d.md) |
+| Many white cells | `method: grid`, `interp: false` and too many `bins` | Decrease `bins`, or turn the interpolation on |
+| No contours | No `credible_region` | Add `credible_region: true` |
+| The colour range does not change | `vmin` or `vmax` in the style of a layer | Write the range in `frame.axc.color` |

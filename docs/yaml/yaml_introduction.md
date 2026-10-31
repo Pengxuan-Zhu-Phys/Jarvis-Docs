@@ -1,238 +1,131 @@
-# Practical Introduction to YAML Format
-
-*Author: Pengxuan Zhu*
-
+---
+page_type: tutorial
+applies_to: Jarvis-HEP 2.1.2
+sources:
+  - tex: 05-task-yaml
+  - cmd: Jarvis validate -h
+  - code: Jarvis-HEP/jarvishep2/cardload/yaml_loader.py
+  - code: Jarvis-HEP/jarvishep2/cardload/task_config.py
 ---
 
-This document provides a **short, practical introduction to YAML** for users who are not familiar with the format. This document assumes no prior knowledge of YAML.
-It is intended to help you read and write YAML files correctly before using them to configure Jarvis-HEP. 
+# YAML Primer
 
-YAML is a human-readable data-serialization format commonly used for configuration files.
+This page is for a user who has not written YAML before. A task card is a YAML file, so you must read and write YAML to use Jarvis-HEP. At the end, you can write mappings, lists and values, and you can find the five common mistakes. The work takes about 20 minutes.
 
----
+YAML is a text format for data. Indentation shows the structure. Jarvis-HEP reads each task card with a safe YAML loader (a PyYAML `SafeLoader` that also rejects duplicate keys).
 
-## What Is YAML?
+## Before you start
 
-YAML stands for **“YAML Ain’t Markup Language”**.
-It is designed to be:
+- Use a text editor that inserts spaces when you press the Tab key. YAML does not accept tab characters for indentation.
+- Jarvis-HEP is installed, so you can check a file:
 
-- Easy to read and write
-- Indentation-based
-- Friendly to version control systems
+    ```bash
+    Jarvis validate -h
+    ```
 
-YAML is often used as an alternative to JSON or XML for configuration purposes.
+## Write a mapping
 
----
+A *mapping* is a set of `key: value` pairs. Put one space after the colon.
 
-## Core Syntax Rules
+1. Write a mapping with one key:
 
-### 1. Indentation Matters
+    ```yaml
+    Scan:
+      name: quickstart
+    ```
 
-YAML uses **indentation to represent structure**.
-Spaces define hierarchy.
+2. Indent a child key with spaces. Use the same number of spaces for all keys at the same level. Two spaces is the convention in Jarvis-HEP cards.
 
-- Use **spaces**, not tabs
-- Be consistent (commonly 2 or 4 spaces)
+`Scan` is a key whose value is another mapping. `name` is a key in that mapping. In Python, this file is `{"Scan": {"name": "quickstart"}}`.
 
-**Correct**
-```yaml
-parent:
-  child:
-    key: value
-```
+## Write a list
 
-**Incorrect**
-```yaml
-parent:
- child:
-    key: value
-```
+A *list* has one item on each line. Each item starts with `-` and a space.
 
----
+1. Write a list of mappings. Each item has its own keys:
 
-### 2. Key–Value Pairs
+    ```yaml
+    Variables:
+      - name: x
+        distribution: {type: Flat, parameters: {min: 0.0, max: 1.0}}
+      - name: y
+        distribution: {type: Flat, parameters: {min: 0.0, max: 1.0}}
+    ```
 
-A basic YAML element is a key–value pair:
+2. Indent the keys of an item to the column of the first key after `-`.
 
-```yaml
-key: value
-```
+The text in braces `{ }` is a *flow mapping*: a mapping on one line. `{min: 0.0, max: 1.0}` is the same as two indented lines. A flow list uses brackets: `[x, y]`.
 
-Keys are strings.
-Values can be strings, numbers, booleans, lists, or mappings.
+## Write values
 
----
-
-### 3. Lists
-
-Lists are written using hyphens (`-`), equivalent to the List object in Python: 
+YAML gives each value a type:
 
 ```yaml
-items:
-  - apple
-  - orange
-  - banana
+count: 20          # integer
+ratio: 0.5         # float
+enabled: true      # boolean
+label: first scan  # string
+version: "1.0"     # string, because of the quotes
+empty: {}          # empty mapping
 ```
 
-Lists of mappings are also common, equivalent to the Dict object in Python:
+A `#` starts a comment. YAML ignores the rest of the line.
+
+## Quote special text
+
+Some characters have a special meaning at the start of a YAML value. Put the value in double quotes if it starts with `&`, `@`, `*`, `!`, `%`, `{`, `[` or a quote.
+
+These values in a task card need quotes:
 
 ```yaml
-users:
-  - name: Alice
-    role: admin
-  - name: Bob
-    role: user
+path: "&J/deps/EggBox"          # & starts a YAML anchor
+input: "@Sdir/input.json"       # @ is reserved in YAML
+expression: "LogGauss(z, 100, 10)"
 ```
 
----
+Also quote a value that contains `: ` or ` #`. Quotes do no harm on other strings, so quote each expression.
 
-### 4. Strings and Quoting
+## Find mistakes
 
-Most strings do **not** require quotes.
+Run `Jarvis validate` after each change. It reads the card and reports problems. It does not start a scan.
+
+```bash
+Jarvis validate quickstart.yaml
+```
+
+These are the common mistakes and the codes that `Jarvis validate` reports:
+
+| Mistake | Example | Code |
+| --- | --- | --- |
+| A tab character in the indentation | `<Tab>seed: 7` | `JV2-YAML-001` |
+| No space after the colon | `Method:Random` | `JV2-YAML-001` |
+| The same key two times in one mapping | two `name:` lines under `Scan` | `JV2-YAML-003` |
+| A curly quote or other non-ASCII character | `“z”` copied from a chat window | `JV2-ENC-001` |
+| A word that YAML reads as a boolean | `name: yes` | `JV2-SCH-001` |
+
+!!! danger "WARNING"
+    Quote the words `yes`, `no`, `on` and `off` when you mean text. YAML reads them as `true` or `false`. If the key accepts a boolean, the card is valid and the value is wrong.
+
+## Reuse a block
+
+An *anchor* `&name` marks a value. An *alias* `*name` repeats it. This fragment gives `y` the same distribution as `x`:
 
 ```yaml
-name: example
-path: /tmp/data
+Variables:
+  - name: x
+    distribution: &unit {type: Flat, parameters: {min: 0.0, max: 1.0}}
+  - name: y
+    distribution: *unit
 ```
 
-Use quotes when:
-- The string contains special characters
-- The value could be misinterpreted
+A YAML merge key `<<: *name` copies a mapping. A key that you write next to the merge replaces the copied key.
 
-```yaml
-expression: "a > b"
-version: "1.0"
-```
+## What happened
 
----
+You wrote the three YAML structures that a task card uses: mappings, lists and values. Jarvis-HEP loads a card in five layers: parse, character check, defaults, schema and contracts. The first failing layer tells you the kind of fix. A `JV2-YAML-*` code is a syntax problem. A `JV2-SCH-*` code is a wrong key or type.
 
-### 5. Numbers and Booleans
+## Next steps
 
-YAML automatically interprets numbers and booleans.
-
-```yaml
-count: 10
-ratio: 0.5
-enabled: true
-disabled: false
-```
-
-Avoid quoting numbers unless they must be treated as strings.
-
----
-
-### 6. Comments
-
-Comments start with `#`.
-
-```yaml
-# This is a comment
-key: value  # Inline comment
-```
-
-Comments are ignored by the parser.
-
----
-
-## Common Mistakes
-
-### ❌ Using Tabs
-
-```yaml
-key:
-\tchild: value
-```
-
-Tabs are not allowed. Always use spaces.
-
----
-
-### ❌ Inconsistent Indentation
-
-```yaml
-key:
-  child1: value
-   child2: value
-```
-
-Even a single extra space changes the structure.
-
----
-
-### ❌ Missing Spaces After Colon
-
-```yaml
-key:value
-```
-
-Correct form:
-
-```yaml
-key: value
-```
-
----
-
-### ❌ Ambiguous Values
-
-```yaml
-yes: no
-on: off
-```
-
-These may be interpreted as booleans in YAML 1.1.
-Use explicit values or quotes if unsure.
-
----
-
-## Useful Features (Optional)
-
-### Anchors and Aliases
-
-YAML supports reusable blocks using anchors (`&`) and aliases (`*`).
-
-```yaml
-defaults: &defaults
-  timeout: 10
-  retries: 3
-
-task1:
-  <<: *defaults
-  name: task_one
-```
-
-This reduces duplication in large configuration files.
-
----
-
-## How to Validate YAML
-
-Before using a YAML file, it is strongly recommended to validate it.
-
-Options include:
-- Online validators (e.g. yamllint)
-- Command-line tools
-- Parsing the file in Python using `yaml.safe_load`
-
----
-
-## Recommended References
-
-- [YAML Official Specification](https://yaml.org/spec/)
-
-- [YAML Tutorial (Learn X in Y Minutes)](https://learnxinyminutes.com/docs/yaml/)
-
-- [PyYAML Documentation](https://pyyaml.org/wiki/PyYAMLDocumentation)
-
-These resources provide deeper explanations and advanced usage examples.
-
----
-
-## Summary
-
-- YAML is indentation-based and human-readable
-- Consistent spacing is critical
-- Start simple and validate often
-- When in doubt, prefer clarity over brevity
-
-Now, you can proceed to the Jarvis-HEP tutorial.
+- [Quick Start: Your First Scan](../tutorial/Common_workflow.md) runs a complete card.
+- [The Task Card](../core/yaml_overview.md) lists the root keys of a card.
+- [Validate a Task Card](../core/validation.md) explains the validation report and its codes.

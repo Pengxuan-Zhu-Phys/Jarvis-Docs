@@ -1,30 +1,47 @@
-# `tripcolor_axes`
-
-The same as [`tripcolor`](tripcolor.md), but the triangulation is **always** performed in
-axes-fraction space. Use it when you want to guarantee axes-space geometry regardless of other
-settings.
-
-**Matplotlib:** [`Axes.tripcolor`](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.tripcolor.html)
-(triangulated in axes coordinates).
-
-**Axes:** rectangular (`ax`) and ternary (`axtri`).
-
-## Coordinates
-
-Same as [`tripcolor`](tripcolor.md#coordinates): `x`, `y`, `z` (or `left`/`right`/`bottom`
-on a ternary axis).
-
-## Style
-
-Same as [`tripcolor`](tripcolor.md#style) — `cmap`, `vmin`, `vmax`, `shading`, `alpha`,
-`zorder`. The `space` key is not needed (axes space is forced).
-
-## When to use it
-
-Plain `tripcolor` already defaults to axes-space triangulation. Reach for `tripcolor_axes`
-only when you want that behavior pinned explicitly (for example, to be robust against a
-`space: data` default coming from a style card).
-
+---
+page_type: catalog
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - cmd: jplot man tripcolor_axes
+  - cmd: jplot cap methods --json
+  - tex: 46-plot-layers
 ---
 
-See also: [Plot Methods index](../methods.md) · [`tripcolor`](tripcolor.md)
+# tripcolor_axes
+
+Gives each triangle of the mesh a colour, as `tripcolor` does, with smooth shading by default.
+
+- Function: a Jarvis-PLOT variant of `tripcolor`.
+- Axes families: `any`, `tri`.
+- Required coordinates: `x`, `y`, `z`.
+- Optional coordinates: none.
+
+## Example
+
+The example reads `data/points.csv` of the [Plot Quick Start](../quickstart.md). Add this data set and this figure to the scene:
+
+```yaml
+DataSet:
+  - {name: samples, path: data/points.csv, type: csv}
+```
+
+```yaml
+Figures:
+  - name: ex_tripcolor_axes
+    style: [a4paper_2x1, rectcmap]
+    frame: {ax: {xlim: [0, 5], ylim: [0, 5]}}
+    layers:
+      - name: mesh
+        data: [{source: samples}]
+        axes: ax
+        method: tripcolor_axes
+        coordinates: {x: {expr: x}, y: {expr: y}, z: {expr: LogL}}
+```
+
+![The example figure of tripcolor_axes](../gallery/ex_tripcolor_axes.png)
+
+## Notes
+
+- Do not put `lim` or `scale` in `coordinates`. Set the range in `frame`.
+
+See [Plot Methods](../methods.md) for the rules of all methods.

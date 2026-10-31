@@ -1,50 +1,51 @@
-# `triplot`
+---
+page_type: catalog
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - cmd: jplot man triplot
+  - cmd: jplot cap methods --json
+  - tex: 46-plot-layers
+---
 
-Draw the triangulation mesh itself — the edges (and optionally nodes) connecting a set of
-scattered points. Useful for inspecting how `tri*` methods triangulate your data.
+# triplot
 
-**Matplotlib:** [`Axes.triplot`](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.triplot.html).
+Draws the edges of the mesh of triangles that joins the points.
 
-**Axes:** rectangular (`ax`) and ternary (`axtri`).
-
-## Coordinates
-
-| Key | Required | Meaning |
-|-----|:--------:|---------|
-| `x` | **yes**¹ | Point x |
-| `y` | **yes**¹ | Point y |
-
-¹ On a ternary axis use `left` / `right` / `bottom` instead of `x` / `y`.
-
-## Style
-
-| Key | Type | Purpose |
-|-----|------|---------|
-| `color` | color | Edge (and marker) color |
-| `linewidth` / `lw` | float | Edge width |
-| `linestyle` | string | Edge style |
-| `marker` | string | Node marker (omit for edges only) |
-| `alpha` | 0–1 | Opacity |
-| `zorder` | number | Draw order |
-
-Any other `Axes.triplot` keyword is also accepted.
+- Function: the Matplotlib function `Axes.triplot`. `style` takes its keyword arguments.
+- Axes families: `any`, `tri`.
+- Required coordinates: `x`, `y`.
+- Optional coordinates: none.
 
 ## Example
 
+The example reads `data/points.csv` of the [Plot Quick Start](../quickstart.md). Add this data set and this figure to the scene:
+
 ```yaml
-- name: mesh
-  data:
-    - source: df
-  axes: ax
-  method: triplot
-  coordinates:
-    x: {expr: xx}
-    y: {expr: yy}
-  style:
-    color: gray
-    linewidth: 0.3
+DataSet:
+  - {name: samples, path: data/points.csv, type: csv}
 ```
 
----
+```yaml
+Figures:
+  - name: ex_triplot
+    style: [a4paper_2x1, rect]
+    frame: {ax: {xlim: [0, 5], ylim: [0, 5]}}
+    layers:
+      - name: edges
+        data:
+          - source: samples
+            transform:
+              - filter: "LogL > -2"
+        axes: ax
+        method: triplot
+        coordinates: {x: {expr: x}, y: {expr: y}}
+        style: {color: "#888888", linewidth: 0.3}
+```
 
-See also: [Plot Methods index](../methods.md) · [`tripcolor`](tripcolor.md) · [`tricontour`](tricontour.md)
+![The example figure of triplot](../gallery/ex_triplot.png)
+
+## Notes
+
+- Do not put `lim` or `scale` in `coordinates`. Set the range in `frame`.
+
+See [Plot Methods](../methods.md) for the rules of all methods.

@@ -1,296 +1,152 @@
-# Command Line Tools
+---
+page_type: operations
+applies_to: Jarvis-HEP 2.1.2
+sources:
+  - tex: 33-cli
+  - cmd: Jarvis -h
+  - cmd: Jarvis run -h
+  - cmd: Jarvis check -h
+  - cmd: Jarvis validate -h
+  - cmd: Jarvis monitor -h
+  - cmd: Jarvis kill -h
+  - cmd: Jarvis download-manual -h
+  - code: Jarvis-HEP/jarvishep2/cli/run.py
+---
 
-This page explains the command-line entry points in the Jarvis ecosystem.
+# Command-Line Reference
 
-For most users, the main command is `Jarvis`.
-
-## 1. Jarvis-HEP CLI
-
-`Jarvis` is the command-line entry point for Jarvis-HEP.
-
-## Quick Reference
-
-| Task | Command | What it does |
-| --- | --- | --- |
-| Run a scan | `Jarvis /path/to/task.yaml` | execute the full scan workflow defined in one YAML card |
-| Convert HDF5 to CSV | `Jarvis /path/to/task.yaml --convert` | convert the current database snapshot into CSV using the schema rules |
-| Generate plot config | `Jarvis /path/to/task.yaml --plot` | generate a Jarvis-PLOT YAML from a Jarvis-HEP task |
-| Monitor a running job | `Jarvis /path/to/task.yaml --monitor` | open the real-time monitor for the current job |
-| Create a fresh workspace | `Jarvis --mkproject MyProject` | create a standalone project scaffold |
-| Print version info | `Jarvis --version` | print the version banner and resource links |
-| Show help | `Jarvis --help` | show the CLI help text |
-
-## Basic Usage
-
-### Run A Normal Scan
+`Jarvis` is one command with subcommands. Each call has the same shape:
 
 ```bash
-Jarvis /path/to/project/bin/task.yaml
+Jarvis <command> <card>.yaml [options]
 ```
 
-This is the default mode. Jarvis-HEP will:
+- `Jarvis -h` shows all commands in seven groups.
+- `Jarvis <command> -h` shows the arguments and options of one command.
 
-- load and validate the YAML card
-- prepare the runtime directories
-- initialize the sampler
-- build the workflow
-- run the scan
-- write outputs to `SAMPLE/`, `LOG/`, and `DATABASE/`
+The same task card goes to each command. You do not keep a test copy of a card. All Jarvis command-line tools follow one design for help, versions, errors, exit codes and JSON output. The [Jarvis CLI design](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Ecosystem/JARVIS_CLI_DESIGN.md) gives the rules.
 
-### Create A Project Workspace
+## Check and run a card
 
-```bash
-Jarvis --mkproject MyProject
+Use the three commands in this order. Each one costs more and finds a different type of problem.
+
+- `Jarvis validate <card>.yaml`: checks the card in seconds and starts nothing. See [Validate a Task Card](validation.md).
+- `Jarvis check <card>.yaml`: runs the real workflow on about ten points with one Worker. See [Check a Calculator Module](../running/check.md).
+- `Jarvis run <card>.yaml`: runs the scan.
+
+`Jarvis run` options:
+
+- `--resume`: continues from the checkpoint without a question. Without a checkpoint, the scan starts from the first point.
+- `--strict`: changes each validation warning to an error.
+- `--skip-library-installation`: builds nothing under `LibDeps`. Each declared library path must exist.
+- `--skip-draw-flowchart`: does not write `flowchart.json` and `flowchart.png`.
+- `--console-level <level>`: the minimum severity on the screen: `DEBUG`, `INFO`, `WARNING` (default), `ERROR` or `CRITICAL`.
+- `--debug`, `-d`: the same as `--console-level DEBUG`.
+- `--silence`, `-s`: no console output.
+
+The log files always keep `DEBUG` and above. The console options change only the screen.
+
+`Jarvis check` takes `--skip-library-installation`, `--strict`, `--console-level` (default `DEBUG`) and `--silence`. It also takes `--timeout <seconds>`, the maximum wait for the points to reach the database.
+
+If a checkpoint exists and you do not give `--resume`, `Jarvis run` asks if you want to start again. With no answer in 30 seconds, or with no terminal, the scan resumes. See [Checkpoint and Resume](../running/checkpoint.md).
+
+`Jarvis run` refuses a card whose `Scan.name` belongs to one of your live scans. The exit code is `1`.
+
+To stop a scan, push **Ctrl+C**. Jarvis-HEP saves the checkpoint and stops all processes of the scan. Jarvis-HEP ignores **Ctrl+Z** during a scan.
+
+At the end, the run prints one line to standard error:
+
+```text
+RunOutcome status=success submitted=20 completed=20 failed=0 archived=20 exit=0
 ```
 
-This creates a standard project structure in the current directory.
+## Watch and stop a scan
 
-Typical subdirectories are:
+These commands need no card. Use them from a second terminal. They do not change the scan, except `kill`.
 
-- `bin`
-- `Library`
-- `Workshop`
-- `Result`
+- `Jarvis ps`: lists the live scans on this computer. Each scan has a reference such as `R1`.
+- `Jarvis ps <ref>`: shows the processes, the Redis address and the output directory of one scan.
+- `Jarvis monitor`: opens the live view. Select a scan, then push **Enter**.
+- `Jarvis monitor <ref>`: opens the live view of one scan.
+- `Jarvis monitor --once [<ref>]`: prints the scan list, or one snapshot, and stops. `--json` prints JSON.
+- `Jarvis kill <ref>`: stops all processes of one scan after a question. `--yes` (`-y`) skips the question. `--no-force` sends only SIGTERM.
 
-Important restriction:
+A reference is `R1`, `R2` and so on, the exact `Scan.name`, or the PID of the control process. Use `Scan.name` in a script. `ZP` names the processes that remain after their control process died.
 
-- `--mkproject` cannot be combined with a YAML file path
-- `--mkproject` cannot be combined with workflow mode options such as `--plot`, `--convert`, `--monitor`, or `--check-modules`
+!!! warning "CAUTION"
+    Use **Ctrl+C** to stop a scan, not `Jarvis kill`. `Jarvis kill` does not save the checkpoint, so the work after the last checkpoint is lost.
 
-### Print Version Information
+[Monitoring](../running/monitoring.md) explains the live view.
 
-```bash
-Jarvis --version
-```
+## Export and plot the results
 
-This prints the Jarvis-HEP version banner plus the configured resource links.
+- `Jarvis convert <card>.yaml`: writes a CSV file next to each changed `*.hdf5` file in `DATABASE/`. You can run it during a scan.
+- `Jarvis gen-plot-yaml <card>.yaml`: writes `images/<scan>/plot.yaml` from a finished run and prints its path.
+- `Jarvis plot <scene>.yaml`: renders a Jarvis-PLOT scene. It is the same as `jplot`.
 
-## YAML File Argument
+!!! warning "CAUTION"
+    `Jarvis gen-plot-yaml` writes over `plot.yaml` without a question. Save your edited scene under a different name, for example `plot_paper.yaml`.
 
-Most workflow modes need one positional argument:
+[Outputs](../running/outputs.md) explains the files.
 
-```bash
-Jarvis /path/to/task.yaml
-```
+## Write a card
 
-The positional `file` argument is the path to the task YAML.
+- `Jarvis man`: the help pages for task-card keys. `Jarvis man yaml.Sampling` opens one topic. `--json` gives the page to a program.
+- `Jarvis man --code <code>`: the help page for a diagnostic code.
+- `Jarvis agent --brief --json`: the contract for an AI coding agent.
 
-It is required for:
+See [AI Agents](../running/agent.md).
 
-- normal scan mode
-- `--convert`
-- `--plot`
-- `--monitor`
-- `--check-modules`
+## Projects, samplers and other tools
 
-It is not used with:
+- `Jarvis project`: `create`, `pack`, `encrypt`, `browse`, `fetch` and `info`. See [Projects](../running/project.md).
+- `Jarvis sampler`: loads your own sampler. It is the same as `jsampler`. See [External Samplers](../samplers/external.md).
+- `Jarvis operas`: the Jarvis-Operas command, the same as `jopera`. `Jarvis operas list` shows the installed functions.
+- `Jarvis portal`: the Jarvis-Portal command, the same as `jportal`. `Jarvis portal man` shows the file formats.
 
-- `--version`
-- `--mkproject`
+These four commands send all their arguments to the other tool and return its exit code.
 
-## Main Workflow Modes
+## Check the installation
 
-### Default Scan Mode
+- `Jarvis --version`, `-v`: the version of each package of the ecosystem. Add `--json` for JSON.
+- `Jarvis --refs`: the papers to cite for the framework and for each built-in method.
+- `Jarvis redis`: finds the Redis server program and tells you how to install it. `Jarvis redis check` exits with `1` if the program is missing or older than 6.2.
+- `Jarvis download-manual`: downloads the PDF manual of the latest release. `--release <version>` selects a release. `-o <path>` sets the file. `--force` replaces a file.
 
-```bash
-Jarvis /path/to/task.yaml
-```
+## Short forms
 
-Use this for the full physics scan.
+The last group of `Jarvis -h` has short forms with the card first. Use the subcommands in scripts.
 
-### `--convert`
+- `Jarvis <card>.yaml` is `Jarvis run <card>.yaml`.
+- `Jarvis <card>.yaml --validate` is `Jarvis validate <card>.yaml`.
+- `Jarvis <card>.yaml --convert` is `Jarvis convert <card>.yaml`.
+- `Jarvis <scene>.yaml --plot` is `Jarvis plot <scene>.yaml`.
+- `Jarvis --monitor` is `Jarvis monitor`.
 
-```bash
-Jarvis /path/to/task.yaml --convert
-```
+A subcommand and a short form for a different command in one call stop with `conflicting CLI intents`. `Jarvis` with no argument stops with exit code `2`.
 
-Use this when you already have scan output and want to regenerate CSV output from the database.
+## Exit codes
 
-This is useful after editing the schema or when you want a fresh CSV export without rerunning the full scan.
+- `0`: success. For a run, each point succeeded.
+- `1`: a point failed, also when the other points succeeded. Also a runtime error, or a card file that does not exist.
+- `2`: a usage error or an invalid card.
+- `130`: the run stopped with Ctrl+C.
 
-### `--plot`
+A scan in which 19 of 20 points succeed exits with `1`. If your workflow accepts failed points, read the counts in `run_summary.json`.
 
-```bash
-Jarvis /path/to/task.yaml --plot
-```
+## Environment variables
 
-Use this to generate a Jarvis-PLOT YAML configuration from a Jarvis-HEP task.
+- `JARVIS_HEP_TASK_ROOT` or `JHEP_TASK_ROOT`: sets the project root.
+- `JARVIS_PROJECT_FETCH_KEY`: the key for a restricted `Jarvis project fetch`.
+- `JARVIS_OFFICIAL_LIBRARY_INDEX_URL`: another index for the project library, `https://` or `file://`.
+- `JARVIS_OFFICIAL_LIBRARY_TIMEOUT_SEC`: the time limit to get the index.
+- `JARVIS_FORCE_CALC_INSTALL=1`: builds each calculator package again in this run.
+- `JARVIS_SAMPLERS_HOME`: the directory of the loaded samplers. The default is `~/.jarvis/samplers/`.
+- `JARVIS_REDIS_NOTICE_STATE`: the file that records the one-time Redis notice.
+- `NO_COLOR`: any value removes the colors from the version output and the animation from `Jarvis monitor`.
 
-This mode does not run the scan again. It loads the task card in a light-weight way and prepares the plotting config.
+## Next steps
 
-### `--monitor`
-
-```bash
-Jarvis /path/to/task.yaml --monitor
-```
-
-Use this to open the real-time resource monitor for the current job.
-
-The monitor reads the PID file stored by Jarvis-HEP and displays a live terminal view. Press `q` in the monitor window to exit.
-
-### `--check-modules`
-
-```bash
-Jarvis /path/to/task.yaml --check-modules
-```
-
-Use this as a calculator/workflow test mode.
-
-Internally this runs a short assembly-line style test rather than the full scan campaign. It is useful when you want to confirm that module wiring, input/output mapping, and execution logic are working before launching a long scan.
-
-## General Options
-
-### `-d`, `--debug`
-
-```bash
-Jarvis /path/to/task.yaml --debug
-```
-
-Enable debug mode.
-
-Use this when you want more verbose diagnostics while testing workflows.
-
-### `--skip-library-installation`
-
-```bash
-Jarvis /path/to/task.yaml --skip-library-installation
-```
-
-Skip the `LibDeps` installation phase.
-
-Use this when the shared library setup is already prepared and you do not want Jarvis-HEP to reinstall it.
-
-### `--skip-draw-flowchart`
-
-```bash
-Jarvis /path/to/task.yaml --skip-draw-flowchart
-```
-
-Skip the workflow flowchart drawing step.
-
-Use this when you want slightly faster startup or do not need the generated flowchart artifact.
-
-## Runtime Override Options
-
-These options override `Runtime.Subprocess` values from the YAML at the command line.
-
-### `--max-concurrency`
-
-```bash
-Jarvis /path/to/task.yaml --max-concurrency 16
-```
-
-Override `Runtime.Subprocess.max_concurrency`.
-
-Use this when you want to temporarily tighten or raise subprocess parallelism without editing the YAML file.
-
-### `--per-task-timeout-sec`
-
-```bash
-Jarvis /path/to/task.yaml --per-task-timeout-sec 1800
-```
-
-Override `Runtime.Subprocess.per_task_timeout_sec`.
-
-Use this to cap the runtime of one external subprocess task.
-
-### `--progress-interval-sec`
-
-```bash
-Jarvis /path/to/task.yaml --progress-interval-sec 2
-```
-
-Override `Runtime.Subprocess.progress_interval_sec`.
-
-Use this to control how often progress information is printed.
-
-### `--log-policy`
-
-```bash
-Jarvis /path/to/task.yaml --log-policy quiet
-```
-
-Override `Runtime.Subprocess.log_policy`.
-
-Allowed values are:
-
-- `file`
-- `quiet`
-- `tee-limited`
-
-## Common Command Patterns
-
-### First project setup
-
-```bash
-Jarvis --mkproject MyProject
-```
-
-### First full run
-
-```bash
-Jarvis /path/to/MyProject/bin/task.yaml
-```
-
-### Re-export CSV after a finished run
-
-```bash
-Jarvis /path/to/MyProject/bin/task.yaml --convert
-```
-
-### Generate a plotting YAML
-
-```bash
-Jarvis /path/to/MyProject/bin/task.yaml --plot
-```
-
-### Test workflow wiring before a large campaign
-
-```bash
-Jarvis /path/to/MyProject/bin/task.yaml --check-modules --debug
-```
-
-## 2. Jarvis-PLOT CLI
-
-If you install `jarvisplot`, the main command is `jplot`.
-
-```bash
-jplot --help
-```
-
-Common uses are:
-
-- `jplot figure.yaml`: generate figures from a plotting YAML
-- `jplot figure.yaml --parse-data`: inspect and normalize input datasets
-- `jplot figure.yaml --rebuild-cache`: rebuild plotting cache
-
-Full reference: [Jarvis-PLOT CLI](../jarvisplot/cli.md)
-
-## 3. Jarvis-Operas CLI
-
-If you install `Jarvis-Operas`, the main command is `jopera`.
-
-```bash
-jopera --help
-```
-
-Main subcommands are:
-
-- `list`: list available functions
-- `info`: show function metadata
-- `call`: call a function synchronously
-- `acall`: call a function asynchronously
-- `load`: load user functions from a file
-- `init`: compile curve manifests into local runtime cache
-- `interp`: manage interpolation manifests
-- `help`: show quick examples
-
-Example:
-
-```bash
-jopera list
-jopera info math:add --json
-jopera call helper:eggbox --kwargs '{"inputs":{"x":0.5,"y":0.0}}'
-```
-
-Reference: [Jarvis-Operas User Guide](../package/jarvis-operas.md)
+- [Validate a Task Card](validation.md): read a validation report.
+- [Check a Calculator Module](../running/check.md): run the workflow on a few points.
+- [Monitoring](../running/monitoring.md): watch a running scan.

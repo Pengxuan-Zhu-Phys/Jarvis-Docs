@@ -1,52 +1,53 @@
-# `fill_betweenx`
+---
+page_type: catalog
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - cmd: jplot man fill_betweenx
+  - cmd: jplot cap methods --json
+  - tex: 46-plot-layers
+---
 
-Fill the band between two x-curves that share the same y values — the horizontal counterpart
-of [`fill_between`](fill_between.md).
+# fill_betweenx
 
-**Matplotlib:** [`Axes.fill_betweenx`](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.fill_betweenx.html).
-Coordinates are forwarded as `fill_betweenx(y, x1, x2, ...)`.
+Fills the band between the curves `x1` and `x2` along `y`. The roles of the axes are swapped.
 
-**Axes:** rectangular (`ax`).
-
-## Coordinates
-
-| Key | Required | Meaning |
-|-----|:--------:|---------|
-| `y` | **yes** | Shared y positions |
-| `x1` | **yes** | First x-curve |
-| `x2` | no | Second x-curve; defaults to 0 |
-
-## Style
-
-| Key | Type | Purpose |
-|-----|------|---------|
-| `facecolor` / `color` | color | Fill color |
-| `edgecolor` | color | Edge color |
-| `alpha` | 0–1 | Opacity |
-| `hatch` | string | Hatch pattern |
-| `where` | array | Boolean mask selecting where to fill |
-| `zorder` | number | Draw order |
-
-Any other `Axes.fill_betweenx` keyword is also accepted.
+- Function: the Matplotlib function `Axes.fill_betweenx`. `style` takes its keyword arguments.
+- Axes families: `any`, `rect`.
+- Required coordinates: `y`, `x1`, `x2`.
+- Optional coordinates: none.
 
 ## Example
 
+The example reads `data/points.csv` of the [Plot Quick Start](../quickstart.md). Add this data set and this figure to the scene:
+
 ```yaml
-- name: vband
-  data:
-    - source: curve
-      transform: [ {sortby: y} ]
-  axes: ax
-  method: fill_betweenx
-  coordinates:
-    y:  {expr: y}
-    x1: {expr: "x - dx"}
-    x2: {expr: "x + dx"}
-  style:
-    facecolor: gray
-    alpha: 0.3
+DataSet:
+  - {name: samples, path: data/points.csv, type: csv}
 ```
 
----
+```yaml
+Figures:
+  - name: ex_fill_betweenx
+    style: [a4paper_2x1, rect]
+    frame: {ax: {xlim: [0, 5], ylim: [0, 5]}}
+    layers:
+      - name: band
+        data:
+          - generate:
+              columns:
+                t: {linspace: [0, 5, 100]}
+                lo: {expr: "2 + 0.3 * sin(t)"}
+                hi: {expr: "3 + 0.3 * sin(t)"}
+        axes: ax
+        method: fill_betweenx
+        coordinates: {y: {expr: t}, x1: {expr: lo}, x2: {expr: hi}}
+        style: {color: "#cc3311", alpha: 0.25, linewidth: 0}
+```
 
-See also: [Plot Methods index](../methods.md) · [`fill_between`](fill_between.md)
+![The example figure of fill_betweenx](../gallery/ex_fill_betweenx.png)
+
+## Notes
+
+- Do not put `lim` or `scale` in `coordinates`. Set the range in `frame`.
+
+See [Plot Methods](../methods.md) for the rules of all methods.

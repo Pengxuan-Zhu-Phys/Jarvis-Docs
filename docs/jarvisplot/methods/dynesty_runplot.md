@@ -1,57 +1,25 @@
-# `dynesty_runplot`
+---
+page_type: catalog
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - cmd: jplot man dynesty_runplot
+  - cmd: jplot cap methods --json
+  - tex: 46-plot-layers
+---
 
-Draw the standard nested-sampling diagnostic panels for a [dynesty](https://dynesty.readthedocs.io/)
-run: live points, log-likelihood, importance weight, and accumulated evidence (`ln Z`) versus
-iteration.
+# dynesty_runplot
 
-**Based on:** dynesty's run-plot diagnostics (no Matplotlib `Axes` equivalent). This is a
-specialist method — it fills a multi-panel figure rather than drawing one primitive.
+Draws the five diagnostic panels of a nested-sampling run. The style card `[a4paper_2x1, dynesty_runplot]` writes the layers for you.
 
-**Axes:** a multi-panel style card (panels `ax0`, `ax1`, `ax2`, `ax3`); the
-`a4paper_2x1 / dynesty_runplot` card is intended for it.
-
-## Data
-
-The layer's `data` source must contain the run trace columns dynesty produces (live points,
-log-likelihood, log-weight, log-evidence over iterations). No `coordinates` block is needed —
-the method reads the trace itself.
-
-## Style
-
-| Key | Default | Purpose |
-|-----|---------|---------|
-| `panels` | `[nlive, likelihood, importance, evidence]` | Which panels to draw |
-| `axes` | `[ax0, ax1, ax2, ax3]` | Panel axis ids to draw into |
-| `logplot` | `false` | Log-scale the y axes |
-| `kde` | `true` | Smooth the importance-weight panel with a KDE |
-| `nkde` | `1000` | KDE sample count |
-| `lnz_error` | `true` | Shade the `ln Z` uncertainty band |
-| `lnz_error_levels` | — | Error-band σ levels |
-| `max_x_ticks` / `max_y_ticks` | `8` / `3` | Tick density |
-| `columns` | — | Map trace column names if they differ from the defaults |
-
-## Example
-
-```yaml
-- name: nested_diagnostics
-  enable: true
-  style: [a4paper_2x1, dynesty_runplot]
-  layers:
-    - name: runplot
-      data:
-        - source: dynesty_trace
-      method: dynesty_runplot
-      style:
-        logplot: false
-        kde: true
-```
+- Function: a Jarvis-PLOT helper.
+- Axes families: `any`, `rect`.
+- Required coordinates: none.
+- Optional coordinates: none.
 
 ## Notes
 
-- This method is for inspecting sampler convergence, not for physics result figures.
-- Use the `columns` style mapping if your trace columns are named differently from dynesty's
-  defaults.
+- The method needs the columns of the result file of the sampler, for example `log_PriorVolume`, `log_Like`, `log_weight` and `log_Evidence`.
+- See [Figure Types](../figure-types.md#diagnostics-of-a-nested-sampling-run).
+- Do not put `lim` or `scale` in `coordinates`. Set the range in `frame`.
 
----
-
-See also: [Plot Methods index](../methods.md)
+See [Plot Methods](../methods.md) for the rules of all methods.

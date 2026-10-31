@@ -1,54 +1,51 @@
-# `quiver`
+---
+page_type: catalog
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - cmd: jplot man quiver
+  - cmd: jplot cap methods --json
+  - tex: 46-plot-layers
+---
 
-Draw a field of arrows (vectors) at given positions.
+# quiver
 
-**Matplotlib:** [`Axes.quiver`](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.quiver.html).
-Coordinates are forwarded as `quiver(x, y, u, v, ...)`.
+Draws an arrow at each point. `u` and `v` are the two parts of the arrow. `C` colours the arrows.
 
-**Axes:** rectangular (`ax`).
-
-## Coordinates
-
-| Key | Required | Meaning |
-|-----|:--------:|---------|
-| `x` | **yes** | Arrow base x positions |
-| `y` | **yes** | Arrow base y positions |
-| `u` | **yes** | Arrow x-components |
-| `v` | **yes** | Arrow y-components |
-
-## Style
-
-| Key | Type | Purpose |
-|-----|------|---------|
-| `scale` | float | Inverse arrow length (smaller → longer arrows) |
-| `angles` | string | `"uv"` or `"xy"` |
-| `units` | string | Arrow dimension units, e.g. `"xy"`, `"width"` |
-| `width` | float | Shaft width |
-| `color` | color | Arrow color |
-| `pivot` | string | `"tail"`, `"mid"`, `"tip"` |
-| `zorder` | number | Draw order |
-
-Any other `Axes.quiver` keyword is also accepted.
+- Function: the Matplotlib function `Axes.quiver`. `style` takes its keyword arguments.
+- Axes families: `any`, `rect`.
+- Required coordinates: `x`, `y`, `u`, `v`.
+- Optional coordinates: `C`.
 
 ## Example
 
+The example reads `data/points.csv` of the [Plot Quick Start](../quickstart.md). Add this data set and this figure to the scene:
+
 ```yaml
-- name: gradient
-  data:
-    - source: field
-  axes: ax
-  method: quiver
-  coordinates:
-    x: {expr: x}
-    y: {expr: y}
-    u: {expr: dx}
-    v: {expr: dy}
-  style:
-    angles: xy
-    scale: 20
-    color: black
+DataSet:
+  - {name: samples, path: data/points.csv, type: csv}
 ```
 
----
+```yaml
+Figures:
+  - name: ex_quiver
+    style: [a4paper_2x1, rect]
+    frame: {ax: {xlim: [0, 5], ylim: [0, 5]}}
+    layers:
+      - name: arrows
+        data:
+          - source: samples
+            transform:
+              - filter: "x < 1 || x > 4"
+        axes: ax
+        method: quiver
+        coordinates: {x: {expr: x}, y: {expr: y}, u: {expr: "2.5 - x"}, v: {expr: "2.5 - y"}}
+        style: {color: "#4477aa"}
+```
 
-See also: [Plot Methods index](../methods.md)
+![The example figure of quiver](../gallery/ex_quiver.png)
+
+## Notes
+
+- Do not put `lim` or `scale` in `coordinates`. Set the range in `frame`.
+
+See [Plot Methods](../methods.md) for the rules of all methods.

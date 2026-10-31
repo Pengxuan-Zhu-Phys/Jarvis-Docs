@@ -1,216 +1,147 @@
-# Operas
+---
+page_type: reference
+applies_to: Jarvis-HEP 2.1.2
+sources:
+  - tex: 14-operas
+  - cmd: Jarvis man operas
+  - cmd: jopera -h
+  - code: Jarvis-HEP/jarvishep2/runtime/worker.py
+---
 
-Use `Operas` when your workflow can be evaluated directly in Python through Jarvis-Operas operators. This avoids per-sample external file orchestration and is often the fastest way to prototype a scan.
+# Operas in the Task Card
 
-## When To Use `Operas`
+An opera is a Python function that the Worker calls directly, for each point. It has no subprocess, no input file and no working directory. Use an opera for a small, fast step: an interpolation, a surrogate model, a formula, or a step between two calculators. Use a [calculator](calculator.md) for an external program.
 
-Choose `Operas` when:
+Each entry in `Operas.Modules` is one step. Its inputs are the observables of the point. Its outputs become new observables.
 
-- the observable calculation already exists as a registered operator
-- you want a light-weight prototype before building a file-based calculator pipeline
-- your workflow is algebraic or array-based and does not need external executables
+## Keys
 
-Choose [Calculators](calculator.md) instead when you must drive external HEP packages through files and shell commands.
+This entry is from a live run. The function `ring` is in the file `myops.py`:
 
-## Section Shape
+```python
+def ring(x, y, shift=0.0, **kw):
+    r = (x * x + y * y) ** 0.5
+    return {"res": {"r": r, "rs": r + shift}, "extra": 1.0}
+```
 
 ```yaml
 Operas:
-  make_paraller: 4
-  Functions:
-    - name: helper.eggbox2d
-      alias: eggbox2d
-      inputs: [x, y]
   Modules:
-    - name: EggBox
-      operator: "helper.eggbox2d"
+    - name: Ring
+      operator: myops.ring
       call_mode: call
-      required_modules: []
+      timeout_sec: 30
+      kwargs: {shift: 0.5}
       input:
-        - {name: x, expression: "xx * Pi"}
-        - {name: y, expression: "yy * Pi"}
-      kwargs: {}
+        - {name: y, expression: "2*y"}
       output:
-        - {name: z, entry: z}
+        - {name: rs, entry: res.rs}
 ```
 
-## Top-Level Keys
+| Key | Type | Default | Required | Meaning |
+| --- | --- | --- | --- | --- |
+| `name` | string | none | Yes | The name of the step in the execution plan |
+| `operator` | string | none | Yes | The function: a Python dotted path, or a name in the Jarvis-Operas registry |
+| `call_mode` | `call` or `acall` | `call` | No | `acall` is for an `async def` function |
+| `timeout_sec` | number > 0 | none | No | The time limit of one call, in seconds |
+| `kwargs` | mapping | `{}` | No | Fixed keyword arguments |
+| `input` | list | none | No | Values to add to the arguments. Each entry is `{name, expression}` or `{name, entry}` |
+| `output` | list | `[]` | No | The values to keep. Each entry is `{name, entry}` |
+| `required_modules` | list | `[]` | No | Other operas that must run first |
+| `selection` | expression | none | No | If it is false for a point, the step does not run for that point |
+| `unit_policy` | `canonical` or `strict` | none | No | Makes the step a unit module. See [Units](../package/units.md) |
 
-### `make_paraller`
+!!! warning "CAUTION"
+    The time limit of an opera is `timeout_sec`. The time limit of a calculator is `timeout`. Each block refuses the other name with `JV2-SCH-001`, for example `Additional properties are not allowed ('timeout' was unexpected)`.
 
-Worker count for `Operas` execution.
+## Find the function
 
-- Type: integer
-- Default in runtime normalization: `4`
-- Keep the exact key spelling: `make_paraller`
+Each Worker finds the function one time, when it starts. It tries two ways, in this order:
 
-### `Functions`
+1. A Python dotted path, for example `mypackage.models.evaluate`.
+2. A name in the Jarvis-Operas registry, for example `helper.eggbox2d`. See [Function Catalog](../package/functions.md).
 
-Optional function whitelist used to expose selected Jarvis-Operas functions to symbolic expressions.
+`Jarvis validate` does not import the function. If a Worker does not find it, the run stops before the first point, with exit code 1:
 
-Each item supports:
-
-- `name`: full registered function name
-- `alias`: optional short name used inside expressions
-- `inputs`: ordered input names for wrapper generation
-
-This is useful when you want to call an operator function inside a likelihood or other symbolic expression.
-
-### `Modules`
-
-List of operator modules that participate in the workflow.
-
-## Module Keys
-
-### `name`
-
-Unique module name used in logs and dependency resolution.
-
-### `operator`
-
-Registered Jarvis-Operas operator name.
-
-Example:
-
-```yaml
-operator: "helper.eggbox2d"
+```text
+Run failed: Worker 0 initialization failed: ValueError: Cannot resolve Operas operator 'myops.ring': No module named 'myops'. Not found in Jarvis-Operas registry either. Use a registered name (e.g. helper.eggbox2d) or a Python dotted path.
 ```
 
-### `call_mode`
+!!! warning "CAUTION"
+    A Python file next to the card is not on the import path of the Workers. The run above failed for this reason. Do one of these:
 
-How the operator is invoked.
+    - Set `PYTHONPATH` to the directory of the file before `Jarvis run`.
+    - Install your code as a package.
+    - Load the file into the registry with `Jarvis operas load`. See [Jarvis-Operas](../package/jarvis-operas.md).
 
-Allowed values are:
+## Inputs and outputs
 
-- `call`
-- `acall`
+The Worker calls the function with keyword arguments:
 
-If omitted, Jarvis-HEP uses `call`.
+- Each observable of the point: the parameters, the calculator outputs and `uuid`.
+- The names in `input`. A name that is already an observable gets the new value. In the example, the function gets 2 × `y`. The observable `y` of the point does not change.
+- The `kwargs`.
+- A `logger`.
 
-### `required_modules`
+A function that names its parameters gets only those parameters. If a required parameter has no value, the point fails with `TypeError`. A function with `**kw` gets all values, and also `observables`, the full mapping.
 
-List of upstream module names that must run first.
+The `input` list does not limit the arguments. It only adds names. Each entry has one of two forms:
 
-If omitted, Jarvis-HEP normalizes it to an empty list.
+- `{name, expression}`: a value from an expression. See [Expressions and Tokens](symbol.md).
+- `{name, entry}`: a copy of an observable at a dotted path, with a new name.
 
-### `input`
+A plain string, such as `- x`, is not an entry. It gives `JV2-SCH-001` with `'x' is not of type 'object'`.
 
-List of operator input mappings.
+The function must return a mapping. Each entry in `output` copies one value, at a dotted path of the mapping, to an observable. In the example, `rs` is kept. `res.r` and `extra` are not in `output`, so they are dropped.
 
-Each item may be either:
+!!! danger "WARNING"
+    An opera without `output` keeps nothing. Each name that a later step needs is then missing, and each point fails. In a live run without `output`, each point had `LogL = -inf` and the status `Failed`. If an opera "runs but gives nothing", add `output` first.
 
-- a string, meaning "forward this observable under the same name", or
-- a mapping with explicit keys
+A function that returns a number, not a mapping, fails each point. The log of the Worker gives:
 
-Mapping form supports:
-
-- `name`: operator argument name or payload field name
-- `expression`: optional symbolic expression evaluated from current observables
-- `entry`: optional source field name when forwarding an existing observable under a new name
-
-Examples:
-
-```yaml
-input:
-  - "mh"
-  - {name: x, expression: "xx * Pi"}
-  - {name: sigma, entry: "direct_detection.sigma_si"}
+```text
+Operas call failed:
+   module   -> Ring
+   operator -> myops.bare
+   error    -> TypeError: Operas module 'Ring' requires dict output, got <class 'float'>
 ```
 
-### `kwargs`
+Call a function that returns a number in an expression, not as an opera.
 
-Optional fixed keyword arguments passed to the operator.
+An `input` or `output` entry can also have a `unit`, for example `{name: x, entry: x_deg, unit: deg}`. One `unit` key or a `unit_policy` makes the step a unit module. See [Units](../package/units.md).
 
-```yaml
-kwargs:
-  mode: fast
-  use_cache: true
-```
+## acall and timeout_sec
 
-Jarvis-HEP filters out keyword arguments not accepted by the resolved operator signature, and logs what was dropped.
+`call_mode: acall` is for an `async def` function. The Worker waits for it on its own event loop.
 
-### `output`
+`timeout_sec` is the time limit of one call. At the limit, the point fails. But Jarvis-HEP cannot stop the Python code, because a thread cannot stop safely. A function that hangs keeps its thread. If a step can wait for an external resource, give it its own time limit, or make it a calculator. A calculator timeout stops the full process group.
 
-List of mappings from operator return payload to Jarvis observable names.
+## Opera or calculator
 
-Each item may be:
+| | Opera | Calculator |
+| --- | --- | --- |
+| Runs as | A Python call in the Worker | An external process |
+| Time for each point | Microseconds to milliseconds | Seconds to minutes |
+| Isolation | None. It shares the Worker process | The point directory, or `clone_shadow` |
+| Limit on runs at the same time | None. One after the other in each point | `Calculators.Pools` |
+| The timeout stops the code | No | Yes |
+| Files | None | Input and output files |
 
-- a string, which means `name` and `entry` are identical, or
-- a mapping with:
-  - `name`
-  - `entry` (optional, defaults to `name`)
+The operas always run after all calculator layers. Thus an opera can use each calculator output, but a calculator cannot use an opera output. See [Commands and the Workflow](workflow.md#the-plan-of-each-point).
 
-Examples:
+## Failure modes
 
-```yaml
-output:
-  - z
-  - {name: chi2, entry: total_chi2}
-```
+- **An unknown `call_mode`.** `JV2-SCH-001` and `JV2-OPR-001`, for example `'acal' invalid; expected one of: call, acall`.
+- **`timeout` in place of `timeout_sec`.** `JV2-SCH-001` with `'timeout' was unexpected`.
+- **A plain string in `input`.** `JV2-SCH-001` with `'x' is not of type 'object'`.
+- **The Worker does not find the function.** The run stops with `Cannot resolve Operas operator`. Set `PYTHONPATH`, install the package, or load the file.
+- **The function does not return a mapping.** Each point fails with `requires dict output`.
+- **No `output`, or a wrong `entry`.** The value is missing. Each expression that needs it fails the point.
+- **A required parameter has no value.** The point fails with `TypeError`.
 
-At least one output mapping is required.
+## Not in this block
 
-## Example: Operas-Only EggBox Scan
-
-```yaml
-Scan:
-  name: "EggBox_MultiNest_Operas"
-  save_dir: "&J/Results"
-
-Sampling:
-  Method: "MultiNest"
-  Variables:
-    - name: xx
-      description: "First scan coordinate"
-      distribution:
-        type: Flat
-        parameters:
-          min: 0.0
-          max: 5.0
-    - name: yy
-      description: "Second scan coordinate"
-      distribution:
-        type: Flat
-        parameters:
-          min: 0.0
-          max: 5.0
-  Bounds:
-    nlive: 48
-    rseed: 21
-    run_nested:
-      maxcall: 120
-      print_progress: false
-  LogLikelihood:
-    - name: LogL_Z
-      expression: "LogGauss(z, 100, 10)"
-
-EnvReqs:
-  OS:
-    - name: linux
-      version: ">=3.10.0"
-    - name: Darwin
-      version: ">=10.14"
-  Python:
-    version: ">=3.10"
-    Dependencies: []
-
-Operas:
-  make_paraller: 4
-  Modules:
-    - name: EggBox
-      operator: "helper.eggbox2d"
-      call_mode: call
-      required_modules: []
-      input:
-        - {name: x, expression: "xx * Pi"}
-        - {name: y, expression: "yy * Pi"}
-      output:
-        - {name: z, entry: z}
-```
-
-## Practical Advice
-
-- Use `Operas` for rapid iteration and small prototype workflows.
-- Keep operator output names simple and stable.
-- Use `entry` when the operator returns nested dictionaries.
-- Use `Functions` only when you need to expose operator functions into symbolic expressions.
+- **External programs** are [Calculators](calculator.md).
+- **Functions in expressions,** for example `LogGauss`, are in [Expressions and Tokens](symbol.md) and the [Function Catalog](../package/functions.md).
+- **The `jopera` command and the registry** are on [Jarvis-Operas](../package/jarvis-operas.md).
+- **Units** are on [Units](../package/units.md).

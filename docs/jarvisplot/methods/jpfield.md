@@ -1,54 +1,50 @@
-# `jpfield`
+---
+page_type: catalog
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - cmd: jplot man jpfield
+  - cmd: jplot cap methods --json
+  - tex: 46-plot-layers
+---
 
-Render a continuous pseudocolor field from **scattered** `(x, y, z)` points. Jarvis-PLOT
-interpolates the points onto a regular grid and draws them with `pcolormesh` — the smooth
-counterpart of [`jpcontourf`](jpcontourf.md).
+# jpfield
 
-**Based on:** [`Axes.pcolormesh`](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.pcolormesh.html),
-preceded by scattered-data interpolation, rendered in axes-fraction space.
+Draws a colour map of scattered points. Jarvis-PLOT interpolates the points on a fine grid with `style.interp`.
 
-**Axes:** rectangular (`ax`) and ternary (`axtri`).
-
-## Coordinates
-
-| Key | Required | Meaning |
-|-----|:--------:|---------|
-| `x` | **yes** | Scattered point x |
-| `y` | **yes** | Scattered point y |
-| `z` | **yes** | Scattered point value |
-
-## Style
-
-Interpolation under `style.interp` (`method`, `bin`, `nx`, `ny`, `xlim`, `ylim`,
-`nan_policy`) — see [`jpcontour`](jpcontour.md#style) — plus the pseudocolor styling:
-`cmap`, `vmin`, `vmax`, `norm`, `alpha`. Contour-only keys such as `levels`/`colors` are
-ignored.
+- Function: a Jarvis-PLOT helper.
+- Axes families: `any`, `rect`, `tri`.
+- Required coordinates: `x`, `y`, `z`.
+- Optional coordinates: none.
+- On the triangle axes `axtri`, the method takes `left`, `right` and `bottom` in place of `x` and `y`. See [Axes](../axes-rect-ternary.md#triangle-axes).
 
 ## Example
 
+The example reads `data/points.csv` of the [Plot Quick Start](../quickstart.md). Add this data set and this figure to the scene:
+
 ```yaml
-- name: field
-  data:
-    - source: df
-  axes: ax
-  method: jpfield
-  coordinates:
-    x: {expr: xx}
-    y: {expr: yy}
-    z: {expr: LogL}
-  style:
-    interp: {method: natural_neighbor, bin: 400}
-    cmap: jarvis_rainbow2_r
-    vmin: -50
-    vmax: 0
-  colorbar: axc
+DataSet:
+  - {name: samples, path: data/points.csv, type: csv}
 ```
+
+```yaml
+Figures:
+  - name: ex_jpfield
+    style: [a4paper_2x1, rectcmap]
+    frame: {ax: {xlim: [0, 5], ylim: [0, 5]}}
+    layers:
+      - name: field
+        data: [{source: samples}]
+        axes: ax
+        method: jpfield
+        coordinates: {x: {expr: x}, y: {expr: y}, z: {expr: LogL}}
+        style: {cmap: viridis, interp: {method: natural_neighbor, bin: 200}}
+```
+
+![The example figure of jpfield](../gallery/ex_jpfield.png)
 
 ## Notes
 
-- Undefined regions (outside the convex hull) stay masked.
-- If you have already gridded the field, use [`pcolormesh`](pcolormesh.md) directly.
+- Set `xlim` and `ylim` in `frame`. The method does not set the range.
+- See [Functions and Interpolators](../functions-interpolators.md#a-map-from-scattered-points) for `style.interp`.
 
----
-
-See also: [Plot Methods index](../methods.md) · [`jpcontourf`](jpcontourf.md) · [`pcolormesh`](pcolormesh.md)
+See [Plot Methods](../methods.md) for the rules of all methods.

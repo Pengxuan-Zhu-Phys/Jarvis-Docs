@@ -1,50 +1,50 @@
-# `jpcontourf`
+---
+page_type: catalog
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - cmd: jplot man jpcontourf
+  - cmd: jplot cap methods --json
+  - tex: 46-plot-layers
+---
 
-Draw **filled** contours directly from scattered `(x, y, z)` points. Like
-[`jpcontour`](jpcontour.md), but produces colored bands instead of lines.
+# jpcontourf
 
-**Based on:** [`Axes.contourf`](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.contourf.html),
-preceded by scattered-data interpolation, rendered in axes-fraction space.
+Draws the filled contours of scattered points. Jarvis-PLOT interpolates the points with `style.interp`.
 
-**Axes:** rectangular (`ax`) and ternary (`axtri`).
-
-## Coordinates
-
-| Key | Required | Meaning |
-|-----|:--------:|---------|
-| `x` | **yes** | Scattered point x |
-| `y` | **yes** | Scattered point y |
-| `z` | **yes** | Scattered point value |
-
-## Style
-
-Interpolation under `style.interp` (`method`, `bin`, `nx`, `ny`, `xlim`, `ylim`,
-`nan_policy`) — see [`jpcontour`](jpcontour.md#style) — plus the usual filled-contour styling:
-`levels`, `cmap`, `vmin`, `vmax`, `extend`, `alpha`.
+- Function: a Jarvis-PLOT helper.
+- Axes families: `any`, `rect`, `tri`.
+- Required coordinates: `x`, `y`, `z`.
+- Optional coordinates: none.
+- On the triangle axes `axtri`, the method takes `left`, `right` and `bottom` in place of `x` and `y`. See [Axes](../axes-rect-ternary.md#triangle-axes).
 
 ## Example
 
+The example reads `data/points.csv` of the [Plot Quick Start](../quickstart.md). Add this data set and this figure to the scene:
+
 ```yaml
-- name: filled
-  data:
-    - source: df
-  axes: ax
-  method: jpcontourf
-  coordinates:
-    x: {expr: xx}
-    y: {expr: yy}
-    z: {expr: LogL}
-  style:
-    interp: {method: natural_neighbor, bin: 300}
-    levels: 50
-    cmap: jarvis_rainbow2_r
-  colorbar: axc
+DataSet:
+  - {name: samples, path: data/points.csv, type: csv}
 ```
+
+```yaml
+Figures:
+  - name: ex_jpcontourf
+    style: [a4paper_2x1, rectcmap]
+    frame: {ax: {xlim: [0, 5], ylim: [0, 5]}}
+    layers:
+      - name: filled
+        data: [{source: samples}]
+        axes: ax
+        method: jpcontourf
+        coordinates: {x: {expr: x}, y: {expr: y}, z: {expr: LogL}}
+        style: {levels: [-12, -8, -4, -2, -1, 0], cmap: viridis, interp: {method: natural_neighbor, bin: 200}}
+```
+
+![The example figure of jpcontourf](../gallery/ex_jpcontourf.png)
 
 ## Notes
 
-- For a continuous (non-banded) field from scattered points, use [`jpfield`](jpfield.md).
+- Start `levels` at the minimum of `z`. The regions below the first level stay white.
+- Set `xlim` and `ylim` in `frame`.
 
----
-
-See also: [Plot Methods index](../methods.md) · [`jpcontour`](jpcontour.md) · [`jpfield`](jpfield.md) · [`contourf`](contourf.md)
+See [Plot Methods](../methods.md) for the rules of all methods.

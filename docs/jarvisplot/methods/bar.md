@@ -1,52 +1,51 @@
-# `bar`
+---
+page_type: catalog
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - cmd: jplot man bar
+  - cmd: jplot cap methods --json
+  - tex: 46-plot-layers
+---
 
-Draw vertical bars.
+# bar
 
-**Matplotlib:** [`Axes.bar`](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.bar.html).
-Coordinates are forwarded as `bar(x, height, ...)`.
+Draws vertical bars of the height `height` at the positions `x`. `bottom` sets the base of each bar.
 
-**Axes:** rectangular (`ax`).
-
-## Coordinates
-
-| Key | Required | Meaning |
-|-----|:--------:|---------|
-| `x` | **yes** | Bar x positions |
-| `height` | **yes** | Bar heights |
-| `width` | no | Bar widths (coordinate or `style.width`) |
-| `bottom` | no | Baseline of each bar |
-
-## Style
-
-| Key | Type | Purpose |
-|-----|------|---------|
-| `width` | float | Bar width (if not given as a coordinate) |
-| `color` / `facecolor` | color | Fill color |
-| `edgecolor` | color | Edge color |
-| `linewidth` | float | Edge width |
-| `align` | string | `"center"` or `"edge"` |
-| `alpha` | 0–1 | Opacity |
-| `label` | string | Legend label |
-
-Any other `Axes.bar` keyword is also accepted.
+- Function: the Matplotlib function `Axes.bar`. `style` takes its keyword arguments.
+- Axes families: `any`, `rect`.
+- Required coordinates: `x`, `height`.
+- Optional coordinates: `bottom`.
 
 ## Example
 
+The example reads `data/points.csv` of the [Plot Quick Start](../quickstart.md). Add this data set and this figure to the scene:
+
 ```yaml
-- name: counts
-  data:
-    - source: binned
-  axes: ax
-  method: bar
-  coordinates:
-    x: {expr: bin_center}
-    height: {expr: count}
-  style:
-    width: 0.8
-    color: steelblue
-    edgecolor: black
+DataSet:
+  - {name: samples, path: data/points.csv, type: csv}
 ```
 
----
+```yaml
+Figures:
+  - name: ex_bar
+    style: [a4paper_2x1, rect]
+    frame: {ax: {xlim: [0, 5], ylim: [0, 0.2]}}
+    layers:
+      - name: bars
+        data:
+          - source: samples
+            transform:
+              - bin_stat: {x: x, bins: 10, range: [0, 5]}
+        axes: ax
+        method: bar
+        coordinates: {x: {expr: x_center}, height: {expr: density}}
+        style: {width: 0.4, color: "#4477aa"}
+```
 
-See also: [Plot Methods index](../methods.md) · [`barh`](barh.md) · [`hist`](hist.md)
+![The example figure of bar](../gallery/ex_bar.png)
+
+## Notes
+
+- Do not put `lim` or `scale` in `coordinates`. Set the range in `frame`.
+
+See [Plot Methods](../methods.md) for the rules of all methods.

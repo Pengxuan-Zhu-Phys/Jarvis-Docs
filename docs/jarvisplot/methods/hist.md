@@ -1,61 +1,50 @@
-# `hist`
+---
+page_type: catalog
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - cmd: jplot man hist
+  - cmd: jplot cap methods --json
+  - tex: 46-plot-layers
+---
 
-Draw a histogram of one column. Supports weighted counts and, when the layer reads several
-named sources, overlaying multiple datasets in one call.
+# hist
 
-**Matplotlib:** [`Axes.hist`](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.hist.html).
-The `x` coordinate is forwarded as `hist(x, ...)`; all other `style` keys pass through.
+Draws the histogram of one column. Jarvis-PLOT counts the rows in each bin. `weights` gives each row a weight.
 
-**Axes:** rectangular (`ax`).
-
-## Coordinates
-
-| Key | Required | Meaning |
-|-----|:--------:|---------|
-| `x` | **yes** | The values to bin |
-
-## Style
-
-| Key | Type | Purpose |
-|-----|------|---------|
-| `bins` | int or list | Number of bins, or explicit bin edges |
-| `range` | `[lo, hi]` | Lower/upper range of the bins |
-| `density` | bool | Normalize to a probability density |
-| `weights` | array | Per-row weights (e.g. posterior weights) |
-| `histtype` | string | `"bar"`, `"stepfilled"`, `"step"` |
-| `cumulative` | bool | Plot the cumulative distribution |
-| `color` | color | Fill / line color |
-| `alpha` | 0–1 | Opacity |
-| `label` | string | Legend label |
-
-Any other `Axes.hist` keyword is also accepted.
+- Function: the Matplotlib function `Axes.hist`. `style` takes its keyword arguments.
+- Axes families: `any`, `rect`.
+- Required coordinates: `x`.
+- Optional coordinates: `weights`.
 
 ## Example
 
+The example reads `data/points.csv` of the [Plot Quick Start](../quickstart.md). Add this data set and this figure to the scene:
+
 ```yaml
-- name: mass_hist
-  data:
-    - source: df
-  axes: ax
-  method: hist
-  coordinates:
-    x: {expr: mass}
-  style:
-    bins: 50
-    density: true
-    histtype: stepfilled
-    color: steelblue
-    alpha: 0.6
+DataSet:
+  - {name: samples, path: data/points.csv, type: csv}
 ```
+
+```yaml
+Figures:
+  - name: ex_hist
+    style: [a4paper_2x1, rect]
+    frame: {ax: {xlim: [0, 5]}}
+    layers:
+      - name: hx
+        data: [{source: samples}]
+        axes: ax
+        method: hist
+        coordinates: {x: {expr: x}}
+        style: {bins: 25, range: [0, 5], color: "#4477aa"}
+```
+
+![The example figure of hist](../gallery/ex_hist.png)
 
 ## Notes
 
-- A weighted posterior histogram is the 1D analogue of [`posterior_2d`](../figure-types/posterior_2d.md):
-  compute a `weight` column with [`add_column`](../transforms.md#add_column) and pass it via
-  `style.weights`.
-- When the layer's `data` resolves to several named frames, `hist` draws each as a separate
-  series and uses the source names as legend labels.
+- `style` takes the keys of the Matplotlib function, for example `bins`, `range`, `density`, `histtype`, `orientation`.
+- For a histogram as a table, use the transform `bin_stat` and the method `stairs`.
+- Do not put `lim` or `scale` in `coordinates`. Set the range in `frame`.
 
----
-
-See also: [Plot Methods index](../methods.md) · [`step`](step.md) · [`bar`](bar.md)
+See [Plot Methods](../methods.md) for the rules of all methods.

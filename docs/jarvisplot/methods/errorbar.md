@@ -1,54 +1,54 @@
-# `errorbar`
+---
+page_type: catalog
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - cmd: jplot man errorbar
+  - cmd: jplot cap methods --json
+  - tex: 46-plot-layers
+---
 
-Draw points (or a line) with x and/or y error bars.
+# errorbar
 
-**Matplotlib:** [`Axes.errorbar`](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.errorbar.html).
-Coordinates and error coordinates are forwarded as keyword arguments.
+Draws points with error bars. `xerr` and `yerr` give the half-width of each bar.
 
-**Axes:** rectangular (`ax`).
-
-## Coordinates
-
-| Key | Required | Meaning |
-|-----|:--------:|---------|
-| `x` | **yes** | x positions |
-| `y` | **yes** | y positions |
-| `xerr` | no | Horizontal error (scalar or per-point) |
-| `yerr` | no | Vertical error (scalar or per-point) |
-
-## Style
-
-| Key | Type | Purpose |
-|-----|------|---------|
-| `fmt` | string | Marker/line format, e.g. `"o"`, `"none"` |
-| `color` / `ecolor` | color | Marker color / error-bar color |
-| `capsize` | float | Length of the error-bar caps |
-| `elinewidth` | float | Error-bar line width |
-| `markersize` / `ms` | float | Marker size |
-| `label` | string | Legend label |
-| `zorder` | number | Draw order |
-
-Any other `Axes.errorbar` keyword is also accepted.
+- Function: the Matplotlib function `Axes.errorbar`. `style` takes its keyword arguments.
+- Axes families: `any`, `rect`.
+- Required coordinates: `x`, `y`.
+- Optional coordinates: `xerr`, `yerr`.
 
 ## Example
 
+The example reads `data/points.csv` of the [Plot Quick Start](../quickstart.md). Add this data set and this figure to the scene:
+
 ```yaml
-- name: measurement
-  data:
-    - source: data_points
-  axes: ax
-  method: errorbar
-  coordinates:
-    x: {expr: x}
-    y: {expr: y}
-    yerr: {expr: sigma}
-  style:
-    fmt: "o"
-    color: black
-    capsize: 2
-    markersize: 3
+DataSet:
+  - {name: samples, path: data/points.csv, type: csv}
 ```
 
----
+```yaml
+Figures:
+  - name: ex_errorbar
+    style: [a4paper_2x1, rect]
+    frame: {ax: {xlim: [0, 5], ylim: [0, 5]}}
+    layers:
+      - name: points
+        data:
+          - generate:
+              columns:
+                t: {linspace: [0.5, 4.5, 9]}
+                u: {expr: "2.5 + sin(t)"}
+                err: {full: [9, 0.3]}
+        axes: ax
+        method: errorbar
+        coordinates: {x: {expr: t}, y: {expr: u}, yerr: {expr: err}}
+        style: {fmt: o, color: "#cc3311", markersize: 3, capsize: 2}
+```
 
-See also: [Plot Methods index](../methods.md) · [`scatter`](scatter.md) · [`fill_between`](fill_between.md)
+![The example figure of errorbar](../gallery/ex_errorbar.png)
+
+## Notes
+
+- Use `legend: {..., role: errorbar}` for the legend entry.
+- Do not put `lim` or `scale` in `coordinates`. Set the range in `frame`.
+
+See [Plot Methods](../methods.md) for the rules of all methods.

@@ -1,271 +1,172 @@
-# Eggbox: a minimal black box example
+---
+page_type: tutorial
+applies_to: Jarvis-HEP 2.1.2
+sources:
+  - cmd: Jarvis agent template calculator --json
+  - cmd: Jarvis check -h
+  - cmd: Jarvis man calculator.execution --json
+  - tex: 03-quickstart
+  - tex: 13-calculators
+---
 
-This tutorial is for a HEP researcher who wants to write a Jarvis-HEP YAML file from scratch.
+# Your First Calculator
 
-We use the simple `EggBox` calculator as a stand-in for a real physics package. The goal is not the EggBox function itself. The goal is to learn the authoring pattern you will reuse for your own model.
+This page is for a user who has run the [quick start](Common_workflow.md). You connect an external program to a scan. The program is a Python script of four lines, but the method is the same for a spectrum generator in Fortran. The work takes about 15 minutes.
 
-## What You Will Learn
+Jarvis-HEP treats your program as a *black box*. For each point, it writes one input file, runs the command of the program and reads one output file. It does not read or change the program.
 
-By the end of this page, you will know how to write a YAML card that defines parameters, runs a calculator, extracts observables, and evaluates a likelihood.
+## Before you start
 
-The same pattern applies to real HEP tools such as spectrum generators, dark matter codes, and collider recasting pipelines.
+- The [Installation](Installation.md) check passes:
 
-## The Black-Box Model
+    ```bash
+    Jarvis redis check
+    ```
 
-Jarvis-HEP treats your physics code as a black box.
+- Answer four questions before you write a card. Which parameters do you scan? Which program computes the observables? Which output values do you need? Which likelihood scores them?
 
-For each sampled point, Jarvis-HEP does the following:
+On this page, the parameters are `x` and `y`. The program is `eggbox.py`. The output value is `z = (sin(x) cos(y) + 2)^5`. The likelihood is a test "measurement" `z = 100 ± 10`.
 
-1. writes one input file
-2. runs your code
-3. reads one output file
-4. stores the requested observables
-5. evaluates the `LogLikelihood`
+## Make the project
 
-For the EggBox example, the external program reads `input.json` and writes `output.json`.
+1. Make the project directories:
 
-The function is:
+    ```bash
+    mkdir -p eggbox-calc/bin eggbox-calc/deps/EggBox
+    cd eggbox-calc
+    ```
 
-```
-z(x, y) = (sin(x) * cos(y) + 2)^5
-```
+2. Save this script as `deps/EggBox/eggbox.py`. It reads `input.json` and writes `output.json` in its working directory:
 
-We pretend that an experiment measures:
+    ```python
+    import json, math
+    p = json.load(open("input.json"))
+    z = (math.sin(p["xx"]) * math.cos(p["yy"]) + 2) ** 5
+    json.dump({"z": z}, open("output.json", "w"))
+    ```
 
-```
-z = 100 +/- 10
-```
+3. Test the program by hand in a temporary directory:
 
-So the scan goal is to find parameter points where the predicted `z` value is compatible with that target.
+    ```bash
+    mkdir -p /tmp/eggbox-test && cd /tmp/eggbox-test
+    echo '{"xx": 1.0, "yy": 2.0}' > input.json
+    python3 ~/eggbox-calc/deps/EggBox/eggbox.py && cat output.json
+    cd -
+    ```
 
-![eggbox_vis.png](workflow/eggbox_vis.png)
+    The expected output is `{"z": 12.223308091130303}`. Change `~/eggbox-calc` to the place of your project.
 
-## Before You Write YAML
+A card in a directory named `bin/` uses the parent of `bin/` as the project root. So `&J/` in the card means the `eggbox-calc/` directory.
 
-Think in this order:
+## Write the task card
 
-1. Which parameters do I scan?
-2. Which program computes my observables?
-3. Which output values do I want to save?
-4. Which likelihood should Jarvis-HEP use?
-
-For this tutorial, the answers are:
-
-- sampled parameters: `x`, `y`
-- calculator: `EggBox`
-- observable: `z`
-- likelihood: `LogGauss(z, 100, 10)`
-
-## Step 1: Create The `Scan` Section
-
-Start with the run name and result directory.
+Save this card as `bin/eggbox_calculator.yaml`:
 
 ```yaml
 Scan:
-  name: "EggBox_Bridson"
-  save_dir: "&J/outputs"
-```
-
-This tells Jarvis-HEP to create:
-
-```
-Eggbox
-├── images
-│   └── EggBox_Bridson
-├── logs
-│   └── EggBox_Bridson
-└── outputs
-    └── EggBox_Bridson
-		    ├── DATABASE
-        └── SAMPLE
-```
-
-Reference: [Task YAML Structure]() 
-
-## Step 2: Add The `Sampling` Section
-
-For a first tutorial, use `Random`. It is the simplest sampler to understand.
-
-```yaml
+  name: eggbox_calculator
+EnvReqs:
+  V2:
+    workers: 4
 Sampling:
-  Method: "Bridson" 
+  Method: Random
+  Bounds:
+    point_number: 200
+    seed: 7
   Variables:
     - name: x
-      description: "Variable X following a Flat distribution for sampling."
-      distribution:
-        type: Log
-        parameters:
-          min: 0.1
-          max: 5.0
-          length: 110
-
+      distribution: {type: Flat, parameters: {min: 0.0, max: 5.0}}
     - name: y
-      description: "Variable Y following a Logarithmic distribution for sampling."
-      distribution:
-        type: Flat
-        parameters:
-          min: 0
-          max: 5.0
-          length: 110
-  
-  Radius: 1
-  MaxAttempt:  30
-  LogLikelihood: 
-    - {name: "LogL_Z",  expression: "LogGauss(z, 100, 10)"}
-```
-
-- `Method` selects the sampler.
-- `Variables` defines the parameters to scan.
-- `Point number` is the exact control key for `Random`.
-- `LogLikelihood` uses the observable `z`, which the calculator will produce.
-
-Reference: [Samplers]() 
-
-## Step 3: Add `EnvReqs`
-
-Now declare the minimum runtime requirements.
-
-```yaml
-EnvReqs:
-  OS: 
-    - name: linux 
-      version: ">=3.10.0"
-    - name: Darwin
-      version: ">=10.0"
-  Check_default_dependencies:
-    required: True 
-    default_yaml_path:  "&J/deps/environment_default.yaml"
-```
-
-`EnvReqs` declares the minimum runtime environment Jarvis-HEP needs to run the scan reliably. Jarvis uses this section to validate your machine or HPC environment before starting and to locate the correct default dependencies file.
-
-In short: this block is a safety gate. Declare which platforms are acceptable and enforce a baseline environment configuration before executing calculators and samplers.
-
-Reference: 
-
-## Step 4: Declare The Calculator Workflow
-
-This is the part that most users actually need to learn.
-
-You must tell Jarvis-HEP:
-
-1. where the external code lives
-2. where each sample should run
-3. how to build the input file
-4. how to run the program
-5. how to read the output file
-
-### The Calculator Section
-
-```yaml
+      distribution: {type: Flat, parameters: {min: 0.0, max: 5.0}}
+  LogLikelihood:
+    - {name: LogL_Z, expression: "LogGauss(z, 100, 10)"}
 Calculators:
-  make_paraller: 4
-  path: "&J/Workshop/Program"
   Modules:
     - name: EggBox
       required_modules: []
-      clone_shadow: true
-      path: "&J/Workshop/Program/EggBox/@PackID"
-      source: "&J/External/Inertial/EggBox"
-      installation:
-        - "cp -r ${source}/* ${path}"
-      initialization:
-        - "cp ${source}/input.json ${path}/input.json"
-        - "rm -f ${path}/output.json"
+      clone_shadow: false
+      path: "&J/deps/EggBox"
       execution:
-        path: "&J/Workshop/Program/EggBox/@PackID"
+        path: "@Sdir"
         commands:
-          - "./eggbox.py"
+          - cmd: python3 "&J/deps/EggBox/eggbox.py"
+            cwd: "@Sdir"
         input:
-          - name: EggBoxInput
-            path: "&J/Workshop/Program/EggBox/@PackID/input.json"
-            type: "JSON"
-            save: false
+          - name: inpjson
+            path: "@Sdir/input.json"
+            type: JSON
             actions:
-              - type: "Dump"
+              - type: Dump
                 variables:
-                  - {name: "xx", expression: "x * Pi"}
-                  - {name: "yy", expression: "y * Pi"}
+                  - {name: xx, expression: "x * Pi"}
+                  - {name: yy, expression: "y * Pi"}
         output:
-          - name: EggBoxOutput
-            path: "&J/Workshop/Program/EggBox/@PackID/output.json"
-            type: "JSON"
-            save: true
+          - name: outjson
+            path: "@Sdir/output.json"
+            type: JSON
             variables:
-              - {name: z}
+              - {name: z, entry: z}
 ```
 
-### Understanding Each Configuration Field
+Only the `Calculators` block is new. Read it field by field:
 
-- `make_paraller`: Sets the number of parallel worker slots available for running calculator tasks.
-    - Note: the spelling is historical and must be kept as `make_paraller`.
-- `path`: Specifies the base directory where Jarvis-HEP creates per-sample calculator workspaces.
-- `Modules`: A list of calculator modules to use in your scan.
-    
-    In this tutorial, we use a single module called `EggBox`.
-    
-    - `clone_shadow: true`: When `clone_shadow` is enabled, each sample point runs in its own independent shadow directory (similar to "shadow clones," allowing multiple copies of the module to be installed and executed simultaneously). This is the recommended setting for external tools that create or modify files during execution.
-    - `path: ".../@PackID"`: This means that before executing the commands in the `installation`, `initialization`, and `execution` sections below, the system will enter this path directory. The special placeholder `@PackID` gets replaced with a unique identifier for each sample's working directory.
-    - `source`: A directory points to the location of your external source code template.
-    - `installation`: A list of shell commands that copy or prepare the calculator program directory. `Jarvis` automatically installs one instance when a task is waiting.
-    - `initialization`: Commands that run before execute the `execution` command. In our example, we:
-        1. copy the template `input.json` file;
-        2. delete any leftover `output.json` from previous runs. 
-    - `execution.commands`: The actual shell commands used to run your external calculator program.
-    - `execution.input`: Tells Jarvis-HEP how to generate the calculator's input file. For this example:
-        1. we use `JSON` file format
-        2. the action type is `Dump`
-        3. scan parameters `x` and `y` are mapped to JSON fields `xx` and `yy`
-        4. each value is multiplied by `Pi` before writing, matching the EggBox code's expected input convention
-    - `execution.output`: Tells Jarvis-HEP how to extract observables from the calculator's output file. Here, the JSON output file contains a field named `z`, which we read and store as the observable `z`.
+- `name` is the name of the calculator in logs and in the workflow diagram.
+- `required_modules` lists the calculators that must finish first. The list is empty, because EggBox is the only calculator.
+- `path` is the directory of the program. `clone_shadow: false` means that all points use this one copy. A program that writes into its own directory needs a private copy for each parallel run.
+- `execution.path` and `cwd` are `@Sdir`. Each point runs in its own directory, so two points never share an `input.json`.
+- `execution.commands` is the shell command, as you type it in a shell.
+- `execution.input` writes the input file. The `Dump` action writes the JSON fields `xx` and `yy` from the sampled `x` and `y`.
+- `execution.output` reads the output file. The JSON field `z` becomes the observable `z`.
 
-For more details, see: [Calculators](../core/calculator.md), IO files
+## Test and run the scan
 
-## Step 5: Put Everything Together & Run The Scan
+1. Check the card:
 
-If your project workspace is already prepared, run:
+    ```bash
+    Jarvis validate bin/eggbox_calculator.yaml
+    ```
 
-```bash
-Jarvis input.yaml
-```
+2. Run a smoke test. It evaluates a few points through the real pipeline, not the full budget:
 
-to start your own scan, you will reproduce the workflow shown in [From 0 to 1: Common workflow ](./Common_workflow.md). 
+    ```bash
+    Jarvis check bin/eggbox_calculator.yaml
+    ```
 
-## How To Adapt This To Your Own Physics Case
+    The last line reads `RunOutcome status=success` with `failed=0`.
 
-The key to adapting this tutorial is to think of any external tool as a black box that transforms inputs into outputs. No matter what physics code you use, the workflow always follows the same three-step pattern:
+3. Run the full scan:
 
-### 1. Installation
+    ```bash
+    Jarvis run bin/eggbox_calculator.yaml
+    ```
 
-Set up the calculator's executable and dependencies in a working directory. This happens once per calculator instance.
+4. Show the three best points:
 
-### 2. Initialization
+    ```bash
+    python3 - <<'PY'
+    import pandas as pd
+    df = pd.read_csv("outputs/eggbox_calculator/DATABASE/samples.csv")
+    print(df[["x", "y", "z", "LogL"]].sort_values("LogL", ascending=False).head(3))
+    PY
+    ```
 
-Prepare the calculator for a specific sample point by generating input files and cleaning up any previous outputs.
+    The best points have `z` near 100 and `LogL` near 0.
 
-### 3. Execution
+If a point fails, look at its directory. Each point keeps `input.json`, `output.json` and `Sample_running.log`. After the run, the directories are packed in `outputs/eggbox_calculator/SAMPLE/000001.tar.gz`.
 
-Run the calculator and extract the observables you need from its output.
+## What happened
 
-This black-box perspective applies to *any* HEP tool—spectrum generators, dark matter codes, collider simulators, or custom scripts. You don't need to understand the internal workings of the code. You only need to know:
+For each of the 200 points, a Worker did three steps:
 
-- What input format it expects (JSON, SLHA, plain text, etc.)
-- How to run it (command-line call, script execution)
-- What output format it produces and which values to read
+1. It wrote `@Sdir/input.json` with `xx = x * Pi` and `yy = y * Pi`.
+2. It ran `python3 eggbox.py` in `@Sdir`.
+3. It read `z` from `@Sdir/output.json` and computed `LogL` from `LogGauss(z, 100, 10)`.
 
-Now let's see how to adapt each component of the EggBox example to your own physics case. The following sections walk you through replacing each part step by step:
+To use your own program, change five things. Replace the variables with your model parameters. Point `path` and `commands` at your program. Use the input and output formats of your program, for example `type: SLHA`. List the output values that you need. Write the likelihood over these values.
 
-1. **Replace The Parameters**: In the `Sampling.Variables` section, replace `x` and `y` with your own model parameters. For example, if you're scanning a supersymmetric model, you might use parameters like `m0`, `m12`, `tanBeta`, etc. Adjust the distribution type (`Flat`, `Log`, `Gauss`) and parameter ranges to match your physics constraints. 
+## Next steps
 
-2. **Replace The Calculator**: In the `Calculators.Modules` section, replace `EggBox` with your own external tool. Change the `source` path to point to your tool's location, and update the `installation` and `initialization` commands to match how your tool is set up and prepared for execution.
-
-3. **Replace The Input Mapping**: In `execution.input`, specify how your scan parameters map to your calculator's input file format. If your tool expects SLHA format instead of JSON, change `type: "JSON"` to `type: "SLHA"` and adjust the `actions` accordingly. Update the `variables` list to match the parameter names and expressions your tool expects.
-
-4. **Replace The Output Mapping**: In `execution.output`, tell Jarvis-HEP which observables to extract from your calculator's output file. Replace the variable `z` with the physical quantities your tool produces (e.g., masses, cross-sections, branching ratios). Make sure the `type` matches your output file format (JSON, SLHA, plain text, etc.).
-
-5. **Replace The Likelihood**: In the `Sampling.LogLikelihood` section, replace `LogGauss(z, 100, 10)` with a likelihood expression that reflects your experimental constraints. You can combine multiple observables using built-in functions and/or custom expressions. Make sure every observable referenced in your likelihood is actually produced by your calculator's output mapping.
-After completing these steps, Jarvis can automatically parse the calculation flow in your own task. 
-
-**Remember: in a Unix system, everything is a file, and all packages are black boxes. The difference lies in their I/O and commands.** 
-
-### Reference:
+- [Calculators](../core/calculator.md) lists all keys of a calculator module.
+- [File Formats (Jarvis-Portal)](../core/io_summary.md) lists the input and output formats.
+- [Commands and the Workflow](../core/workflow.md) explains the order of several calculators.
+- [Check a Calculator Module](../running/check.md) explains `Jarvis check` in detail.

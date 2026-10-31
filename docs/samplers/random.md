@@ -1,66 +1,121 @@
-# Random Sampler
+---
+page_type: sampler
+applies_to: Jarvis-HEP 2.1.2
+sources:
+  - tex: 17-random
+  - cmd: Jarvis man sampler.Random --json
+  - code: Jarvis-HEP/jarvishep2/sampling/randoms.py
+---
 
-<aside>
-🎲
-</aside>
-**Random Sampler** draws independent uniform samples in unit space (first sample in [0,1], then map to your configured parameter distributions).
+# Random
 
+`Random` draws independent points with the distribution of each variable. You set the number of points. Use it first on each new card: it runs the full workflow and adds no behavior of its own. It also gives an unbiased reference map to compare with other methods.
 
-## Minimal example
+## How it works
+
+1. Jarvis-HEP seeds the random stream one time from `Bounds.seed`.
+2. For each point, the sampler draws one u-space vector, uniform in [0, 1] in each dimension.
+3. The distribution of each variable changes the vector into physical values. See [Variables](../core/variables.md).
+4. If `selection` rejects the point, the sampler drops it. The point still counts in `point_number`.
+5. The sampler sends the points to Redis in groups of `EnvReqs.V2.batch_size`.
+
+`Random` does not read the results. Independent draws make clumps and holes. This is normal. For an even cover with the same budget, use [Bridson](bridson.md).
+
+## Minimal card
 
 ```yaml
+Scan: {name: rnd}
+EnvReqs: {}
 Sampling:
-  Method: "Random"
-  Point number: 1000
+  Method: Random
+  Bounds:
+    point_number: 20
+    seed: 11
   Variables:
     - name: x
-      description: "example variable"
-      distribution:
-        type: Flat
-        parameters:
-          min: 0.0
-          max: 1.0
+      distribution: {type: Flat, parameters: {min: 0.0, max: 5.0}}
+    - name: y
+      distribution: {type: Flat, parameters: {min: 0.0, max: 5.0}}
   LogLikelihood:
-    - name: L_total
-      expression: "-0.5*(x-0.5)^2"
+    - {name: LogL_Z, expression: z}
+Operas:
+  Modules:
+    - name: Eggbox
+      operator: jarvishep2.testing.eggbox.eggbox2d_numpy
+      input:  [{name: x, expression: x}, {name: y, expression: y}]
+      output: [{name: z, entry: z}]
 ```
 
-### Field meanings
+## Keys
 
-- `Sampling`: root configuration block.
-- `Method`: must be `Random`.
-- `Point number`: number of **accepted samples** to return. If a `selection` cut is used, more raw points may be generated internally to reach this accepted count.
-- `Variables`: See [Scan Parameters (Sampler Variables Schema)](../core/variables.md)
-- `LogLikelihood`: list of named likelihood terms. See [LogLikelihood](../core/likelihood.md)
-    - `name`: likelihood term name.
-    - `expression`: expression evaluated per point.
+| Key | Type | Default | Required | Meaning |
+| --- | --- | --- | --- | --- |
+| `Bounds.point_number` | integer ≥ 1 | none | Yes | The number of draws. A point that `selection` rejects uses one draw |
+| `Bounds.seed` | integer | `0` | No | The seed of the random stream. `0` is a real seed |
 
-## Purpose
+`Random` accepts only these two keys in `Bounds`. Another key stops the load. A missing `point_number` gives `JV2-MTH-020`.
 
-Use the Random sampler when you want simple, independent sampling with an optional selection cut.
+Without `seed`, each run draws the same points. For independent runs, give each run a different seed.
 
-Random is not the right choice for posterior sampling, correlated exploration, or evidence estimation.
+!!! tip "TIP"
+    Two cards with the same seed draw the same u-space points, also when their `selection` or workflow is different. Use this to compare two likelihoods on the same points.
 
-## Required configuration
+## Checkpoint and resume
 
-- `Sampling.Method`: `Random`
-- `Sampling.Point number`: integer (accepted samples)
-- `Sampling.Variables`: variable definitions
-- `Sampling.LogLikelihood`: named likelihood expressions
+The checkpoint is `checkpoints/<scan>/Random/state.pkl`. It holds the draw counters and the state of the random generator. A resumed run continues the same stream. The points after a resume are the same points that a run without a stop gives.
 
-## Optional configuration
+The UUID of each point comes from the seed and the point index. With `--resume` and no checkpoint, `Random` gives a warning and starts from the first point. See [Checkpoint and Resume](../running/checkpoint.md).
 
-- `Sampling.selection`: selection cut expression that must evaluate to a boolean; it should remain simple, deterministic, and free of side effects. **Rejected points** are resampled.
+## Reading the log
 
-## LogLikelihood schema
+The sampler writes to `logs/<scan>/sampler.log`. At the start, it prints its settings:
 
-Each entry in `Sampling.LogLikelihood` must contain:
+```text
+Random Sampler Settings ->
+Field        | Value
+------------ | ------------------
+method       | Random
+seed         | 11
+variables    | 2 (x, y)
+workers      | 2
+resume       | no
+point number | 20
+```
 
-- `name`: string
-- `expression`: string
+During the draw, it prints the progress in parts per thousand:
 
-<aside>
-✅
-</aside>
+```text
+950‰ of 19/20 random candidates sampled in 00:00:00.005
+```
 
-Keep `selection` simple and deterministic. Rejected points are resampled until the requested number of accepted points is reached.
+At the end, it prints a summary:
+
+```text
+Random Sampler Summary ->
+Field            | Value
+---------------- | -----------------------
+stop reason      | all samples evaluated
+submitted        | 20
+completed        | 20
+failed           | 0
+elapsed          | 00:00:02.157
+candidates drawn | 20
+points submitted | 20
+```
+
+- `candidates drawn` is the number of draws. It is equal to `point_number`.
+- `points submitted` is the number of points that passed `selection`.
+- `completed` and `failed` count the points after the workflow.
+
+## Summary
+
+`Random` is the baseline method. It has one budget key and no geometry to set. A resume continues its random stream exactly.
+
+| Field | Random |
+| --- | --- |
+| Proposes | Independent uniform draws in u-space |
+| Uses feedback | No |
+| Deterministic | Yes, for a given `seed` |
+| Checkpoint | Draw counters and the random generator state |
+| Budget keys | `Bounds.point_number` |
+| Related pages | [Bridson](bridson.md), [Grid](grid.md), [The Sampling Block](../core/samplers.md) |

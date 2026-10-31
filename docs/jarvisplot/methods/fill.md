@@ -1,58 +1,47 @@
-# `fill`
+---
+page_type: catalog
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - cmd: jplot man fill
+  - cmd: jplot cap methods --json
+  - tex: 46-plot-layers
+---
 
-Fill the polygon defined by a sequence of `(x, y)` vertices. Use it for shaded regions whose
-outline you describe directly.
+# fill
 
-**Matplotlib:** [`Axes.fill`](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.fill.html).
-Coordinates are forwarded as `fill(x, y, ...)`.
+Fills the polygon that the points make, in the order of the rows.
 
-**Axes:** rectangular (`ax`) and ternary (`axtri`).
-
-## Coordinates
-
-| Key | Required | Meaning |
-|-----|:--------:|---------|
-| `x` | **yes** | Polygon vertex x positions (in order around the boundary) |
-| `y` | **yes** | Polygon vertex y positions |
-
-## Style
-
-| Key | Type | Purpose |
-|-----|------|---------|
-| `facecolor` / `color` | color | Fill color |
-| `edgecolor` | color | Outline color |
-| `linewidth` | float | Outline width |
-| `alpha` | 0–1 | Opacity |
-| `hatch` | string | Hatch pattern, e.g. `"//"`, `"xx"` |
-| `label` | string | Legend label |
-| `zorder` | number | Draw order |
-
-Any other `Axes.fill` keyword is also accepted.
+- Function: the Matplotlib function `Axes.fill`. `style` takes its keyword arguments.
+- Axes families: `any`, `rect`.
+- Required coordinates: `x`, `y`.
+- Optional coordinates: none.
 
 ## Example
 
+The example reads `data/points.csv` of the [Plot Quick Start](../quickstart.md). Add this data set and this figure to the scene:
+
 ```yaml
-- name: allowed_region
-  data:
-    - source: region_boundary       # ordered vertices of the closed region
-  axes: ax
-  method: fill
-  coordinates:
-    x: {expr: x}
-    y: {expr: y}
-  style:
-    facecolor: "#cce5ff"
-    edgecolor: blue
-    alpha: 0.4
-    zorder: 2
+DataSet:
+  - {name: samples, path: data/points.csv, type: csv}
 ```
+
+```yaml
+Figures:
+  - name: ex_fill
+    style: [a4paper_2x1, rect]
+    frame: {ax: {xlim: [0, 5], ylim: [0, 5]}}
+    layers:
+      - name: region
+        axes: ax
+        method: fill
+        coordinates: {x: [1, 4, 2.5], y: [1, 1, 4]}
+        style: {color: "#4477aa", alpha: 0.3}
+```
+
+![The example figure of fill](../gallery/ex_fill.png)
 
 ## Notes
 
-- The vertices must be ordered around the boundary; the polygon is closed automatically.
-- To fill the band between two curves instead of a closed outline, use
-  [`fill_between`](fill_between.md).
+- Do not put `lim` or `scale` in `coordinates`. Set the range in `frame`.
 
----
-
-See also: [Plot Methods index](../methods.md) · [`fill_between`](fill_between.md) · [`plot`](plot.md)
+See [Plot Methods](../methods.md) for the rules of all methods.

@@ -1,70 +1,102 @@
+---
+page_type: sampler
+applies_to: Jarvis-HEP 2.1.2
+sources:
+  - tex: 18-grid
+  - cmd: Jarvis man sampler.Grid --json
+  - code: Jarvis-HEP/jarvishep2/sampling/grid.py
+---
+
 # Grid
 
-## Purpose
+`Grid` evaluates each combination of a fixed set of values on each axis. The result is a regular rectangular array with no randomness. Use it for a small space with few dimensions. Use it also when a later tool needs a rectangular array, for example to draw contours.
 
-Grid builds a Cartesian grid from per-variable bin counts and evaluates all grid points.
+## How it works
 
-## Full `Sampling` Section Keys
+1. For each variable, the sampler makes `num` values, evenly spaced in u-space from 0 to 1.
+2. It makes all combinations of these values one time, at the start.
+3. The distribution of each variable changes the u-values into physical values. A `Log` variable gets a grid that is even on a log axis.
+4. The sampler sends the points in a fixed order. `selection` drops a point, and the point still uses its slot.
 
-- `Sampling.Method` (required): must be `Grid`.
-- `Sampling.Variables` (required, array):
-  - `name` (required, string)
-  - `description` (required, string)
-  - `distribution.type` (required, string)
-  - `distribution.parameters` (required, object)
-  - Runtime requirement: every variable must provide `num` (grid count).
-  - Runtime-safe parameter sets:
-    - `Flat`: `min`, `max`, `num`
-    - `Log`: `min`, `max`, `num`
-    - `Normal`: `mean`, `stddev`, `num`
-    - `Log-Normal`: `mean`, `stddev`, `num`
-    - `Logit`: `location`, `scale`, `num`
-- `Sampling.LogLikelihood` (required, array): `{name, expression}`
-- `Sampling.selection` (optional in schema): currently not applied by Grid runtime.
+The end values of each axis move a small step (about 1e-15) into [0, 1]. A `Log` variable or a `Normal` variable then never gets an infinite value at an edge.
 
-## Full Skeleton
+!!! danger "WARNING"
+    The number of points is the product of all `num` values. Five variables with `num: 20` give 3.2 million points. For more than three dimensions, use [Bridson](bridson.md), or [AdaptiveBridson](adaptivebridson.md) for the resolution near a contour.
+
+## Minimal card
 
 ```yaml
+Scan: {name: grd}
+EnvReqs: {}
 Sampling:
-  Method: "Grid"
+  Method: Grid
   Variables:
-    - name: p1
-      description: parameter 1
-      distribution:
-        type: Flat
-        parameters:
-          min: 0.0
-          max: 1.0
-          num: 50
+    - name: x
+      distribution: {type: Flat, parameters: {min: 0.0, max: 5.0, num: 3}}
+    - name: y
+      distribution: {type: Flat, parameters: {min: 0.0, max: 5.0, num: 3}}
   LogLikelihood:
-    - name: L_total
-      expression: "-0.5*((obs-100.0)/10.0)^2"
-  selection: "p1 > 0"
+    - {name: LogL_Z, expression: z}
+Operas:
+  Modules:
+    - name: Eggbox
+      operator: jarvishep2.testing.eggbox.eggbox2d_numpy
+      input:  [{name: x, expression: x}, {name: y, expression: y}]
+      output: [{name: z, entry: z}]
 ```
 
-## Example
+This card gives 3 × 3 = 9 points, with `x` and `y` in {0, 2.5, 5}.
 
-```yaml
-Sampling:
-  Method: "Grid"
-  Variables:
-    - name: xx
-      description: eggbox x
-      distribution:
-        type: Flat
-        parameters:
-          min: 0.0
-          max: 31.4159
-          num: 80
-    - name: yy
-      description: eggbox y
-      distribution:
-        type: Flat
-        parameters:
-          min: 0.0
-          max: 31.4159
-          num: 80
-  LogLikelihood:
-    - name: L_z
-      expression: "-0.5*((z-100.0)/10.0)^2"
+## Keys
+
+| Key | Type | Default | Required | Meaning |
+| --- | --- | --- | --- | --- |
+| `parameters.num` | integer ≥ 1 | none | Yes, for each variable | The number of values on this axis. Write it in `distribution.parameters` of the variable |
+| `Bounds.seed` | integer | `0` | No | Used only for the point UUIDs. The point set does not depend on it |
+
+`Grid` is the one method that needs no `Bounds` block. A missing `num` gives `JV2-VAR-031` at `Sampling.Variables[<n>].distribution.parameters`.
+
+Declare the distribution that you want on each axis. Do not space the physical values by hand with a `Mapper`.
+
+## Checkpoint and resume
+
+The checkpoint is `checkpoints/<scan>/Grid/state.pkl`. A resume builds the grid again from the card and compares it with the fingerprint in the checkpoint. A resumed scan continues on the same grid, or it does not continue. See [Checkpoint and Resume](../running/checkpoint.md).
+
+## Reading the log
+
+The settings at the start of `logs/<scan>/sampler.log` give the grid shape:
+
+```text
+Grid Sampler Settings ->
+Field      | Value
+---------- | -------------
+method     | Grid
+seed       | 0
+variables  | 2 (x, y)
+workers    | 2
+resume     | no
+grid shape | 3 × 3 (x, y)
 ```
+
+The sampler then prints the number of points before it sends one point:
+
+```text
+Grid -> points -> 9 | shape -> 3 × 3 | built in -> 00:00:00.000
+```
+
+Read this line first. If the number is too large, stop the scan with **Ctrl+C** and reduce `num`.
+
+The summary at the end has the same fields as [Random](random.md#reading-the-log). `candidates drawn` is the number of grid points. `points submitted` is the number that passed `selection`.
+
+## Summary
+
+`Grid` gives up flexibility for a guarantee: each combination of the declared values, with no randomness. Use it only when this guarantee is the purpose.
+
+| Field | Grid |
+| --- | --- |
+| Proposes | The Cartesian product of `num` values on each axis in u-space |
+| Uses feedback | No |
+| Deterministic | Yes. The point set does not depend on a seed |
+| Checkpoint | The position in the grid and a fingerprint of the grid |
+| Budget keys | `parameters.num` of each variable |
+| Related pages | [Random](random.md), [Bridson](bridson.md), [Variables](../core/variables.md) |

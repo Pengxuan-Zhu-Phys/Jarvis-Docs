@@ -1,19 +1,47 @@
+---
+page_type: example
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - code: Jarvis-Docs/docs/jarvisplot/pub/SUSYRun2/SUSYRun2_EWMSSM.yaml
+---
+
 # Example: SUSYRun2 (EWMSSM)
 
-## YAML and Run
+This example shows the figures of a global fit of the electroweakinos of the MSSM to the LHC Run 2 data. One scene draws profile likelihood maps, the composition of the neutralinos, and ternary composition plots.
 
-- YAML: [SUSYRun2_EWMSSM.yaml](SUSYRun2/SUSYRun2_EWMSSM.yaml)
+The scene and the figures were made with Jarvis-PLOT 1.x in February 2026. This page keeps them as they were made.
 
-```bash
-jplot SUSYRun2_EWMSSM.yaml
-```
-Or using the following command to generate the plots without the gambit icon
+## The scene file
 
-```bash
-jplot SUSYRun2_EWMSSM.yaml --print
-```
+- File: [SUSYRun2_EWMSSM.yaml](SUSYRun2/SUSYRun2_EWMSSM.yaml). It is on this site.
+- Data: one HDF5 file, `./datas/EWMSSMpp_lightweight_for_PengXuan.hdf5`. The data is not on this site.
+- The scene uses the transforms `filter`, `profile` and `add_column`, and the methods `voronoi`, `fill`, `plot` and `scatter`.
 
-## Figure Gallery
+## Run the scene
+
+1. Put the scene file next to the `datas/` directory of the HDF5 file.
+2. Check the scene:
+
+    ```bash
+    jplot doctor SUSYRun2_EWMSSM.yaml
+    ```
+
+3. Draw the figures:
+
+    ```bash
+    jplot SUSYRun2_EWMSSM.yaml
+    ```
+
+    To draw the figures without the GAMBIT logo, add `--print`:
+
+    ```bash
+    jplot SUSYRun2_EWMSSM.yaml --print
+    ```
+
+!!! note "NOTE"
+    Jarvis-PLOT 2.1.13 can need changes to this scene. Correct each key that `jplot doctor` reports. See [Plot Troubleshooting](../faq-troubleshooting.md).
+
+## Figure gallery
 
 ### Global Profile Maps
 
@@ -94,3 +122,9 @@ jplot SUSYRun2_EWMSSM.yaml --print
     <td></td>
   </tr>
 </table>
+
+## Next steps
+
+- [Research Examples](../../examples/examples.md): the other examples.
+- [profile_2d](../figure-types/profile_2d.md): the profile figure of Jarvis-PLOT 2.1.13.
+- [Axes](../axes-rect-ternary.md): the ternary axes.

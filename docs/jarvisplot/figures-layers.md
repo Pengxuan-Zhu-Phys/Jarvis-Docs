@@ -1,142 +1,223 @@
+---
+page_type: reference
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - tex: 46-plot-layers
+  - cmd: jplot man scatter
+  - cmd: jplot cap styles
+  - code: Jarvis-PLOT/jarvisplot/schema/core/figure.json
+---
+
 # Figures and Layers
 
-A **figure** is one output image. It owns the layout (`style`) and the axes configuration
-(`frame`), and it holds a list of **layers**. Each layer is one draw call: it takes some
-data, maps columns to axes via `coordinates`, and renders with a `method`.
+A figure is a stack of layers. Each layer draws one part: the points, a curve, a band, a colour map. You can add, remove or move one layer, and the other layers stay the same. Jarvis-PLOT draws the layers in the order of the list. A later layer is on top of an earlier layer.
+
+## Keys
+
+The keys of a figure that you write by hand:
+
+| Key | Required | Meaning |
+| --- | --- | --- |
+| `name` | yes | The name of the figure and of its output file |
+| `enable` | no | `false` skips the figure. The default is `true` |
+| `style` | no | The style cards, for example `[a4paper_2x1, rectcmap]`. The default is `[a4paper_2x1, rect]`. See [Style Cards and Fonts](style.md) |
+| `frame` | no | The settings of each axes: limits, scales, labels, legend. See [Axes](axes-rect-ternary.md) |
+| `layers` | yes | The list of layers |
+| `type` | no | A figure type in place of `layers`. See [Figure Types](figure-types.md) |
+| `debug` | no | `true` draws the design overlay. See [Style Cards and Fonts](style.md#the-design-overlay) |
+| `agent_output` | no | Writes a short JSON digest of the figure for a program. See [jplot Commands](cli.md#a-digest-for-an-agent) |
+
+The keys of a layer. The block is closed. An unknown key stops the check with `JP-SCH-001`.
+
+| Key | Required | Meaning |
+| --- | --- | --- |
+| `name` | no | The name of the layer. The tools use it as an address |
+| `data` | no | A list of data blocks. A layer with literal coordinates has none |
+| `share_data` | no | A name. Later layers can read the table of this layer with this name |
+| `combine` | no | `concat` (default) or `separate`: how more than one data block joins |
+| `axes` | yes | The axes to draw on, for example `ax`. The style card gives the names |
+| `method` | yes | The drawing method. See [Plot Methods](methods.md) |
+| `coordinates` | yes | The value for each input of the method. See [Coordinates and Expressions](coordinates-expressions.md) |
+| `legend` | no | The entry of this layer in the legend |
+| `colorbar` | no | The colour bar that this layer uses. The default is `axc` |
+| `style` | no | Keyword arguments for the Matplotlib function, for example `s`, `color`, `alpha`, `zorder` |
+
+## Stack layers
+
+This figure has three layers: all points in grey, the good points in red, and a reference line.
 
 ```yaml
 Figures:
-  - name: pL2L4_ProfLogL       # output file name
-    enable: true               # set false to skip this figure
-    style: [a4paper_2x1, rectcmap]
+  - name: layers_demo
+    style: [a4paper_2x1, rect]
     frame:
-      ax:  { ... }             # main axis: labels, limits, scale, ticks
-      axc: { ... }             # colorbar axis (if the style has one)
+      ax:
+        xlim: [0, 5]
+        ylim: [0, 5]
+        labels: {x: $x$, y: $y$}
+        legend: {loc: upper left, fontsize: 6, markerscale: 3}
     layers:
-      - { ... }                # drawn first (bottom)
-      - { ... }                # drawn on top
+      - name: all_points
+        data: [{source: samples}]
+        axes: ax
+        method: scatter
+        coordinates: {x: {expr: x}, y: {expr: y}}
+        style: {s: 2, marker: ., color: "#bbbbbb"}
+        legend: {object: all, label: All points, role: marker}
+      - name: good_points
+        data:
+          - source: samples
+            transform:
+              - filter: "LogL > -2"
+        axes: ax
+        method: scatter
+        coordinates: {x: {expr: x}, y: {expr: y}}
+        style: {s: 4, marker: ., color: "#cc3311"}
+        legend: {object: good, label: "$\\log L > -2$", role: marker}
+      - name: guide
+        axes: ax
+        method: plot
+        coordinates: {x: [0, 5], y: [2.5, 2.5]}
+        style: {color: black, linestyle: "--", linewidth: 0.8}
+        legend: {object: guide, label: "$y = 2.5$"}
 ```
 
-## Figure keys
+- The `filter` of the second layer changes only the data of that layer.
+- To change the order of drawing, set `zorder` in the `style` of a layer. A layer with a larger `zorder` is on top.
+- The style card sets the names of the axes. `rect` has `ax`. `rectcmap` has `ax` and the colour bar `axc`. `jplot cap styles` lists the axes of each card. A layer on an axes that the card does not have stops the draw.
+- `style` goes to the Matplotlib function with no change. Jarvis-PLOT does not examine these keys.
 
-| Key | Required | Purpose |
-|-----|:--------:|---------|
-| `name` | **yes** | Output file name (without extension) |
-| `enable` | no | `false` skips this figure; default `true` |
-| `style` | **yes** | Style card `[family, variant]` — see [below](#style-the-layout-card) |
-| `frame` | no | Axes and colorbar settings — see [Frame](axes-rect-ternary.md) |
-| `layers` | **yes** | Ordered list of draw calls |
-| `type` | no | Encapsulated shortcut — see [Encapsulated Figure Types](figure-types.md) |
+!!! note "NOTE"
+    `jplot doctor` gives `JP-VIZ-001 has zero points` for a layer with literal coordinates, such as `guide` above, and the status `failed`. The figure draws correctly. This occurs in Jarvis-PLOT 2.1.13.
 
-## Layer keys
+## More than one table in a layer
 
-```yaml
-- name: prof                   # optional label (used in logs and for share_data)
-  data:                        # one or more sources, each with an optional transform
-    - source: df
-      transform:
-        - profile: { ... }
-  share_data: pL2L4            # optional: publish this layer's result for reuse
-  axes: ax                     # which axis to draw on
-  method: voronoi              # how to draw — see Plot Methods
-  coordinates:                 # which column feeds which visual axis
-    x: {expr: xx}
-    y: {expr: yy}
-    z: {expr: z0}
-  style:                       # method keyword arguments (Matplotlib-style)
-    cmap: jarvis_rainbow2_r
-    vmin: -50
-    vmax: 0
-  colorbar: axc                # optional: attach this layer's mappable to a colorbar axis
-```
+`data` is a list of data blocks:
 
-| Key | Required | Purpose |
-|-----|:--------:|---------|
-| `data` | **yes** | List of `{source, transform}` blocks feeding the layer |
-| `method` | **yes** | Draw method — see [Plot Methods](methods.md) |
-| `coordinates` | **yes**¹ | Column→axis mapping — see [Coordinates](coordinates-expressions.md) |
-| `axes` | no | Target axis id; default `ax` |
-| `style` | no | Keyword args passed to the method (markers, colors, cmap, …) |
-| `name` | no | Layer label; also the default cache key for `share_data` |
-| `share_data` | no | Cache name to publish this layer's output under |
-| `colorbar` | no | Colorbar axis id (e.g. `axc`) to attach a color mapping to |
+| Key | Required | Meaning |
+| --- | --- | --- |
+| `source` | one of two | A `DataSet` name, a list of names, or a name from `share_data` |
+| `generate` | one of two | A recipe for a table that only this layer uses. See [DataSet](dataset.md#generated-data) |
+| `transform` | no | Steps that change this block only. See [Transforms](transforms.md) |
+| `label` | no | The name of this block as a series |
+| `style` | no | The style of this block. It works with `combine: separate` |
 
-¹ Methods like `hist` need only `x`; image methods need `x, y, z`.
+`combine` sets what Jarvis-PLOT does with more than one block:
 
-## How a layer is processed
-
-1. Resolve each `data.source` (concatenating a list of sources).
-2. Apply the `transform` chain in order — see [Transforms](transforms.md).
-3. Evaluate the `coordinates` expressions against the resulting columns.
-4. Call the `method` with the merged `style`.
-5. If `share_data` is set, publish the result for later layers.
-
-Layers are drawn in list order, so later layers sit on top. Use `style.zorder` for fine control.
-
-## `data.source`
-
-```yaml
-data:
-  - source: df                      # a single DataSet (or a share_data name)
-  - source: [df0, df1, df2]         # a list → concatenated before transforms
-```
-
-A `source` may name a `DataSet` **or** a `share_data` cache published by an earlier layer.
-
-## `share_data` — reuse an expensive result
-
-When several layers need the same preprocessed data (for example a heavy `profile`), compute
-it once, publish it with `share_data`, and read it back by name:
+- `concat`: the rows of all blocks go into one table. The layer draws one series.
+- `separate`: each block is its own series, with its own `label` and `style`. The `style` of the layer is the base.
 
 ```yaml
 layers:
-  - name: prof
+  - name: halves
+    combine: separate
     data:
-      - source: df
-        transform: [ {profile: { ... }} ]   # expensive
-    share_data: grid                          # publish under "grid"
+      - source: samples
+        label: left
+        transform: [{filter: "x < 2.5 && LogL > -8"}]
+        style: {color: "#4477aa"}
+      - source: samples
+        label: right
+        transform: [{filter: "x >= 2.5 && LogL > -8"}]
+        style: {color: "#cc3311"}
     axes: ax
-    method: voronoi
-    coordinates: {x: {expr: xx}, y: {expr: yy}, z: {expr: z0}}
-
-  - name: contour
+    method: scatter
+    coordinates: {x: {expr: x}, y: {expr: y}}
+    style: {s: 3, marker: .}
+  - name: pick
+    share_data: kept
     data:
-      - source: grid                          # reuse — no re-profiling
+      - source: samples
+        transform: [{filter: "LogL > -1"}]
     axes: ax
-    method: contour
-    coordinates: {x: {expr: xx}, y: {expr: yy}, z: {expr: z0}}
-    style: {colors: [black], linewidths: [0.3]}
+    method: scatter
+    coordinates: {x: {expr: x}, y: {expr: y}}
+    style: {s: 1, marker: ., color: "#228833"}
+  - name: edge
+    data: [{source: kept}]
+    axes: ax
+    method: scatter
+    coordinates: {x: {expr: x}, y: {expr: y}}
+    style: {s: 0.4, marker: ., color: black}
+  - name: diagonal
+    data:
+      - generate:
+          columns:
+            t: {linspace: [0, 5, 20]}
+            u: {expr: "t"}
+    axes: ax
+    method: plot
+    coordinates: {x: {expr: t}, y: {expr: u}}
+    style: {color: black, linewidth: 1, linestyle: "--"}
 ```
 
-## Axis ids
+- The layer `pick` publishes its table, after the filter, as `kept`. The layer `edge` reads `kept` and does not filter again.
+- The layer `diagonal` makes its own table. Jarvis-PLOT releases the table after the layer is drawn.
 
-| Id | Use |
-|----|-----|
-| `ax` | The main rectangular axis (default) |
-| `axc` | The colorbar axis |
-| `axtri` | A ternary axis — see [Frame](axes-rect-ternary.md#ternary-axes-axtri) |
-| `ax0`, `ax1`, … | Panels in a multi-panel style card |
+!!! warning "CAUTION"
+    Do not put `share_data` on a layer with `combine: separate`. That layer publishes no table, and a later layer that reads the name stops with `has no data source`.
 
-The available ids come from the chosen [style card](#style-the-layout-card).
+## Legends from layers
 
-## `style`: the layout card
+Each layer tells how it shows in the legend. Jarvis-PLOT makes the legend. A layer without `legend` makes no entry.
 
-`style` selects a predefined layout card as `[family, variant]`:
+| Key | Required | Meaning |
+| --- | --- | --- |
+| `object` | yes | The name of the entry. All layers with the same `object` on one axes make one entry |
+| `label` | yes | The text of the entry. All layers of one entry must give the same text |
+| `role` | for an entry with more than one layer | The part of the entry that this layer draws |
+
+The roles: `line`, `marker`, `band`, `errorbar`, `upper` and `lower`.
+
+- One entry can have these sets of roles: `band` + `line`, `line` + `errorbar`, `upper` + `line` + `lower`, or one role alone.
+- A `scatter` layer needs `role: marker`. Without it, the entry shows the text and no marker.
+
+This model with a band, and data with error bars, gives two entries. `band` and `line` make the entry `Model`:
 
 ```yaml
-style: [a4paper_2x1, rectcmap]
+layers:
+  - name: band
+    data: [{source: theory}]
+    axes: ax
+    method: fill_between
+    coordinates: {x: {expr: x}, y1: {expr: lo}, y2: {expr: hi}}
+    style: {color: "#4477aa", alpha: 0.25, linewidth: 0}
+    legend: {object: model, label: Model, role: band}
+  - name: line
+    data: [{source: theory}]
+    axes: ax
+    method: plot
+    coordinates: {x: {expr: x}, y: {expr: y}}
+    style: {color: "#4477aa", linewidth: 1.4}
+    legend: {object: model, label: Model, role: line}
+  - name: points
+    data: [{source: measured}]
+    axes: ax
+    method: errorbar
+    coordinates: {x: {expr: x}, y: {expr: y}, yerr: {expr: err}}
+    style: {fmt: o, color: "#cc3311", markersize: 3, capsize: 2, elinewidth: 0.8}
+    legend: {object: data, label: Data, role: errorbar}
 ```
 
-| Family | Variants | Layout |
-|--------|----------|--------|
-| `a4paper_2x1` | `rect`, `rectcmap`, `Ternary`, `TernaryCmap` | A4, 2 columns × 1 row |
-| `a4paper_4x1` | `rect`, `rectcmap`, `Ternary`, `TernaryCmap` | A4, 4 columns × 1 row |
-| `a4paper_1x1` | `Ternary` | A4, single panel |
-| `gambit_2x1` | `rectcmap`, `Ternary`, `TernaryCmap` | GAMBIT collaboration style |
-| `gambit_1x1` | `Ternary` | GAMBIT single panel |
+The look of the legend belongs to the axes, in `frame.<axes>.legend`:
 
-The `*cmap` variants reserve space for a colorbar axis (`axc`); plain `rect`/`Ternary`
-variants do not. A card defines the figure size, fonts, default tick style, and which axis
-ids exist — you then tune specifics in [`frame`](axes-rect-ternary.md). For the full anatomy of
-a card (the `rect` positions, figure size, and the `debug: true` dimension overlay), see
-[Style Cards and Layout](style.md).
+- `loc`: the position, for example `upper left`.
+- `card`: `default`, `compact`, `paper` or `presentation`.
+- `order`: a list of object names. Objects that are not in the list follow in the order in which they first occur.
+- `ncols`, `fontsize`, `markerscale`.
+
+Only `legend` of a layer makes an entry. A `label` in a data block or in `style` makes none.
+
+## Failure modes
+
+| Symptom | Cause | Remedy |
+| --- | --- | --- |
+| `JP-SCH-001` `unknown key` | A key that is not in the tables above, for example `colour` | Correct the key |
+| `JP-LAY-001` `has no axes` | The layer has no `axes` | Add `axes: ax` |
+| `JP-LAY-002` | Expression coordinates and no `data` | Add a data block, or use literal lists |
+| `JP-MTH-002` `requires coordinates.x` | An input that the method needs is empty | Run `jplot man <method>` and add the input |
+| `JP-MTH-004` | No `method`. The draw uses `scatter` | Add `method` |
+| The draw stops and lists the axes of the card | `axes` names an axes that the style card does not have | Use a name from `jplot cap styles` |
+| `has no data source` | `share_data` on a `combine: separate` layer | Move `share_data` to a layer with one table |
+| `JP-LEG-005` | An error in the objects, the roles or the order of the legend | Give each object the same `label`, and a known set of roles |
+| `JP-LEG-003` | An unknown legend card or template | Use a card from the list above |

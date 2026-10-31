@@ -1,58 +1,48 @@
-# `contourf`
+---
+page_type: catalog
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - cmd: jplot man contourf
+  - cmd: jplot cap methods --json
+  - tex: 46-plot-layers
+---
 
-Draw filled contours of a 2D scalar field — colored bands between contour levels.
+# contourf
 
-**Matplotlib:** [`Axes.contourf`](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.contourf.html).
-The `x`/`y`/`z` coordinates are assembled into the Matplotlib `X, Y, Z` grid.
+Draws filled contours. With `style.interp`, Jarvis-PLOT first interpolates scattered points on a grid.
 
-**Axes:** rectangular (`ax`).
-
-## Coordinates
-
-| Key | Required | Meaning |
-|-----|:--------:|---------|
-| `x` | **yes** | Grid x positions |
-| `y` | **yes** | Grid y positions |
-| `z` | **yes** | Scalar field to fill |
-
-The field must be gridded. For filled contours straight from scattered points, use
-[`jpcontourf`](jpcontourf.md).
-
-## Style
-
-| Key | Type | Purpose |
-|-----|------|---------|
-| `levels` | int or list | Number of bands, or explicit level boundaries |
-| `cmap` | string | Colormap for the bands |
-| `vmin` / `vmax` | float | Color scale limits |
-| `extend` | string | `"neither"`, `"min"`, `"max"`, `"both"` (color out-of-range) |
-| `alpha` | 0–1 | Opacity |
-| `zorder` | number | Draw order |
-
-Any other `Axes.contourf` keyword is also accepted.
+- Function: the Matplotlib function `Axes.contourf`. `style` takes its keyword arguments.
+- Axes families: `any`, `rect`.
+- Required coordinates: `x`, `y`, `z`.
+- Optional coordinates: none.
 
 ## Example
 
+The example reads `data/points.csv` of the [Plot Quick Start](../quickstart.md). Add this data set and this figure to the scene:
+
 ```yaml
-- name: filled
-  data:
-    - source: density_grid
-  axes: ax
-  method: contourf
-  coordinates:
-    x: {expr: x}
-    y: {expr: y}
-    z: {expr: density}
-  style:
-    levels: 50
-    cmap: jarvis_rainbow2_r
-  colorbar: axc
+DataSet:
+  - {name: samples, path: data/points.csv, type: csv}
 ```
+
+```yaml
+Figures:
+  - name: ex_contourf
+    style: [a4paper_2x1, rectcmap]
+    frame: {ax: {xlim: [0, 5], ylim: [0, 5]}}
+    layers:
+      - name: filled
+        data: [{source: samples}]
+        axes: ax
+        method: contourf
+        coordinates: {x: {expr: x}, y: {expr: y}, z: {expr: LogL}}
+        style: {levels: [-12, -8, -4, -2, -1, 0], cmap: viridis, interp: {method: natural_neighbor, bin: 200}}
+```
+
+![The example figure of contourf](../gallery/ex_contourf.png)
 
 ## Notes
 
-- Pair with [`contour`](contour.md) for crisp outlines on top of the filled bands.
+- Set `xlim` and `ylim` in `frame`.
 
----
-
-See also: [Plot Methods index](../methods.md) · [`contour`](contour.md) · [`jpcontourf`](jpcontourf.md) · [`pcolormesh`](pcolormesh.md)
+See [Plot Methods](../methods.md) for the rules of all methods.

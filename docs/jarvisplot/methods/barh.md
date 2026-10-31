@@ -1,50 +1,51 @@
-# `barh`
+---
+page_type: catalog
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - cmd: jplot man barh
+  - cmd: jplot cap methods --json
+  - tex: 46-plot-layers
+---
 
-Draw horizontal bars.
+# barh
 
-**Matplotlib:** [`Axes.barh`](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.barh.html).
-Coordinates are forwarded as `barh(y, width, ...)`.
+Draws horizontal bars of the width `width` at the positions `y`. `left` sets the base of each bar.
 
-**Axes:** rectangular (`ax`).
-
-## Coordinates
-
-| Key | Required | Meaning |
-|-----|:--------:|---------|
-| `y` | **yes** | Bar y positions |
-| `width` | **yes** | Bar lengths (along x) |
-| `height` | no | Bar thickness (coordinate or `style.height`) |
-| `left` | no | Baseline of each bar |
-
-## Style
-
-| Key | Type | Purpose |
-|-----|------|---------|
-| `height` | float | Bar thickness |
-| `color` / `facecolor` | color | Fill color |
-| `edgecolor` | color | Edge color |
-| `align` | string | `"center"` or `"edge"` |
-| `alpha` | 0–1 | Opacity |
-| `label` | string | Legend label |
-
-Any other `Axes.barh` keyword is also accepted.
+- Function: the Matplotlib function `Axes.barh`. `style` takes its keyword arguments.
+- Axes families: `any`, `rect`.
+- Required coordinates: `y`, `width`.
+- Optional coordinates: `left`.
 
 ## Example
 
+The example reads `data/points.csv` of the [Plot Quick Start](../quickstart.md). Add this data set and this figure to the scene:
+
 ```yaml
-- name: ranking
-  data:
-    - source: items
-  axes: ax
-  method: barh
-  coordinates:
-    y: {expr: position}
-    width: {expr: score}
-  style:
-    height: 0.8
-    color: darkorange
+DataSet:
+  - {name: samples, path: data/points.csv, type: csv}
 ```
 
----
+```yaml
+Figures:
+  - name: ex_barh
+    style: [a4paper_2x1, rect]
+    frame: {ax: {xlim: [0, 0.2], ylim: [0, 5]}}
+    layers:
+      - name: bars
+        data:
+          - source: samples
+            transform:
+              - bin_stat: {x: y, bins: 10, range: [0, 5]}
+        axes: ax
+        method: barh
+        coordinates: {y: {expr: x_center}, width: {expr: density}}
+        style: {height: 0.4, color: "#cc3311"}
+```
 
-See also: [Plot Methods index](../methods.md) · [`bar`](bar.md)
+![The example figure of barh](../gallery/ex_barh.png)
+
+## Notes
+
+- Do not put `lim` or `scale` in `coordinates`. Set the range in `frame`.
+
+See [Plot Methods](../methods.md) for the rules of all methods.

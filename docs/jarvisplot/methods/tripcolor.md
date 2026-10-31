@@ -1,61 +1,48 @@
-# `tripcolor`
+---
+page_type: catalog
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - cmd: jplot man tripcolor
+  - cmd: jplot cap methods --json
+  - tex: 46-plot-layers
+---
 
-Color an irregular set of points by triangulating them and shading each triangle. Good for
-continuous fields over scattered data without an explicit grid.
+# tripcolor
 
-**Matplotlib:** [`Axes.tripcolor`](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.tripcolor.html).
+Joins the points into a mesh of triangles, and gives each triangle a colour from `z`.
 
-**Axes:** rectangular (`ax`) and ternary (`axtri`).
-
-## Coordinates
-
-| Key | Required | Meaning |
-|-----|:--------:|---------|
-| `x` | **yes**¹ | Point x |
-| `y` | **yes**¹ | Point y |
-| `z` | **yes** | Value per point (mapped through `cmap`) |
-
-¹ On a ternary axis use `left` / `right` / `bottom` instead of `x` / `y`.
-
-## Style
-
-| Key | Type | Purpose |
-|-----|------|---------|
-| `cmap` | string | Colormap |
-| `vmin` / `vmax` | float | Color scale limits |
-| `shading` | string | `"flat"` (per triangle) or `"gouraud"` (smooth) |
-| `space` | string | `axes` (default) or `data` triangulation — see Notes |
-| `alpha` | 0–1 | Opacity |
-| `zorder` | number | Draw order |
-
-Any other `Axes.tripcolor` keyword is also accepted.
+- Function: the Matplotlib function `Axes.tripcolor`. `style` takes its keyword arguments.
+- Axes families: `any`, `tri`.
+- Required coordinates: `x`, `y`, `z`.
+- Optional coordinates: none.
 
 ## Example
 
+The example reads `data/points.csv` of the [Plot Quick Start](../quickstart.md). Add this data set and this figure to the scene:
+
 ```yaml
-- name: tri
-  data:
-    - source: df
-  axes: ax
-  method: tripcolor
-  coordinates:
-    x: {expr: xx}
-    y: {expr: yy}
-    z: {expr: LogL}
-  style:
-    cmap: jarvis_rainbow2_r
-    shading: gouraud
-  colorbar: axc
+DataSet:
+  - {name: samples, path: data/points.csv, type: csv}
 ```
+
+```yaml
+Figures:
+  - name: ex_tripcolor
+    style: [a4paper_2x1, rectcmap]
+    frame: {ax: {xlim: [0, 5], ylim: [0, 5]}}
+    layers:
+      - name: mesh
+        data: [{source: samples}]
+        axes: ax
+        method: tripcolor
+        coordinates: {x: {expr: x}, y: {expr: y}, z: {expr: LogL}}
+```
+
+![The example figure of tripcolor](../gallery/ex_tripcolor.png)
 
 ## Notes
 
-- By default `tripcolor` triangulates in **axes space**, which keeps triangles undistorted
-  under log-scaled axes. Force data-space triangulation with `style: {space: data}` (see also
-  [`tripcolor_axes`](tripcolor_axes.md), which always uses axes space).
-- Triangles touching a non-finite `z` are masked (leaving holes); add
-  `- filter: "np.isfinite(z0)"` upstream if you prefer to drop them.
+- Jarvis-PLOT makes the mesh in the space of the axes, so a log scale does not distort the triangles. `style.space: data` changes this.
+- Do not put `lim` or `scale` in `coordinates`. Set the range in `frame`.
 
----
-
-See also: [Plot Methods index](../methods.md) · [`tripcolor_axes`](tripcolor_axes.md) · [`tricontourf`](tricontourf.md)
+See [Plot Methods](../methods.md) for the rules of all methods.

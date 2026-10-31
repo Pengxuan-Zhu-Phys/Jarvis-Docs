@@ -1,63 +1,51 @@
-# `jpcontour`
+---
+page_type: catalog
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - cmd: jplot man jpcontour
+  - cmd: jplot cap methods --json
+  - tex: 46-plot-layers
+---
 
-Draw contour lines directly from **scattered** `(x, y, z)` points. Jarvis-PLOT interpolates the
-points onto a regular grid internally, then contours it — so you do not need a separate
-gridding/interpolation transform.
+# jpcontour
 
-**Based on:** [`Axes.contour`](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.contour.html),
-preceded by a scattered-data interpolation step. Rendered in axes-fraction space so the
-geometry stays stable under log-scaled axes.
+Draws the contour lines of scattered points. Jarvis-PLOT interpolates the points with `style.interp`.
 
-**Axes:** rectangular (`ax`) and ternary (`axtri`).
-
-## Coordinates
-
-| Key | Required | Meaning |
-|-----|:--------:|---------|
-| `x` | **yes** | Scattered point x |
-| `y` | **yes** | Scattered point y |
-| `z` | **yes** | Scattered point value to contour |
-
-## Style
-
-Interpolation is configured under `style.interp`:
-
-| `interp` key | Default | Purpose |
-|--------------|---------|---------|
-| `method` | `natural_neighbor` | Interpolation backend |
-| `bin` | grid default | Interpolation grid resolution |
-| `nx` / `ny` | from `bin` | Explicit grid resolution per axis |
-| `xlim` / `ylim` | axis limits | Interpolation extent |
-| `nan_policy` | `strict` | `strict` leaves the convex-hull exterior empty |
-
-Plus the usual contour styling (same as [`contour`](contour.md)): `levels`, `colors`,
-`linewidths`, `linestyles`, `cmap`, and the credible-region keys (`contour_mode`, `masses`,
-`sigma`, `ndof`, `labels`).
+- Function: a Jarvis-PLOT helper.
+- Axes families: `any`, `rect`, `tri`.
+- Required coordinates: `x`, `y`, `z`.
+- Optional coordinates: none.
+- On the triangle axes `axtri`, the method takes `left`, `right` and `bottom` in place of `x` and `y`. See [Axes](../axes-rect-ternary.md#triangle-axes).
 
 ## Example
 
+The example reads `data/points.csv` of the [Plot Quick Start](../quickstart.md). Add this data set and this figure to the scene:
+
 ```yaml
-- name: contours
-  data:
-    - source: df
-  axes: ax
-  method: jpcontour
-  coordinates:
-    x: {expr: xx}
-    y: {expr: yy}
-    z: {expr: LogL}
-  style:
-    interp: {method: natural_neighbor, bin: 300}
-    levels: 10
-    colors: [black]
-    linewidths: [0.4]
+DataSet:
+  - {name: samples, path: data/points.csv, type: csv}
 ```
+
+```yaml
+Figures:
+  - name: ex_jpcontour
+    style: [a4paper_2x1, rect]
+    frame: {ax: {xlim: [0, 5], ylim: [0, 5]}}
+    layers:
+      - name: lines
+        data: [{source: samples}]
+        axes: ax
+        method: jpcontour
+        coordinates: {x: {expr: x}, y: {expr: y}, z: {expr: LogL}}
+        style: {levels: [-8, -4, -2, -1], colors: black, linewidths: 0.6, linestyles: solid, interp: {method: natural_neighbor, bin: 200}}
+```
+
+![The example figure of jpcontour](../gallery/ex_jpcontour.png)
 
 ## Notes
 
-- Non-finite `z` regions stay masked (left blank) rather than interpolated across.
-- If you already have a gridded field, use plain [`contour`](contour.md) instead.
+- Set `xlim` and `ylim` in `frame`.
+- `levels` sets the values of the lines.
+- With one colour for all lines, Matplotlib draws the lines of negative levels dashed. `linestyles: solid` draws solid lines.
 
----
-
-See also: [Plot Methods index](../methods.md) · [`jpcontourf`](jpcontourf.md) · [`jpfield`](jpfield.md) · [`contour`](contour.md)
+See [Plot Methods](../methods.md) for the rules of all methods.

@@ -1,488 +1,182 @@
-# Dependent Library Modules
-
-<aside>
-📌
-<strong>
-What is LibDeps?
-</strong>
-
-- LibDeps is the <strong>library dependency</strong> block in a Jarvis card. It declares external libraries that must be prepared before the main Jarvis workflow runs.
-- These libraries are typically neither calculators nor operas. They provide build-time or run-time support for other components.
-</aside>
-
-**The three questions LibDeps answers**
-
-1. Where should dependency libraries live? (a shared root)
-2. How should each library be installed or updated? (a reproducible recipe)
-3. In what order should libraries be prepared? (explicit dependencies)
-
+---
+page_type: reference
+applies_to: Jarvis-HEP 2.1.2
+sources:
+  - tex: 15-libdeps
+  - tex: 11-command-system
+  - cmd: Jarvis man yaml.LibDeps --json
+  - code: Jarvis-HEP/jarvishep2/library.py
+  - code: Jarvis-HEP/jarvishep2/command_parser.py
 ---
 
-## 1. Motivation and use cases
+# LibDeps
 
-In many HEP workflows, the main analysis cannot start unless several external packages have already been compiled and installed in known locations. Traditionally this is handled manually, which is hard to reproduce.
+`LibDeps` is the list of the external tools of a card, with their paths. You write the path of a tool one time. All commands then use its name. To move the project to another machine, you change only `LibDeps`.
 
-LibDeps moves that setup logic into the Jarvis card itself, making the project more **self-describing**:
+`LibDeps` gives three things: the path tokens `${LibDeps:<name>}`, a build step for each tool, and registered program names. Jarvis-HEP does all three one time at the start of `Jarvis run` and `Jarvis check`, before Redis and the Workers start.
 
-- dependency setup becomes part of the project definition
-- repeated runs are easier to reproduce
-- dependency relationships are explicit and trackable
-- installation commands can reuse shared variables (for example `${LibDeps:path}`)
+## Keys
 
----
-
-## 2. Top-level layout (conceptual model)
-
-LibDeps has two layers:
-
-- **LibDeps (container)**: shared root directory and shared build settings
-- **Modules (list)**: each module is one installable dependency bundle
-
-A minimal conceptual structure:
-
-```
+```yaml
 LibDeps:
-  path: "<shared library root>"
-  make_paraller: <optional parallel build value>
+  path: "&J/External"
+  make_parallel: 2
   Modules:
-    - name: "<library name>"
-      required_modules: [ ... ]
-      installed: <true/false>
+    - name: SPheno
+      path: "&J/External/SPheno-4.0.5"
+    - name: Tool
       installation:
-        path: "<install location>"
-        source: "<source package or upstream input>"
+        source: "&J/calc/addone.py"
+        path: "&J/External/Tool"
         commands:
-          - "<shell command 1>"
-          - "<shell command 2>"
+          - mkdir Tool
+          - cp ${source} ${path}/addone.py
+  registered_executables:
+    - name: addone
+      source: "${LibDeps:Tool}/addone.py"
 ```
 
----
+The keys of `LibDeps`:
 
-## 3. Field reference (LibDeps level)
+| Key | Type | Default | Required | Meaning |
+| --- | --- | --- | --- | --- |
+| `path` | string | the project root | No | The base directory of the tools |
+| `make_parallel` | integer | `1` | No | The number of modules of one layer that build at the same time |
+| `Modules` | list | `[]` | No | One entry for each tool |
+| `registered_executables` | list | `[]` | No | Short program names that become absolute paths in each command |
 
-### 3.1 `path`
+The keys of one entry in `Modules`:
 
-The shared root directory for dependency libraries.
+| Key | Type | Default | Required | Meaning |
+| --- | --- | --- | --- | --- |
+| `name` | string | none | Yes | The name in `${LibDeps:<name>}` |
+| `path` | string | `<LibDeps.path>/<name>` | No | The directory of the tool |
+| `source` | string | none | No | The source of the tool |
+| `required_modules` | list | `[]` | No | Other `LibDeps` modules that must build first |
+| `installation` | mapping | none | No | The build of the tool: `commands`, `path` and `source` |
+| `installed` | boolean | none | No | Accepted, but it has no effect. The stamp decides about a new build |
 
-```
-path: "&J/deps/library"
-```
+## Path tokens
 
-In this example, all dependency-related files (source tarballs, installation outputs, manifests, etc.) live under:
+Each entry in `Modules` gives the token `${LibDeps:<name>}`. Jarvis-HEP finds its value in this order. The first key that is set gives the value:
 
-```
-&J/deps/library
-```
+1. `installation.path`
+2. `installation.source`
+3. `path`
+4. `source`
+5. `<LibDeps.path>/<name>`
 
-This value can be referenced inside commands as:
+Two more tokens read the `LibDeps` block itself:
 
-```
-${LibDeps:path}
-```
+- `${LibDeps:path}`: the base directory `LibDeps.path`, or the project root.
+- `${LibDeps:make_parallel}`: the value of `LibDeps.make_parallel`.
 
-### 3.2 `make_paraller`
+The tokens are Phase-1 tokens. They work in each string of the card. See [Expressions and Tokens](symbol.md).
 
-Default compilation parallelism.
+!!! warning "CAUTION"
+    Do not use `${LibDeps:path}` in the `path` or `installation.path` of a module. The build uses the correct directory, but `${LibDeps:<name>}` keeps the token in its value. A registered program that uses it stops the run with `Unresolved static token remains after Phase 1`. Write the path with `&J/`, for example `"&J/External/Tool"`.
 
-```
-make_paraller: 16
-```
+## Build a tool
 
-Typical usage:
+A module with `installation` builds the tool from the commands. The first run builds it. The next runs use the same build.
 
-```
-make -j${LibDeps:make_paraller}
-```
+The keys of `installation`:
 
-> Note: the examples use the key name `make_paraller`. If your code/config already uses this spelling, keep it consistent. If you later standardize it to `make_parallel`, consider updating both parser and docs together and providing a compatibility strategy.
-> 
+| Key | Meaning |
+| --- | --- |
+| `commands` | A command string, or a list of commands. They run one after the other in a shell |
+| `path` | The installation directory. The default is the module `path`, then `<LibDeps.path>/<name>` |
+| `source` | The archive or directory that the commands read. It is part of the stamp |
 
----
+In the commands:
 
-## 4. Module layout (Modules level)
+- `${path}` is the installation directory, and `${source}` is the source. The other Phase-1 tokens also work.
+- The first command runs in `LibDeps.path`.
+- A command that is only `cd <dir>` changes the directory for the next string commands.
+- An item can also be a mapping with `cmd` and `cwd`.
+- Jarvis-HEP makes the parent directory of `installation.path`, not the directory itself. Thus a command such as `mkdir Tool` works.
 
-Each module typically includes:
+The modules build in layers from their `required_modules`, in the same way as the calculators. See [Commands and the Workflow](workflow.md#from-modules-to-layers). The log of each module is `logs/<scan>/library-<name>.log`:
 
-- `name`: module identifier
-- `required_modules`: explicit dependencies (installation order)
-- `installed`: a user-facing declared flag (not the only source of truth)
-- `installation`: installation description (path, source, commands)
-
-Module example (abstract template):
-
-```
-- name: "<module name>"
-  required_modules:
-    - "<optional prerequisite module>"
-  installed: False
-  installation:
-    path: "<final install prefix or in-place directory>"
-    source: "<tarball path | git repo | upstream input>"
-    commands:
-      - "<step 1>"
-      - "<step 2>"
-      - "<step 3>"
-```
-
-Notes:
-
-- Use `required_modules` to encode the *installation order* constraints between modules.
-- Prefer `${LibDeps:path}`, `${path}`, `${source}` for readability and portability.
-- `installation.path` is the canonical “where this module ends up” location (either a prefix for `make install`, or the directory you build in-place).
-
-### 4.1 `name`
-
-The logical name Jarvis uses to track a module and resolve dependencies.
-
-### 4.2 `required_modules`
-
-Declares other library modules that must be prepared first.
-
-- Delphes:
-
-```
-required_modules: []
+```text
+$ mkdir Tool
+[cwd] /home/you/project/External
+$ cp /home/you/project/calc/addone.py /home/you/project/External/Tool/addone.py
+[cwd] /home/you/project/External
 ```
 
-- Pythia8 (depends on HepMC):
+A command that fails stops the run, and the message names this log.
 
-```
-required_modules:
-  - "HepMC"
-```
+### Use the build again
 
-### 4.3 `installed`
+After a successful build, Jarvis-HEP writes `.jarvis_install_stamp.json` into the installation directory. The stamp holds a fingerprint of the path, the source (with its size and time) and the commands. On the next run, a module with the same fingerprint is not built again. The log of the scan then gives:
 
-A declared status flag in the YAML:
-
-```
-installed: False
+```text
+LibDeps Tool: reusing installation from /home/you/project/External/Tool
 ```
 
-In practice, Jarvis typically does not rely only on this flag. It may also compare manifests and effective installation state.
+If you change a command or the source, the module builds again.
 
-### 4.4 `installation`
+### Build all tools again
 
-The installation section has three parts:
+Jarvis-HEP keeps the file `<LibDeps.path>/jarvis_install.json`. To build each module again:
 
-- `path`: where the library is installed (prefix or in-place directory)
-- `source`: where the source tarball / upstream package comes from
-- `commands`: ordered shell commands used for installation
+1. Open `jarvis_install.json`.
+2. Set `"reinstall": true`.
+3. Run the scan again.
 
----
+Each module builds again, and Jarvis-HEP sets the value back to `false`.
 
-## 5. Variable substitution in commands
+### Skip the build
 
-Inside `installation.commands`, Jarvis allows placeholders such as:
+`Jarvis run --skip-library-installation` and `Jarvis check --skip-library-installation` build nothing. Each installation directory must exist. A missing directory stops the run before Redis starts.
 
-- `${LibDeps:path}`
-- `${LibDeps:make_paraller}`
-- `${path}` (the current module’s `installation.path`)
-- `${source}` (the current module’s `installation.source`)
+!!! note "NOTE"
+    The `LibDeps` build runs one time for each run, for the full scan. A tool that two runs at the same time cannot share goes in the `installation` of a calculator with `clone_shadow: true`. See [Calculators](calculator.md#clone_shadow-and-installation).
 
-Example:
+## registered_executables
 
-```
-installation:
-  path: "&J/deps/library/HepMC"
-  source: "&J/deps/library/source/HepMC-2.06.09.tar.gz"
-```
+A registered name changes a long path into one word. After this registration, `addone` in a command becomes the absolute path of `addone.py`:
 
-Command:
-
-```
-- "./configure --with-momentum=GEV --with-length=MM --prefix=${path}"
-```
-
-This is decoded during config loading into a concrete command that points to the module’s installation path.
-
-Benefits:
-
-- the card stays readable and reusable
-- the runtime still gets fully resolved command metadata
-
----
-
-## 6. Worked examples (Delphes / HepMC / Pythia8)
-
-### 6.0 Installation order (practical guidance)
-
-LibDeps modules *declare* intended prerequisites via `required_modules`. In the current implementation of `LibraryModule`, this field is stored as metadata only. Actual enforcement of dependency ordering, topological sorting, or scheduling (if any) must be handled by higher-level orchestration.
-
-That said, users should still install libraries in a sensible order.
-
-**Order implied by the provided examples on this page**
-
-1. **Delphes** (standalone in the examples)
-2. **HepMC** (standalone in the examples)
-3. **Pythia8** (declares `required_modules: ["HepMC"]`)
-
-**What is strictly required by the Pythia8 example**
-
-- **HepMC must be installed before Pythia8** for the provided example, because Pythia8 is configured with `--with-hepmc2=${LibDeps:path}/HepMC`.
-
-**Optional project-level convention (recommended variant)**
-
-If your project treats Delphes as part of the baseline environment to be prepared before generators, you can *choose* to encode that as an additional declared prerequisite.
-
-```
-- name: "Pythia8"
-  required_modules:
-    - "HepMC"    # required by the example configure flags
+```yaml
+LibDeps:
+  registered_executables:
+    - name: addone
+      source: "${LibDeps:Tool}/addone.py"
+      resolution: direct_path
+Calculators:
+  Modules:
+    - name: StepA
+      execution:
+        commands:
+          - cmd: python3 addone @Sdir/a_in.json @Sdir/a_out.json
 ```
 
-### **Example 1: Delphes (detailed walkthrough)**
+| Key | Type | Default | Required | Meaning |
+| --- | --- | --- | --- | --- |
+| `name` | string | none | Yes | The word to replace in commands |
+| `source` | string | none | Yes | The file. Phase-1 tokens work. The file must exist after the `LibDeps` build |
+| `resolution` | string | `direct_path` | No | `direct_path` writes the absolute path. `symlink` makes a link `<project-root>/deps/registered/<name>` and writes that path |
 
-```
-- name: "Delphes"
-  required_modules: []
-  installed: False
-  installation:
-    path: "&J/deps/library/Delphes"
-    source: "&J/deps/library/source/Delphes-3.5.0.tar.gz"
-    commands:
-      - "cd ${LibDeps:path}"
-      - "rm -rf Delphes*"
-      - "cp ${source} ./"
-      - "tar -xzf Delphes-3.5.0.tar.gz"
-      - "mv ./Delphes-3.5.0 ${path}"
-      - "cd ${path}"
-      - "source @{ROOT path}/bin/thisroot.sh"
-      - "./configure"
-      - "make -j${LibDeps:make_paraller}"
-```
+- Jarvis-HEP replaces the name only as a full word. A longer word, such as `myaddone.py`, does not change.
+- If two names overlap, for example `spheno` and `spheno_hp`, the longer name is replaced first.
+- Use `symlink` for a tool that finds its files relative to the path that starts it.
 
-**Module configuration breakdown**
+!!! tip "TIP"
+    Use registered names, not absolute paths or links that you make by hand. Jarvis-HEP checks at load that each file exists. Thus a wrong path stops the run in seconds, not after one hour.
 
-- `name: "Delphes"` – This is the unique identifier Jarvis uses to track this library module. Other modules can reference it in their `required_modules` list.
-- `required_modules: []` – An empty list means Delphes has no dependencies on other library modules. It can be installed first in the sequence.
-- `installed: False` – This flag in the YAML indicates the module is not yet installed. Jarvis will check this along with manifest records to determine whether installation is needed.
-- `installation.path` – Points to `&J/deps/library/Delphes`, which is where the fully compiled Delphes library will reside after installation.
-- `installation.source` – Points to the source tarball at `&J/deps/library/source/Delphes-3.5.0.tar.gz`. This is the upstream package that will be unpacked and built.
+## Failure modes
 
-**Installation commands (step-by-step explanation)**
+- **A module without `name`.** `JV2-SCH-001`.
+- **An unknown name in a token, for example `${LibDeps:SPHENO}`.** `Jarvis validate` accepts it. The run stops at the start with `Unknown LibDeps reference '${LibDeps:SPHENO}'`. Run `Jarvis check` before a production run to find this error.
+- **`${LibDeps:path}` in a module path.** The run stops with `Unresolved static token remains after Phase 1`. Write the path with `&J/`.
+- **An unknown name in `required_modules`, two modules with the same name, or a cycle.** The run stops before the first build.
+- **A build command fails.** The run stops. Read `logs/<scan>/library-<name>.log`.
+- **The file of a registered name does not exist.** The run stops with `FileNotFoundError` before a Worker starts.
+- **An unquoted `&J/` path.** YAML reads `&J` as an anchor, and `Jarvis run` stops. Quote each string that starts with `&`.
 
-1. **Navigate to shared library root**`cd ${LibDeps:path}`This changes the working directory to the shared root directory for all dependency libraries (for example, `&J/deps/library`). All subsequent operations start from this common base.
-2. **Clean previous installations**`rm -rf Delphes*`Removes any existing Delphes-related directories or files from the shared root. This ensures a clean slate and prevents conflicts between old and new versions.
-3. **Copy source tarball to working directory**`cp ${source} ./`Copies the source tarball (resolved from `installation.source`, which is `&J/deps/library/source/Delphes-3.5.0.tar.gz`) into the current directory (`${LibDeps:path}`). This prepares the tarball for extraction.
-4. **Extract the tarball**`tar -xzf Delphes-3.5.0.tar.gz`Unpacks the compressed tarball. The `-x` flag extracts, `-z` handles gzip compression, and `-f` specifies the file. This creates a directory named `Delphes-3.5.0` containing the source code.
-5. **Rename to final installation path**`mv ./Delphes-3.5.0 ${path}`Renames (or moves) the extracted directory `Delphes-3.5.0` to the target installation path `${path}` (which resolves to `&J/deps/library/Delphes`). This standardizes the directory name and places it in the expected location.
-6. **Enter the installation directory**`cd ${path}`Changes into the Delphes installation directory where the build will take place.
-7. **Set up ROOT environment**`source @{ROOT path}/bin/thisroot.sh`Sources the ROOT environment setup script. Delphes depends on ROOT libraries and headers, so this command ensures that ROOT's include paths, library paths, and other environment variables are available during the build. The `@{ROOT path}` is a Jarvis variable that points to the ROOT installation.
-8. **Configure the build**`./configure`Runs Delphes's configuration script, which checks system dependencies, detects compiler settings, and prepares the Makefile. Because the ROOT environment is already loaded, the configure script can locate ROOT headers and libraries.
-9. **Compile Delphes**`make -j${LibDeps:make_paraller}`Compiles the Delphes source code using `make`. The `-j` flag enables parallel compilation, and `${LibDeps:make_paraller}` resolves to the parallelism value set at the LibDeps level (for example, `16`). This speeds up the build by using multiple CPU cores.
+## Not in this block
 
-**What happens after these commands**
-
-Once all commands complete successfully:
-
-- Delphes binaries and libraries are available in `&J/deps/library/Delphes`
-- Jarvis writes a module-specific YAML config snapshot (for example, `Delphes_config.yaml`) and later compares this saved configuration with the current module definition.
-- Jarvis writes a module-specific **installation log file**, streaming stdout/stderr line-by-line into that log
-- The `installed` flag (and any saved record comparison) is used to decide how to treat subsequent runs
-- Other modules may *declare* Delphes in `required_modules` as a prerequisite, but enforcement of ordering depends on higher-level orchestration
-
-**Why this example is useful**
-
-This detailed breakdown shows:
-
-- how variable substitution (`${LibDeps:path}`, `${path}`, `${source}`) keeps commands flexible and reusable
-- how environment setup (sourcing ROOT) integrates with external dependencies
-- how a typical autotools-style workflow (unpack → configure → make) is encoded in a declarative LibDeps module
-- how parallel builds leverage shared LibDeps settings to speed up compilation
-
-### **Example 2: HepMC (detailed walkthrough)**
-
-```
-- name: "HepMC"
-  required_modules: []
-  installed: False
-  installation:
-    path: "&J/deps/library/HepMC"
-    source: "&J/deps/library/source/HepMC-2.06.09.tar.gz"
-    commands:
-      - "cd ${LibDeps:path}"
-      - "rm -rf HepMC*"
-      - "cp ${source} ./"
-      - "tar -xzf HepMC-2.06.09.tar.gz"
-      - "cd ${LibDeps:path}/HepMC-2.06.09"
-      - "./bootstrap"
-      - "./configure --with-momentum=GEV --with-length=MM --prefix=${path}"
-      - "make -j${LibDeps:make_paraller}"
-      - "make install"
-```
-
-**Module configuration breakdown**
-
-- `name: "HepMC"` – The module identifier other packages can depend on (for example Pythia8).
-- `required_modules: []` – No LibDeps-level prerequisites declared here.
-- `installation.path` – The *final install prefix* (`&J/deps/library/HepMC`). This is where headers/libs will be installed after `make install`.
-- `installation.source` – The source tarball to build from (`&J/deps/library/source/HepMC-2.06.09.tar.gz`).
-
-**Installation commands (step-by-step explanation)**
-
-1. **Go to the shared root**
-    - `cd ${LibDeps:path}`
-    - Ensures all modules start from the same base directory.
-2. **Remove old HepMC artifacts**
-    - `rm -rf HepMC*`
-    - Avoids mixing old builds with the new tree.
-3. **Stage the tarball**
-    - `cp ${source} ./`
-    - Copies the source package into the working directory.
-4. **Unpack sources**
-    - `tar -xzf HepMC-2.06.09.tar.gz`
-    - Produces a source directory such as `HepMC-2.06.09`.
-5. **Enter the source tree**
-    - `cd ${LibDeps:path}/HepMC-2.06.09`
-    - This example builds from the unpacked source directory.
-6. **Generate the `configure` script and helpers**
-    - `./bootstrap`
-    - Common in autotools projects when the distributed tarball expects bootstrapping.
-7. **Configure with explicit units and installation prefix**
-    - `./configure --with-momentum=GEV --with-length=MM --prefix=${path}`
-    - `--prefix=${path}` is the key: it tells HepMC where to install.
-    - The unit flags set defaults used by downstream code.
-8. **Compile with shared parallelism**
-    - `make -j${LibDeps:make_paraller}`
-    - Uses the LibDeps-level setting for consistent build performance.
-9. **Install into the prefix**
-    - `make install`
-    - Copies headers, libraries, and other artifacts into `${path}`.
-
-**What matters for downstream modules (like Pythia8)**
-
-After install, `${LibDeps:path}/HepMC` is expected to contain standard subdirectories such as:
-
-- `include/`
-- `lib/` (or `lib64/`)
-
-So downstream configure flags can point at this prefix (as Pythia8 does with `--with-hepmc2=...`).
-
-### **Example 3: Pythia8 (detailed walkthrough; depends on HepMC)**
-
-```
-- name: "Pythia8"
-  required_modules:
-    - "HepMC"
-  installed: False
-  installation:
-    path: "&J/deps/library/Pythia8"
-    source: "&J/deps/library/source/pythia8230.tgz"
-    commands:
-      - "cd ${LibDeps:path}"
-      - "mkdir -p ${LibDeps:path}/Source"
-      - "cd ${LibDeps:path}/Source"
-      - "rm -rf pythia8230"
-      - "tar -zxvf pythia8230.tgz"
-      - "cd ${LibDeps:path}/Source/pythia8230"
-      - "./configure --with-hepmc2=${LibDeps:path}/HepMC --prefix=${path}"
-      - "make -j${LibDeps:make_paraller}"
-      - "make install"
-```
-
-**Dependency note**
-
-- The provided YAML example declares only `HepMC` in `required_modules`.
-- In the current `LibraryModule` implementation, `required_modules` is metadata only. It documents intended prerequisites, but it is not automatically enforced here.
-
-**What is strictly required by the commands**
-
-Pythia8’s configure step explicitly points to the HepMC installation:
-
-```
-./configure --with-hepmc2=${LibDeps:path}/HepMC --prefix=${path}
-```
-
-So users must ensure HepMC is installed at the expected prefix before running this module.
-
-**Recommended variant (optional)**
-
-If your project wants Delphes prepared before Pythia8 as a project convention, you can declare it as an additional prerequisite:
-
-```
-required_modules:
-  - "Delphes"  # optional
-  - "HepMC"    # required by the example configure flags
-```
-
-**Module configuration breakdown**
-
-- `required_modules: ["HepMC"]` – Documents the intended prerequisite for this module (the current `LibraryModule` stores this as metadata; ordering enforcement depends on higher-level orchestration).
-- `installation.path` – The final prefix `&J/deps/library/Pythia8`.
-- `installation.source` – The Pythia8 tarball `&J/deps/library/source/pythia8230.tgz`.
-
-**Recommended variant (optional) — adding Delphes as a declared prerequisite**
-
-If your project convention is to prepare Delphes before generator tooling, you can extend `required_modules`:
-
-- `required_modules: ["Delphes", "HepMC"]`
-
-This is a documentation-level declaration unless enforced elsewhere.
-
-**Installation commands (step-by-step explanation)**
-
-1. **Go to the shared root**
-    - `cd ${LibDeps:path}`
-2. **Ensure a source workspace exists**
-    - `mkdir -p ${LibDeps:path}/Source`
-    - Keeps unpacked source trees separated from final prefixes.
-3. **Enter source workspace**
-    - `cd ${LibDeps:path}/Source`
-4. **Clean any previous unpacked tree**
-    - `rm -rf pythia8230`
-    - Prevents stale files from affecting the build.
-5. **Unpack the tarball**
-    - `tar -zxvf pythia8230.tgz`
-    - Produces `pythia8230/`.
-6. **Enter the source tree**
-    - `cd ${LibDeps:path}/Source/pythia8230`
-7. **Configure Pythia8 against HepMC and set install prefix**
-    - `./configure --with-hepmc2=${LibDeps:path}/HepMC --prefix=${path}`
-    - `--with-hepmc2=...` must point to the *installed* HepMC prefix that contains headers/libs.
-    - `--prefix=${path}` controls where Pythia8 will be installed.
-8. **Compile**
-    - `make -j${LibDeps:make_paraller}`
-9. **Install**
-    - `make install`
-    - Places the final artifacts into `${path}` (for example `${LibDeps:path}/Pythia8`).
-
-**Practical check before building Pythia8**
-
-Before running configure, users should verify that HepMC is actually present at the expected path:
-
-- `${LibDeps:path}/HepMC/include/`
-- `${LibDeps:path}/HepMC/lib/` (or `lib64/`)
-
----
-
-## 7. What Jarvis does at runtime (high level)
-
-When Jarvis loads a card containing LibDeps, it does not execute the raw YAML strings directly. It first normalizes and decodes the block:
-
-- resolve shared and per-module paths
-- substitute placeholders
-- decode each module’s command list into a runnable sequence
-- construct one `LibraryModule` object per declared module
-
-**Execution model (current behavior)**
-
-- For a given module, commands are executed **sequentially**, one by one, by looping through `installation["commands"]`.
-- Internally, Jarvis uses an async subprocess helper to run each command and **stream stdout/stderr line-by-line** into a module-specific installation log. This is for non-blocking I/O and live log capture. It does **not** imply concurrent installation of multiple commands or multiple modules in this file.
-
-**Saved installation record (current behavior)**
-
-- After installation (or when checking an existing installation), Jarvis writes and reads a **module-specific config snapshot / installation record** (a YAML file like `<module_name>_config.yaml`).
-- If a matching installation record is found, Jarvis treats the module as already installed and **prompts the user** to decide whether to reinstall. It does not silently skip rebuilds.
-
-Overall, the LibDeps block provides a reproducible, user-visible installation recipe, while higher-level orchestration decides how (and in what order) modules are scheduled.
-
----
-
-## 8. Writing tips (best practices)
-
-1. keep dependencies under a shared root (`LibDeps:path`)
-2. prefer `${LibDeps:path}`, `${path}`, and `${source}` over repeated hard-coded paths
-3. declare inter-library dependencies explicitly with `required_modules`
-4. write `commands` in the exact order required by the upstream build system
-5. treat LibDeps as part of the project definition, not as an ad hoc local setup script
+- **The commands that run for each point** are in [Calculators](calculator.md).
+- **The CERN ROOT prefix, `@{ROOT path}`,** comes from `EnvReqs.CERN_ROOT`. See [EnvReqs](environment.md).
+- **The other tokens** are in [Expressions and Tokens](symbol.md).

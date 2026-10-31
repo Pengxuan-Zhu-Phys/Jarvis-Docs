@@ -1,332 +1,175 @@
-# From 0 to 1: Common workflow
+---
+page_type: tutorial
+applies_to: Jarvis-HEP 2.1.2
+sources:
+  - cmd: Jarvis run -h
+  - cmd: Jarvis monitor -h
+  - cmd: Jarvis convert -h
+  - cmd: Jarvis validate -h
+  - cmd: Jarvis agent template random-operas --json
+  - tex: 03-quickstart
+---
 
-## Design Philosophy
+# Quick Start: Your First Scan
 
-![concept-flow.png](workflow/concept-flow.png)
+This page is for a new user after the [Installation](Installation.md). You run a complete scan of 20 random points. A built-in test function computes each point, and Jarvis-HEP stores the results in HDF5 and CSV tables. The work takes about ten minutes.
 
-This diagram summarizes the end-to-end Jarvis workflow: you prepare the packages, write a scan card (Task YAML), and choose a sampler. Jarvis orchestrates the execution—including environment requirements and calculator backends—runs the scan, and produces structured outputs that can be post-processed and visualized (e.g., with Jarvis-PLOT).
+The scan uses no external program and no input file. [Your First Calculator](eggbox.md) shows the same scan with an external program.
 
-**Jarvis acts as a sampling manager.** 
+## Before you start
 
-1. It builds a Worker factory based on your task YAML file and the packages you provided. 
-2. Jarvis monitors the sampler and factory, assigns each sample from the sampler as a task, and submits tasks to the factory asynchronously—waiting for each result before submitting the next one. 
-3. the Worker factory accepts each task and executes calculations according to the calculation flowchart. 
-4. all results—including samples, logs, and data files—are collected in the output folder. 
+- Jarvis-HEP is installed. This command prints the versions:
 
-Users can then process data using their own tools or visualize it using **JarvisPLOT** (when it is available). 
+    ```bash
+    Jarvis --version
+    ```
 
-## Step-by-step (from 0 to 1)
+- The Redis server program is on your `PATH`. The output of this command has the line `Environment check: passed`:
 
-### 1) Create a project scaffold
+    ```bash
+    Jarvis redis check
+    ```
 
-Create a new project folder with the standard layout:
+You do not start Redis yourself. Jarvis-HEP starts a private Redis server for each scan and stops it at the end.
 
-```bash
-Jarvis --mkproject MyProject
+## Write the task card
+
+1. Make an empty directory and go into it.
+2. Save this text as `quickstart.yaml`:
+
+    ```yaml
+    Scan:
+      name: quickstart
+    EnvReqs:
+      V2:
+        workers: 2                # two Worker processes
+        batch_size: 256           # sampler submit-group size
+    Sampling:
+      Method: Random
+      Bounds:                     # this method's own settings
+        point_number: 20
+        seed: 7
+      Variables:
+        - name: x
+          distribution: {type: Flat, parameters: {min: 0.0, max: 1.0}}
+        - name: y
+          distribution: {type: Flat, parameters: {min: 0.0, max: 1.0}}
+      LogLikelihood:
+        - name: LogL_Z
+          expression: z
+    Operas:
+      Modules:
+        - name: TrivialEggbox
+          operator: jarvishep2.testing.eggbox.eggbox2d_numpy
+          call_mode: call
+          input:
+            - {name: x, expression: x}
+            - {name: y, expression: y}
+          output:
+            - {name: z, entry: z}
+    ```
+
+3. Check the card before you run it:
+
+    ```bash
+    Jarvis validate quickstart.yaml
+    ```
+
+    The command reads the card and reports errors. It does not start a scan.
+
+Read the card from top to bottom:
+
+- `Scan.name` is the name of the scan and of its output directory.
+- `EnvReqs.V2` sets the runtime. Here it starts two Worker processes. `batch_size` is the number of tasks that the sampler sends to Redis in one group.
+- `Sampling` selects the `Random` method, a budget of 20 points, a seed and two flat variables, `x` and `y`, between 0 and 1.
+- `Operas.Modules` declares one Python function that runs inside each Worker. The function is a test *eggbox* function in the package. It reads `x` and `y` and returns one observable, `z`.
+- `Sampling.LogLikelihood` gives each point a score. Here the score is the value of `z`.
+
+## Run the scan
+
+!!! warning "CAUTION"
+    If another program uses port 6379, the scan stops before it starts. Set a free port in the card, as shown in [Installation](Installation.md#check-the-installation).
+
+1. Start the scan:
+
+    ```bash
+    Jarvis run quickstart.yaml
+    ```
+
+2. Wait for the `[Scan Performance]` block. It shows the wall time, the value of `samples / sec` and the average time for each Sample.
+
+To stop a scan before it ends, press Ctrl+C. Jarvis-HEP stops the Workers, the Archiver and its Redis server. Do not press Ctrl+Z. Jarvis-HEP ignores Ctrl+Z during a scan.
+
+The exit code of `Jarvis run` tells a script the result:
+
+- `0`: all Samples succeeded.
+- `1`: a Sample failed, or a runtime error occurred.
+- `2`: a usage error or a configuration error.
+- `130`: you interrupted the scan.
+
+## Read the results
+
+The scan writes its outputs next to the card:
+
+```text
+outputs/quickstart/
+├── DATABASE/
+│   ├── samples.hdf5            one record for each Sample
+│   ├── samples.csv             the same records as a CSV table
+│   ├── samples.csv.md5
+│   └── archive_manifest.jsonl
+├── SAMPLE/
+│   └── 000001.tar.gz           the 20 Sample directories, packed
+├── run_summary.json
+├── run_summary.csv
+└── run_summary.txt
 ```
 
-You should see a folder :folders: `MyProject` contains (at least):
+1. Print the first rows of the table:
 
-```
-📁 MyProject
-		├── 📁 bin
-		│      ├──  📋 quickstart_csv_operas.yaml
-		│      └──  📋 quickstart_mcmc_operas.yaml
-		├── 📁 data
-		│      └──  🗃️ points.csv
-		├── 📁 deps
-		│      └──  📋 environment_default.yaml
-		├── 📋 jarvis.project.yaml
-		└── 📖 README.md
-```
+    ```bash
+    python3 - <<'PY'
+    import pandas as pd
+    df = pd.read_csv("outputs/quickstart/DATABASE/samples.csv")
+    print(df[["x", "y", "z", "LogL"]].head())
+    PY
+    ```
 
-- 📁 `bin` : YAML task cards live here.
-- 📁 `data` : External data files that may be helpful to your project but are not directly related to Jarvis scan tasks.
-- 📁 `deps` : Packages and everything related to Jarvis scan tasks. Jarvis creates a default environment requirement list card here, :yaml: `enviroment_default.yaml` .
+2. Open `images/quickstart/samples.png`. Jarvis-PLOT draws this first plot at the end of the run. The workflow diagram is `images/quickstart/flowchart.png`.
 
-### 2) Edit the YAML task card
+The logs are in `logs/quickstart/`. `core.log` belongs to the control process. Each Worker writes its own `worker-NN.log`. Do not change the hidden directories `.jarvis2/` and `.redis/` in the output tree. They belong to the runtime.
 
-You can find example YAML task cards in the `Eggbox` project ([Eggbox: a minimal black box example ](./eggbox.md)). For a detailed reference, see [Task YAML Structure](../core/yaml_overview.md).
+## Watch a longer scan
 
-We'll skip editing for now and use the `Eggbox` example in the next step. Download it via the Jarvis project engine, see [Command Line Tools](../core/cli.md) 
+Twenty points finish in seconds. A real scan runs for hours. To watch it, open a second terminal while the scan runs.
 
-```
-Jarvis project fetch Eggbox 
-```
+1. Start the monitor:
 
-### 3) Run the scan (default mode)
+    ```bash
+    Jarvis monitor
+    ```
 
-Navigate to the Eggbox directory and run Jarvis on the task card:
+2. Select the scan in the list, or give its name: `Jarvis monitor quickstart`.
 
-```bash
-cd Eggbox
-Jarvis ./bin/Example_Bridson.yaml
-```
+The monitor shows the Workers, the queue lengths and the numbers of running, completed and failed Samples. The monitor only reads, so it cannot change the scan. `Jarvis monitor --once` prints one snapshot and exits.
 
-The interface during execution is shown below. Here, following the actual execution sequence, I'll explain what Jarvis does internally. Generally, users don't need to pay much attention to Jarvis's output—the terminal display shows only the status of the sampler and factory. I'll break them into pieces and explain each briefly below:
+!!! tip "TIP"
+    You do not need to wait for the end of a long scan. `Jarvis convert quickstart.yaml` writes `samples.csv` again from the HDF5 data that the Archiver already stored. It does not touch the running scan.
 
-- A Jarvis-HEP icon and version information appear. This means the Jarvis logging system has launched.
-    
-```bash
- Jarvis-HEP 
-	-> 03-17 15:46:24.644 - [WARNING] >>> 
+## What happened
 
- ███ ███         ██╗ █████╗ ██████╗ ██╗   ██╗██╗███████╗ 
-█████████        ██║██╔══██╗██╔══██╗██║   ██║██║██╔════╝ 
-█══███══█        ██║███████║██████╔╝██║   ██║██║███████╗ 
-╚╗█████╔╝   ██   ██║██╔══██║██╔══██╗╚██╗ ██╔╝██║╚════██║ 
- ╚█═══█╝    ╚█████╔╝██║  ██║██║  ██║ ╚████╔╝ ██║███████║ 
-  █████      ╚════╝ ╚═╝  ╚═╝╚═╝  ╚═╝  ╚═══╝  ╚═╝╚══════╝ 
-________________________________________________________
-=== Jarvis-HEP ===
-     Just a Robust and Versatile Interface Suite for HEP  
-          Author:   Pengxuan Zhu, Erdong Guo. 
-          Version:  1.6.9 
- Jarvis-HEP 
-	-> 03-17 15:46:24.645 - [WARNING] >>> 
-Jarvis-HEP logging system initialized successful! 
-```
-    
-- Check YAML via schema parser system. The following output means you have written the YAML task card with correct Jarvis-HEP grammar.
-    
-```bash
- Jarvis-HEP.ConfigParser 
-	-> 03-17 15:46:26.128 - [WARNING] >>> 
-Validation successful. The input YAML file meets the schema requirement. 
-```
-    
-- Successfully initialized the sampler (using the Bridson sampling method).
-    
-```bash
+A running scan is a small team of processes:
 
- Jarvis-HEP.Bridson 
-	-> 03-17 15:46:26.136 - [WARNING] >>> 
-Sampling method initializaing ... 
- Jarvis-HEP.Bridson 
-	-> 03-17 15:46:26.142 - [WARNING] >>> 
-Sample archive worker started
-Field | Value                                                                   
------ | ---------------------------
-pid   | 83483                                                                    
- Jarvis-HEP.Bridson 
-	-> 03-17 15:46:26.143 - [WARNING] >>> 
-Initializing the Bridson Sampling 
-```
-    
-- Calculation flow was successfully parsed, and Worker factory is successfully initialized. Eggbox instances are reloaded here. This happens when you run a repeated scan task, avoiding recompilation of external packages to save time.
-    
-```bash
- Jarvis-HEP.Factory 
-	-> 03-17 15:46:29.317 - [WARNING] >>> 
-Building the factory for workers ... 
- Jarvis-HEP.Factory.Manager 
-	-> 03-17 15:46:29.317 - [WARNING] >>> 
-Manager adding ModulePool EggBox.  
- Jarvis-HEP.Workflow.EggBox 
-	-> 03-17 15:46:29.317 - [WARNING] >>> 
-Trying to loac the installed instance information for mudule -> EggBox 
- Jarvis-HEP.Workflow.EggBox 
-	-> 03-17 15:46:29.326 - [WARNING] >>> 
-Instance reloaded! 
-```
-    
-- The factory builds the worker pipeline for the task, and the calculation flowchart is plotted automatically. Factory is ready.
-    
-```bash
- Jarvis-HEP 
-	-> 03-17 15:46:28.914 - [WARNING] >>> 
-Draw workflow chart into /Users/p.zhu/Jarvis-Workshop/Jarvis-Examples/Eggbox/images/EggBox_Bridson/flowchart.png 
- Jarvis-HEP.Bridson 
-	-> 03-17 15:46:29.597 - [WARNING] >>> 
-WorkerFactory is ready for Bridson sampler 
-```
-    
-![flowchart.png](workflow/flowchart.png)
-    
-Calculation flowchart for Eggbox. For each sample, the sampler generates two values, x and y. The factory then calls the eggbox module to calculate the z value. 
-    
-- Sampling started. Running state information is shown periodically.
-    
-```bash
- Jarvis-HEP.Bridson 
-	-> 03-17 15:46:31.358 - [WARNING] >>> 
-10‰ of 101/10028 samples submited in 00:00:01.753 
-
-...
-
- Jarvis-HEP.Factory 
-	-> 03-17 15:48:01.154 - [WARNING] >>> 
-Submitted 5000 tasks, time for last 1000 tasks: 00:00:18.566, total time: 00:01:31.838 
-
-...
-```
-    
-- Sampling finished:
-  
-A.  Sampler stops sampling.
-        
-```bash
- Jarvis-HEP.Bridson 
-	-> 03-17 15:49:34.406 - [WARNING] >>> 
-1000‰ of 10028/10028 samples submited in 00:03:04.801 
-```
-        
-B.  Data writer stopped recording, displayed the summary, and converted the HDF5 files into human-readable CSV format.
-        
-```bash
-Ϡ Jarvis-HEP.hdf5-Writter 
-	-> 03-17 15:49:34.573 - [WARNING] >>> 
-Global HDF5 writer stopped 
-Ϡ Jarvis-HEP.hdf5-Writter 
-	-> 03-17 15:49:34.574 - [WARNING] >>> 
-Global writer summary
-Field           | Value                                                         
---------------- | ----------------------------------------------------
-enqueued        | 10028                                            
-flushed         | 10028                                               
-flush_count     | 20                                            
-max_queue_depth | 5
-
-Ϡ Jarvis-HEP.hdf5-Writter 
-	-> 03-17 15:49:35.243 - [WARNING] >>> 
-Converted HDF5 data to CSV at -> /Users/p.zhu/Jarvis-Workshop/Jarvis-Examples/Eggbox/outputs/EggBox_Bridson/DATABASE/samples.0.csv. 
-```
-        
-C.  Factory shuts down with a summary information table. The factory handled 54 samples (tasks) per second. If you use the Operas version of the Eggbox example, you'll see a significant performance boost because Operas registers Eggbox in memory, eliminating file I/O overhead.
-        
-```bash
- Jarvis-HEP.Factory 
-	-> 03-17 15:49:35.244 - [WARNING] >>> 
-Factory shutdown summary
-Field      | Value                                                   
----------- | ---------------------------------------------------
-submitted  | 10028                                                 
-ok         | 10028                                                 
-failed     | 0                                                     
-unfinished | 0                                                     
-tail_tasks | 28                                                   
-total_time | 00:03:05.929                                           
-avg_rate   | 53.93 tasks/s        
-```
-        
-
-After the sampling is finished, the directory tree is like 
-
-```bash
-Eggbox
-├── bin
-│   ├── Example_Bridson_Operas.yaml
-│   └── Example_Bridson.yaml
-├── calculators
-│   └── runtime
-│       └── program
-│           └── EggBox
-│               ├── 001
-│               │   ├── eggbox.py
-│               │   ├── input.json
-│               │   ├── Installation_EggBox-001.log
-│               │   └── output.json
-│            ....
-│               └── EggBox_instance_info.json
-├── deps
-├── images
-│   └── EggBox_Bridson
-│       └── flowchart.png
-├── logs
-│   └── EggBox_Bridson
-│       ├── Bridson.log
-│       ├── EggBox_Bridson.log
-│       └── Factory.log
-├── outputs
-│   └── EggBox_Bridson
-│       ├── DATABASE
-│       │   ├── archive_manifest.jsonl
-│       │   ├── running.json
-│       │   ├── samples.0.csv
-│       │   ├── samples.0.hdf5
-│       │   └── samples.schema.json
-│       ├── Example_Bridson.pkl
-│       ├── run_summary.csv
-│       ├── run_summary.json
-│       ├── run_summary.txt
-│       └── SAMPLE
-│           ├── 000001.tar.gz
-│           ...
-│           └── 000050.tar.gz
-└── README.md
-
-... directories, ... files
+```text
+Sampler → Redis task queue → Workers → Archiver → HDF5 / CSV
 ```
 
-- 📁 `calculator` : The folder containing HEP Package instances, each of which will be called by the Factory. In the Eggbox examples, this folder is created automatically by the factory. Users can use a different name—this is just a conventional choice.
-- 📁 `logs`: Detailed logging files for the sampler and factory.
-- 📁  `output` : The `output` folder holds scan task results and contains two subfolders: `DATABASE` and `SAMPLE`. The former records the dataset generated by the scan task; the latter contains detailed information for all samples. The `SAMPLE` folder is compressed, with complete information recorded in the `DATABASE/archive_manifest.jsonl` file.
+The sampler proposed 20 points and put one task for each point on the queue. Each of the two Workers took one point at a time, ran `TrivialEggbox` and computed `LogL`. The Archiver wrote the finished Samples to `DATABASE/`. When the last Sample was stored, Jarvis-HEP stopped all processes and its Redis server.
 
-### 4) Convert data files to CSV (optional)
+## Next steps
 
-Before the scan finishes, you can convert the HDF5 format data into CSV output in a new terminal. This operation will not affect the Jarvis scanning process. This allows you to check the data while Jarvis is running a time-consuming task and use `JarvisPLOT` to visualize the CSV files during the scan. 
-
-```bash
-Jarvis ./bin/Example_Bridson.yaml --convert
-```
-
-### 5) Generate plotting config and make plots (optional)
-
-Generate a Jarvis-PLOT YAML configuration from the Jarvis-HEP task card:
-
-```bash
-Jarvis ./bin/Example_Bridson.yaml --plot
-
- Jarvis-HEP 
-	-> 03-17 16:47:16.359 - [WARNING] >>> 
-
- ███ ███         ██╗ █████╗ ██████╗ ██╗   ██╗██╗███████╗ 
-█████████        ██║██╔══██╗██╔══██╗██║   ██║██║██╔════╝ 
-█══███══█        ██║███████║██████╔╝██║   ██║██║███████╗ 
-╚╗█████╔╝   ██   ██║██╔══██║██╔══██╗╚██╗ ██╔╝██║╚════██║ 
- ╚█═══█╝    ╚█████╔╝██║  ██║██║  ██║ ╚████╔╝ ██║███████║ 
-  █████      ╚════╝ ╚═╝  ╚═╝╚═╝  ╚═╝  ╚═══╝  ╚═╝╚══════╝ 
-________________________________________________________
-=== Jarvis-HEP ===
-     Just a Robust and Versatile Interface Suite for HEP  
-          Author:   Pengxuan Zhu, Erdong Guo. 
-          Version:  1.6.9 
- Jarvis-HEP 
-	-> 03-17 16:47:16.359 - [WARNING] >>> 
-Jarvis-HEP logging system initialized successful! 
- Jarvis-PLOT 
-	-> 03-17 16:47:16.365 - [WARNING] >>> 
-Generate JarvisPLOT YAML for Example_Bridson 
- Jarvis-PLOT 
-	-> 03-17 16:47:16.367 - [WARNING] >>> 
-JarvisPLOT YAML generated: 
-/Users/p.zhu/Jarvis-Workshop/Jarvis-Examples/Eggbox/images/EggBox_Bridson/EggBox_Bridson.yaml 
- Jarvis-PLOT 
-	-> 03-17 16:47:16.367 - [WARNING] >>> 
-Render with external Jarvis-PLOT CLI: 
-jplot /Users/p.zhu/Jarvis-Workshop/Jarvis-Examples/Eggbox/images/EggBox_Bridson/EggBox_Bridson.yaml %                                      
-```
-
-Use Jarvis-PLOT to visualize the dataset. For more details, see the Jarvis-PLOT documentation.
-
-```bash
-jplot ./images/EggBox_Bridson/EggBox_Bridson.yaml 
-```
-
-This will generate plots saved in the directory `image/EggBox_Bridson/scatter_x__y.png`
-
-![scatter_x__y.png](workflow/scatter_x__y.png)
-
-### 6) Monitoring a runing job (optional)
-
-Jarvis-HEP allows you to monitor the currently running job. For the above example, open a new terminal and use 
-
-```bash
-Jarvis ./bin/Example_Bridson.yaml --monitor
-```
-
-![image.png](workflow/image.png)
-
-## Congratulations, you made it from 0 to 1! 
-
-The above workflow demonstrates a complete cycle from project creation, task YAML preparation/reuse, scan initiation, to monitoring and result export/visualization. In practice, you only need to focus on the task card and output directory—Jarvis handles sampling scheduling, Worker execution, and result archiving, making large-scale parameter scans more stable, reproducible, and easier to post-process.
+- [Core Concepts](concepts.md) defines the words of this page: Sample, Worker, Archiver, token and u-space.
+- [Your First Calculator](eggbox.md) runs an external program for each point.
+- [Choosing a Sampler](../samplers/index.md) helps you select a better method than `Random`.
+- [Standalone Projects](../running/project.md) makes a project directory with ready-to-run cards.
+- [Jarvis-PLOT Overview](../jarvisplot/jarvisplot.md) turns `samples.csv` into figures.

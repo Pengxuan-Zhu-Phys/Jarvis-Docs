@@ -1,82 +1,59 @@
-# `pcolormesh`
+---
+page_type: catalog
+applies_to: Jarvis-PLOT 2.1.13
+sources:
+  - cmd: jplot man pcolormesh
+  - cmd: jplot cap methods --json
+  - tex: 46-plot-layers
+---
 
-Render a 2D scalar field as a pseudocolor mesh. This is the standard way to draw a
-density/heatmap in Jarvis-PLOT, and the recommended renderer for the output of the
-[`posterior_density`](../transforms.md#posterior_density-recommended) and
-[`profile`](../transforms.md#profile) transforms.
+# pcolormesh
 
-**Matplotlib:** [`Axes.pcolormesh`](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.pcolormesh.html).
-Jarvis-PLOT wraps it: it accepts both an **already-gridded** field and **scattered**
-`(x, y, z)` points, which it bins onto a regular mesh for you.
+Draws a colour map on a regular grid. It draws the output of `profile`, `posterior_density` and `make_interp_2d`.
 
-**Axes:** rectangular (`ax`) and ternary (`axtri`).
+- Function: the Matplotlib function `Axes.pcolormesh`. `style` takes its keyword arguments.
+- Axes families: `any`, `rect`.
+- Required coordinates: `x`, `y`, `z`.
+- Optional coordinates: none.
 
-## Coordinates
+## Example
 
-| Key | Required | Meaning |
-|-----|:--------:|---------|
-| `x` | **yes** | Cell x positions |
-| `y` | **yes** | Cell y positions |
-| `z` | **yes** | Scalar value per cell (mapped through `cmap`) |
-
-If `x`/`y`/`z` come from a density/profile transform they are already gridded. If they are
-scattered points, Jarvis-PLOT bins them using the `bin`/`objective`/limit options below.
-
-## Style
-
-| Key | Type | Purpose |
-|-----|------|---------|
-| `cmap` | string | Colormap |
-| `vmin` / `vmax` | float | Color scale limits |
-| `norm` | string | Color normalization (e.g. `log`) |
-| `alpha` | 0–1 | Opacity |
-| `edgecolor` | color | Cell edge color (default `none`) |
-| `zorder` | number | Draw order |
-
-Gridding controls (used only when the input is scattered):
-
-| Key | Default | Purpose |
-|-----|---------|---------|
-| `bin` | from axes | Number of bins per side of the regular mesh |
-| `objective` | `max` | How to reduce multiple points in a cell: `max`, `min`, `mean` |
-| `xlim` / `ylim` | axis limits | Mesh extent |
-| `xscale` / `yscale` | axis scale | `linear` or `log` binning |
-
-## Example — render a posterior density
+The example reads `data/points.csv` of the [Plot Quick Start](../quickstart.md). Add this data set and this figure to the scene:
 
 ```yaml
-- name: density
-  data:
-    - source: df
-      transform:
-        - posterior_density:
-            x: {expr: xx, lim: [0, 5]}
-            y: {expr: yy, lim: [0, 5]}
-            weight: {expr: "exp(LogL)"}
-            bins: 120
-            grid: 300
-  axes: ax
-  method: pcolormesh
-  coordinates:
-    x: {expr: x}
-    y: {expr: y}
-    z: {expr: density}
-  style:
-    cmap: jarvis_rainbow2_r
-    vmin: 0
-    vmax: 0.8
-    edgecolor: none
-  colorbar: axc
+DataSet:
+  - {name: samples, path: data/points.csv, type: csv}
 ```
+
+```yaml
+Figures:
+  - name: ex_pcolormesh
+    style: [a4paper_2x1, rectcmap]
+    frame: {ax: {xlim: [0, 5], ylim: [0, 5]}}
+    layers:
+      - name: prof
+        data:
+          - source: samples
+            transform:
+              - profile:
+                  method: grid
+                  bin: 10
+                  coordinates:
+                    x: {expr: x, lim: [0, 5]}
+                    y: {expr: y, lim: [0, 5]}
+                    z: {expr: LogL}
+        axes: ax
+        method: pcolormesh
+        coordinates: {x: {expr: x}, y: {expr: y}, z: {expr: z}}
+        style: {rasterized: true}
+```
+
+![The example figure of pcolormesh](../gallery/ex_pcolormesh.png)
 
 ## Notes
 
-- Set the layer's `colorbar` (e.g. `axc`) and use a `*cmap` style card to show a colorbar.
-- `pcolormesh` is faster and usually preferable to [`pcolor`](pcolor.md).
-- To interpolate scattered points to a smooth field instead of binning, use the
-  [`make_interp_2d`](../transforms.md#make_density_core-and-make_interp_2d) transform first, or
-  the [`jpfield`](jpfield.md) method.
+- `rasterized: true` puts the map into a PDF as one image. The file stays small.
+- A cell with no point has no value, and stays white.
+- Do not put `lim` or `scale` in `coordinates`. Set the range in `frame`.
 
----
-
-See also: [Plot Methods index](../methods.md) · [`jpfield`](jpfield.md) · [`contourf`](contourf.md) · [`voronoi`](voronoi.md)
+See [Plot Methods](../methods.md) for the rules of all methods.

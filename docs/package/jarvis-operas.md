@@ -1,148 +1,182 @@
-# Jarvis-Operas
+---
+page_type: operations
+applies_to: Jarvis-Operas 1.5.1
+sources:
+  - tex: 42-jarvis-operas
+  - cmd: jopera -h
+  - cmd: jopera help
+  - code: Jarvis-Operas/jarvis_operas/persistence.py
+  - code: Jarvis-Operas/jarvis_operas/namespace_policy.py
+---
 
-`Jarvis-Operas` is the operator registry and execution layer in the Jarvis ecosystem.
+# Use the Jarvis-Operas Registry
 
-It provides name-based lookup and execution for Python callables, and can be used directly or through Jarvis-HEP and Jarvis-PLOT.
+Jarvis-Operas is a registry of Python functions. Each function has a full name, `<namespace>.<name>`, for example `math.add`. A task card uses these names in `Operas.Modules` and in expressions. Jarvis-HEP, Jarvis-PLOT and the `jopera` command read the same registry.
 
-In the main site navigation, `Jarvis-Operas` now appears as a single entry. Use this page as the index for its CLI, registry model, and common interfaces.
+Use this page to find a function, to call it by hand, and to add your own functions. `Jarvis operas <command>` is the same command as `jopera <command>`.
 
-## Install
+## Find a function
+
+The registry has namespaces. Each namespace holds a group of functions. To see the namespaces:
 
 ```bash
-python3 -m pip install -U Jarvis-Operas
+jopera namespaces
 ```
 
-Main CLI:
-
-```bash
-jopera --help
-```
-
-## What Jarvis-Operas Does
-
-Core responsibilities:
-
-- register Python callables under stable names
-- resolve operators by `<namespace>:<name>`
-- call operators synchronously or asynchronously
-- load user-defined operators from local files
-- expose operators to Jarvis-HEP and Jarvis-PLOT
-
-## Interface Index
-
-### Registry API
-
-The core registry interface supports:
-
-- `register`
-- `get`
-- `call`
-- `acall`
-- `list`
-- `info`
-
-Naming format:
+The output from a live run, shortened:
 
 ```text
-<namespace>:<name>
+NAMESPACE   FUNCTIONS  DESCRIPTION
+HTs                20  Optional HiggsTools evaluator
+dmddxn             27  Dark-matter–nucleon direct-detection experimental upper-limit curves
+helper              2  HEP scan helper functions
+math                2  Numeric helper functions
+pdg                12  PDG particle-data constants (namespace.constant form)
+stat                1  Statistical functions
 ```
 
-Examples:
+The commands to look deeper:
 
-- `math:add`
-- `stat:chi2_cov`
-- `helper:eggbox`
+- `jopera list`: all functions.
+- `jopera list --namespace math`: the functions of one namespace.
+- `jopera info math.add`: the signature, the description and the unit notes of one function.
+- `jopera help`: examples of each command.
 
-### CLI Subcommands
+The [Function Catalog](functions.md) gives the shipped namespaces.
 
-The `jopera` CLI exposes these main commands:
+## Call a function by hand
 
-- `list`: list available functions
-- `info`: show function metadata
-- `call`: call a function synchronously
-- `acall`: call a function asynchronously
-- `load`: load user functions from a file
-- `init`: compile curve manifests into local runtime cache
-- `interp`: manage interpolation namespace manifests
-- `help`: show examples and tips
-
-Common examples:
+Call a function before you use it in a card. Then you know its arguments and its result.
 
 ```bash
-jopera list --namespace math
-jopera info stat:chi2_cov --json
-jopera call helper:eggbox --kwargs '{"inputs":{"x":0.5,"y":0.0}}'
-jopera -v
+jopera call math.add --kwargs '{"a": 1, "b": 2}'
 ```
 
-### User Operator Loading
+The options of `jopera call`:
 
-Jarvis-Operas supports three common ways to expose private operators.
+- `--kwargs '<json>'`: all arguments as one JSON object.
+- `--arg name=value`: one argument. Use it one time for each argument. The value is read as JSON when possible.
+- `--json`: the output in JSON.
+- `--user-ops <file>`: load a Python file for this call only.
 
-#### 1. Decorator-based registration
+`jopera acall` has the same options. It calls the function through the event loop.
 
-```python
-from jarvis_operas import oper
+A missing argument stops the call with the name of the argument:
 
-@oper("my_score", tag="private")
-def my_score(x, logger=None):
-    return x * 10
+```text
+jopera error: Operator 'my_shapes.Ring' failed on backend='numpy': ring() missing 1 required positional argument: 'y'
 ```
 
-#### 2. Explicit whitelist export
+## Add your own functions
 
-```python
-def my_transform(x):
-    return x + 1
+A Python file next to the card is not on the import path of the Workers. Load the file into the registry one time. Then each Worker finds your function by its name.
 
-__JARVIS_OPERAS__ = {
-    "my_transform": my_transform,
-}
+1. Write the file. Mark each function with `@oper("<name>")`:
+
+    ```python
+    """my_shapes.py"""
+    from jarvis_operas import oper
+
+
+    @oper("Ring")
+    def ring(x, y, shift=0.0, **kw):
+        r = (x * x + y * y) ** 0.5
+        return {"res": {"r": r, "rs": r + shift}}
+
+
+    @oper("Radius")
+    def radius(x, y):
+        return float((x * x + y * y) ** 0.5)
+    ```
+
+2. Load the file:
+
+    ```bash
+    jopera load my_shapes.py
+    ```
+
+    The output gives the full names:
+
+    ```text
+    [
+      "my_shapes.Radius",
+      "my_shapes.Ring"
+    ]
+    ```
+
+3. Call one function to make sure that it works:
+
+    ```bash
+    jopera call my_shapes.Radius --arg x=3 --arg y=4
+    ```
+
+    The output is `5.0`.
+
+4. Use the full name in the card, for example `operator: my_shapes.Ring`. See [Operas in the Task Card](../core/operas.md).
+
+A live scan with `operator: my_shapes.Ring` completed each point without `PYTHONPATH`.
+
+A file can also give its functions without the decorator. Put a mapping `__JARVIS_OPERAS__ = {"<name>": <function>}` at the end of the file.
+
+!!! tip "TIP"
+    Keep each function pure: the same inputs give the same result. Load large data files in the function at the first call, not at import. Then each Worker starts fast.
+
+### The namespace
+
+The namespace is the name of the file, without `.py`. To use a different namespace, add `--namespace <name>`.
+
+These namespaces are protected: `math`, `stat`, `helper`, `cmb`, `HTs`, `pdg`, `interp`, `core`, `user`, and each shipped interpolation namespace. A file with a protected name does not load:
+
+```text
+jopera error: Failed to load operators from '.../pdg.py': namespace 'pdg' is protected and cannot be used for CLI load namespace override
 ```
 
-#### 3. CLI-driven loading
+Rename the file, or give `--namespace`.
 
-```bash
-jopera call my_ops:my_score \
-  --user-ops /absolute/path/to/my_ops.py \
-  --arg x=2
+### After you change the file
+
+The registry keeps its own copy of the file. A change to your file has no effect until you load it again.
+
+!!! warning "CAUTION"
+    A new load replaces the full namespace. A function that you remove from the file is also removed from the registry. A card that uses it then stops at the start with `Cannot resolve Operas operator`.
+
+A file with a Python error does not load, and the registry does not change. The message gives the line:
+
+```text
+jopera error: Failed to load operators from '.../broken.py': invalid syntax (broken.py, line 1).
 ```
 
-### Async Behavior
+### Load for one process only
 
-Jarvis-Operas supports both:
+`jopera load <file> --session-only` loads the file and keeps nothing. Use it to test a file. A scan does not see these functions, because each Worker reads the saved registry.
 
-- synchronous `call`
-- asynchronous `acall`
+## Where the registry is
 
-Sync operators can be offloaded via `asyncio.to_thread` when used in async contexts.
+By default, the registry is in `~/.jarvis-operas/`:
 
-### Plugin Discovery
+- `sources.json`: the list of loaded files.
+- `overrides.json`: the override rules.
+- `user_sources/`: the copies of the loaded files.
 
-Entry point groups:
+To use a different registry, for example for a test, set these variables before each command and before `Jarvis run`:
 
-- `jarvis_operas.core`
-- `jarvis_operas.user`
+- `JARVIS_OPERAS_PERSIST_FILE=<dir>/registry.json`: `sources.json` and `overrides.json` go into `<dir>`.
+- `JARVIS_OPERAS_USER_SOURCE_DIR=<dir>/user_sources`: the copies of the files go here.
 
-## Built-In Operator Catalog
+`jopera info <name>` shows the paths in use.
 
-Current built-ins include:
+## Commands for curve data
 
-1. `math:add(a, b)`
-2. `stat:chi2_cov(residual, cov)`
-3. `helper:eggbox(inputs)`
-4. `math:identity(x)`
+Two commands are for authors of interpolation data, not for scans:
 
-## Naming And Conflict Rules
+- `jopera init --manifest <file>`: compiles a curve manifest into the local cache.
+- `jopera interp list` and `jopera interp validate`: list and examine the interpolation namespaces.
 
-- built-ins use namespaces such as `math:*`, `stat:*`, `helper:*`
-- user scripts loaded from `script_name.py` default to `script_name:*`
-- duplicate names are rejected inside the same namespace
+Use `jopera init -h` and `jopera interp -h` for the options.
 
-## Quick Start Reading Path
+## Next steps
 
-If you are using Jarvis-Operas through Jarvis-HEP, read:
-
-1. [Operas](../core/operas.md)
-2. [Command Line Tools](../core/cli.md)
-3. this page for registry and `jopera` details
+- [Operas in the Task Card](../core/operas.md): use a function as a step of the workflow.
+- [Function Catalog](functions.md): the shipped functions.
+- [Units](units.md): unit contracts of functions.
+- [Expressions and Tokens](../core/symbol.md): call a function in an expression.

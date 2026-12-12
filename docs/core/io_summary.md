@@ -1,9 +1,15 @@
 ---
 page_type: reference
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.4 with Jarvis-HEP-Portal 1.5.5
 sources:
   - tex: 13b-portal-formats
   - cmd: jportal man
+  - cmd: Jarvis portal -h
+  - cmd: Jarvis man calculator.execution.input --type SLHA --json
+  - code: Jarvis-Portal/src/jarvis_portal/adapters/slha.py
+  - code: Jarvis-Portal/src/jarvis_portal/adapters/mssm_slha1.py
+  - code: Jarvis-Portal/src/jarvis_portal/adapters/dat.py
+  - code: Jarvis-Portal/src/jarvis_portal/adapters/xslha.py
   - cmd: Jarvis man calculator.execution
   - cmd: Jarvis man calculator.execution.input --type JSON --json
   - cmd: Jarvis man calculator.execution.output --type JSON --json
@@ -11,9 +17,19 @@ sources:
 
 # File Formats
 
-A calculator reads an input file and writes an output file. Each file entry in `execution.input` and `execution.output` names a `type`. The package Jarvis-Portal reads and writes the file in that format. You say which value goes where. You do not write a parser.
+Jarvis-HEP 2.1.4 uses Portal 1.5.5 to prepare calculator inputs and read results from output files.
+Choose the file format with `type` in each `execution.input` or `execution.output` entry.
 
-Each example on this page was run with `Jarvis portal` on a real file. The file contents are the real results.
+| Format | Input actions | Output values |
+| --- | --- | --- |
+| [JSON](#json) | `Dump` | A key or dotted path through objects |
+| [Wolfram](#wolfram) | `Dump` | A dotted path through Associations and lists |
+| [CSV, TSV and DAT](#csv-tsv-and-dat) | `Dump` | A cell or a whole column |
+| [SLHA](#slha) | `File`, `Replace`, `SLHA`, `WriteBlock`, `ConvertToSLHA1` | Block entries, decay widths and branching ratios |
+| [xSLHA](#xslha) | Output only | Extended spectrum entries, including one-loop decays |
+| [Text](#text) | `Replace`, `File` | Input only |
+
+Run `Jarvis portal man` for the formats available to Jarvis-HEP V2. Run `Jarvis portal man slha` for its SLHA examples.
 
 ## Keys
 
@@ -23,30 +39,26 @@ The keys of each file entry:
 | --- | --- | --- | --- | --- |
 | `name` | string | none | Yes | The label of the entry. The name of an output entry, or of a saved input entry, becomes an observable that holds the path of the file copy |
 | `path` | string | none | Yes | The file. Phase-2 tokens are replaced. `@Sdir` is the directory of the point |
-| `type` | string | none | Yes | A format from the table below. The name is case-sensitive |
+| `type` | string | none | Yes | The format name from the table above. Use the case shown in the table |
 | `save` | boolean | `false` | No | Keeps a copy of the file with the point. See [Calculators](calculator.md#save) |
 | `actions` | list | none | Input only | The write actions. They run in the order of the list |
 | `variables` | list | none | Output only | One entry for each value to read |
 
-The formats:
+### Validate a file entry
 
-| `type` | Direction | One value is found by | Input actions |
-| --- | --- | --- | --- |
-| `JSON` | input, output | `entry`, a dotted path | `Dump` |
-| `Wolfram` | input, output | `entry`, a dotted path. A whole number is a list position | `Dump` |
-| `CSV`, `TSV`, `DAT` | input, output | `column` and `row` | `Dump` |
-| `SLHA` | input, output | `block` and `entry`, or a placeholder | `Replace`, `SLHA`, `File` |
-| `xSLHA` | output | `block` and `entry` | none |
-| `Text` | input | a placeholder | `Replace`, `File` |
+Run `Jarvis validate task.yaml` to check the file entries in a task card.
+Each invocation uses the formats and schemas from the installed Portal.
+All eight built-in formats supply rules for their supported directions.
+For example, `Dump` in an SLHA input produces an error at `actions[0].type` when it is the first action.
+A DAT input variable without a destination column also fails validation.
 
-`Jarvis portal man` shows the formats of your installation. `Jarvis portal man <format>` shows one format with an example.
-
-!!! warning "CAUTION"
-    An input entry runs only the actions of its format. `Jarvis validate` checks the actions of a `JSON` entry only. For the other formats, an action of the wrong format is skipped with no message. For example, a `Dump` action in an `SLHA` entry writes nothing.
+Use `Jarvis man calculator.execution.input --type SLHA` to inspect the rules and examples for that direction.
+If a third-party adapter supplies no schema, Jarvis checks the common fields and reports the limit.
+File contents and expression results depend on the sample. Portal checks the final DAT table when it writes the file.
 
 ### Write a value
 
-Each variable of an input action has a `name`:
+For a `Dump` action, give each variable a `name`.
 
 - With an `expression`, Portal writes the result of the expression. The result also becomes an observable with that name, if the point does not have one. The expression can use Operas functions. See [Expressions and Tokens](symbol.md).
 - Without an `expression`, Portal writes the observable with that name.
@@ -169,7 +181,10 @@ chi2,mass,fit_loglike
 
 - **Write.** Each `Dump` variable needs a `column`. The default `row` is `0`. Portal adds a missing column or row, with empty cells around the new value. A column name needs `header: true` or `columns`.
 - **Read.** The default `column` is the `name` of the variable. With `row`, Portal reads one cell. Without `row`, it reads the full column: one row gives a number, more rows give a list. A cell that looks like a number becomes a number.
-- **DAT.** A `Dump` removes the comment lines and the alignment. Portal writes one space between cells. A `DAT` table must be complete: an empty cell or an empty column name stops the write, and the old file stays. Portal never writes zero in a gap.
+- **DAT.** Portal writes one space between cells and removes comment lines and alignment. Each cell must contain a single field without whitespace.
+  Portal checks the table after the last `Dump` action. Later actions can fill gaps left by earlier actions.
+  Fill every cell and, with `header: true`, give every column a name. Supply zero explicitly if the calculator needs zero.
+  A gap in the final table raises `ValueError` before Portal creates or overwrites the file.
 
 ## SLHA
 
@@ -202,11 +217,19 @@ DECAY   1000023     2.78107992E-14   # neutralino2 decays
 
 This card gives mN1 = 100, N11 = 0.9, WN2 = 2.78107992e-14 and BRN2gam = 0.00539016778.
 
-To write, use one of three actions:
+### Write an SLHA input
 
-- **`Replace`** fills placeholders in a template card. Each variable has a `name`, a `placeholder` and an optional `expression`. Portal replaces each occurrence of the placeholder. The rest of the card stays as you wrote it, comments included. The template must already be at `path`.
-- **`SLHA`** sets entries in a card that is valid SLHA, for example a spectrum from another module. Each variable has a `name`, a `block` that exists in the card, an `entry` and an optional `expression`.
-- **`File`** uses the file of an output entry of an earlier module, named by `source`. Put that module in `required_modules`. A `Replace` or `SLHA` action after it edits the content before Portal writes it.
+Portal runs the actions in list order and writes the result to `path`.
+
+| Action | When to use it |
+| --- | --- |
+| `File` | Load an upstream card. Set `source` to the observable that holds its path. A leading `File` can supply a new destination. |
+| `Replace` | Fill a numeric placeholder everywhere it occurs. This preserves the surrounding text and comments. |
+| `SLHA` | Set an individual `entry` in an existing `block`. Portal parses and rewrites the whole card. |
+| `WriteBlock` | Create or replace a whole named block. An existing block keeps its `Q` scale unless you supply `scale`. |
+| `ConvertToSLHA1` | Convert an MSSM spectrum from SLHA2 to SLHA1 with `model: MSSM`. |
+
+Without an upstream file, the first edit reads the card at `path`. For example, this fragment fills three placeholders in an existing template.
 
 ```yaml
 input:
@@ -221,17 +244,48 @@ input:
           - {name: Tb, placeholder: ">>TB<<", expression: "tb"}
 ```
 
-An `SLHA` entry always reads the file at its own `path` first, so that file must exist. To edit a card from an earlier module at a new path, use two entries on the same path:
-
-1. A `Text` entry with a `File` action copies the card.
-2. An `SLHA` entry with an `SLHA` action edits it.
-
 !!! warning "CAUTION"
     An `SLHA` action writes the full card again. It removes the comments and writes the other numbers in their shortest form. Each particle in `MASS` without a `DECAY` table gets one with width `0`. Make sure that the program that reads the card accepts this. For a template card, use `Replace`, which changes only the placeholders.
+
+### Prepare a spectrum for micrOMEGAs
+
+To add the Higgs mixing angle to a SPheno spectrum, read `HMIX[11]` as `alphaH` in the upstream module.
+List that module in `required_modules`. This input fragment loads its `spectrum` file and writes the angle to `BLOCK ALPHA`.
+
+```yaml
+input:
+  - name: relic_input
+    path: "@Sdir/relic_input.slha"
+    type: SLHA
+    actions:
+      - {type: File, source: spectrum}
+      - type: WriteBlock
+        block: ALPHA
+        variables:
+          - {name: alphaH}
+```
+
+For `alphaH = -0.125`, the new block contains one line with the value `-1.25000000E-01`.
+Omit `entry` for a single scalar. For indexed entries, use an integer or a list such as `[1, 2]`.
+Supply each value with a runtime `name`, a literal `value`, or an `expression`.
+
+For a FlexibleSUSY SLHA2 spectrum, use this action list in the same input entry.
+
+```yaml
+actions:
+  - {type: File, source: spectrum}
+  - {type: ConvertToSLHA1, model: MSSM}
+```
+
+The conversion supports real MSSM spectra that conserve R-parity, CP and flavour.
+It relabels sfermion masses, writes the stop, sbottom and stau mixing matrices, and keeps signed neutralino masses.
+The SLHA2 conversion writes spectrum blocks only. Read decay data from the upstream file if you need them.
 
 ### xSLHA
 
 `xSLHA` is for output only. It reads the extended SLHA files of the SPheno versions that SARAH generates. It takes `block` and `entry` as `SLHA` does, and the block names can be in each case. It also reads `DECAY1L`, the one-loop decay tables, in the same way as `DECAY`.
+
+For a complex entry named `mix`, Portal returns two observables, `Re[mix]` and `Im[mix]`.
 
 ## Text
 
@@ -265,14 +319,15 @@ WIDTH = >>>WIDTH<<<               WIDTH = 5.00000000E-03
 | --- | --- | --- | --- |
 | A value, when Portal reads | Left out | The point fails. A `DECAY` channel that is not in the table reads `0` | Not used |
 | The file, when Portal reads | An error in the log of the point. Each value is left out | The point fails | Not used |
-| The file, when Portal writes | Made | The point fails | `Replace`: the point fails. `File`: made |
-| An observable, when Portal writes | Written as `MISSING_VALUE` | `Replace`: the placeholder stays | Written as `MISSING_VALUE` |
+| The file, when Portal writes | Created for valid input | SLHA needs an existing card or a leading `File` with a valid source | `Replace` needs a template. `File` can create the destination |
+| An observable, when Portal writes | Written as `MISSING_VALUE` | `Replace` leaves the placeholder. `WriteBlock` needs a finite number | Written as `MISSING_VALUE` |
 
 A value that is left out is not an error. An expression that needs the value fails the point. See [LogLikelihood](likelihood.md).
 
 ## Test an entry without a scan
 
-`Jarvis portal` runs file entries on real files in a few seconds. The same command is `jportal`. Use it to get an `entry`, a column or a placeholder correct before you put it in a card.
+`Jarvis portal` runs file entries with the V2 formats in the table above.
+The standalone `jportal` uses the V1 formats: JSON, Wolfram, CSV, TSV, DAT and Text. Use `Jarvis portal` for SLHA and xSLHA.
 
 1. Run the calculator one time by hand, and keep its output file.
 2. Write a file `io.yaml`. It holds the lists `input` and `output`, and `observables`: the values that input entries can write.
@@ -315,10 +370,10 @@ The command changes the files as a scan does. It has these limits:
 ## Failure modes
 
 - **An unknown or misspelled `type`.** `JV2-SCH-002` with the list of formats, for example `unsupported input format 'Json'; Portal supports: CSV, DAT, JSON, SLHA, TSV, Text, Wolfram`. If a format is not in the list, update Jarvis-HEP-Portal.
-- **An action of another format.** No message, and the file does not change. Use the actions in the format table.
+- **An action of another format.** `Jarvis validate` reports the invalid action for a built-in format. Use the format table to select a supported action.
 - **A `Dump` expression with a name that holds no number.** The point fails with `Dump expression '...' misses parameters: [...]`.
 - **A missing SLHA value or file.** The point fails. See [When something is missing](#when-something-is-missing).
-- **An incomplete `DAT` table.** The write stops with an error that names the first empty cell. The old file stays.
+- **An incomplete `DAT` table.** The error gives the zero-based row and column of an empty cell, or reports an empty header name.
 
 ## Not in this block
 

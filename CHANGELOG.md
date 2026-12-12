@@ -7,6 +7,10 @@ Each publication of the site gets one heading: `## YYYY-MM-DD — Jarvis-HEP X.Y
 The version is the Jarvis-HEP release that the changed pages describe. Until then,
 changes collect under `## Unreleased`.
 
+## Unreleased
+
+- The File Formats page covers SLHA block writes, MSSM spectrum conversion, DAT table validation and schema checks with HEP 2.1.4 and Portal 1.5.5.
+
 ## 2026-10-31 — Jarvis-HEP 2.1.2
 
 ### Added

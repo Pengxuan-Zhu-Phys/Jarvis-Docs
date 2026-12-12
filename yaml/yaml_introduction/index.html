@@ -11,25 +11,25 @@
         <link rel="canonical" href="https://pengxuan-zhu-phys.github.io/Jarvis-Docs/yaml/yaml_introduction/">
       
       
-        <link rel="prev" href="../..">
+        <link rel="prev" href="../../tutorial/eggbox/">
       
       
-        <link rel="next" href="../../tutorial/Installation/">
+        <link rel="next" href="../../core/yaml_overview/">
       
       
         
       
       
       <link rel="icon" href="../../assets/JarvisHEP.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
     
     
       
-        <title>Practical YAML Introduction - Jarvis-HEP Documentation</title>
+        <title>YAML Primer - Jarvis-HEP Documentation</title>
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
       
 
@@ -68,7 +68,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#practical-introduction-to-yaml-format" class="md-skip">
+        <a href="#yaml-primer" class="md-skip">
           Skip to content
         </a>
       
@@ -103,7 +103,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Practical YAML Introduction
+              YAML Primer
             
           </span>
         </div>
@@ -252,7 +252,7 @@
   <span class="md-ellipsis">
     
   
-    YAML Basics
+    Getting Started
   
 
     
@@ -268,11 +268,123 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    YAML Basics
+    Getting Started
   
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/Installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/Common_workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start: Your First Scan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/eggbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your First Calculator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -297,7 +409,7 @@
   <span class="md-ellipsis">
     
   
-    Practical YAML Introduction
+    YAML Primer
   
 
     
@@ -315,7 +427,7 @@
   <span class="md-ellipsis">
     
   
-    Practical YAML Introduction
+    YAML Primer
   
 
     
@@ -341,10 +453,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-is-yaml" class="md-nav__link">
+  <a href="#before-you-start" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What Is YAML?
+        Before you start
       
     </span>
   </a>
@@ -352,182 +464,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#core-syntax-rules" class="md-nav__link">
+  <a href="#write-a-mapping" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Core Syntax Rules
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Core Syntax Rules">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#1-indentation-matters" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1. Indentation Matters
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#2-keyvalue-pairs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2. Key–Value Pairs
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#3-lists" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3. Lists
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-strings-and-quoting" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4. Strings and Quoting
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#5-numbers-and-booleans" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5. Numbers and Booleans
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#6-comments" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Comments
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#common-mistakes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Mistakes
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Common Mistakes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#using-tabs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ❌ Using Tabs
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#inconsistent-indentation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ❌ Inconsistent Indentation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#missing-spaces-after-colon" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ❌ Missing Spaces After Colon
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#ambiguous-values" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ❌ Ambiguous Values
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#useful-features-optional" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Useful Features (Optional)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Useful Features (Optional)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#anchors-and-aliases" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Anchors and Aliases
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#how-to-validate-yaml" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        How to Validate YAML
+        Write a mapping
       
     </span>
   </a>
@@ -535,10 +475,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#recommended-references" class="md-nav__link">
+  <a href="#write-a-list" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Recommended References
+        Write a list
       
     </span>
   </a>
@@ -546,10 +486,65 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#summary" class="md-nav__link">
+  <a href="#write-values" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Summary
+        Write values
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quote-special-text" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quote special text
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#find-mistakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Find mistakes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reuse-a-block" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reuse a block
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-happened" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What happened
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next steps
       
     </span>
   </a>
@@ -604,7 +599,7 @@
   <span class="md-ellipsis">
     
   
-    Quick Start
+    The Task Card
   
 
     
@@ -620,7 +615,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Quick Start
+    The Task Card
   
 
           </label>
@@ -633,14 +628,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../tutorial/Installation/" class="md-nav__link">
+      <a href="../../core/yaml_overview/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Installation
+    The Task Card
   
 
     
@@ -661,14 +656,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../tutorial/Common_workflow/" class="md-nav__link">
+      <a href="../../core/symbol/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    First Scan (EggBox)
+    Expressions and Tokens
   
 
     
@@ -689,14 +684,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../tutorial/cli/" class="md-nav__link">
+      <a href="../../core/samplers/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Command Line Tools
+    The Sampling Block
   
 
     
@@ -717,14 +712,98 @@
   
   
     <li class="md-nav__item">
-      <a href="../../tutorial/eggbox/" class="md-nav__link">
+      <a href="../../core/variables/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    First Module (EggBox)
+    Variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core/likelihood/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LogLikelihood
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core/environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EnvReqs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core/validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validate a Task Card
   
 
     
@@ -777,7 +856,7 @@
   <span class="md-ellipsis">
     
   
-    Jarvis-HEP
+    Workflow Backends
   
 
     
@@ -793,7 +872,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Jarvis-HEP
+    Workflow Backends
   
 
           </label>
@@ -806,98 +885,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../core/yaml_overview/" class="md-nav__link">
+      <a href="../../core/workflow/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Task YAML Structure
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../core/samplers/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Sampler Summary
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../core/variables/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Scan Parameters
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../core/likelihood/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    LogLikelihood
+    Commands and the Workflow
   
 
     
@@ -946,118 +941,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../core/library/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Library Dependencies
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../core/operas/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Operas
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../core/environment/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Environment Requirements
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../core/symbol/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Symbolic Expressions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../core/io_summary/" class="md-nav__link">
         
   
@@ -1065,7 +948,7 @@
   <span class="md-ellipsis">
     
   
-    I/O Formats
+    File Formats (Jarvis-Portal)
   
 
     
@@ -1086,42 +969,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../core/utils/" class="md-nav__link">
+      <a href="../../core/library/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Utils
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../core/cli/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Core CLI Reference
+    LibDeps
   
 
     
@@ -1174,7 +1029,7 @@
   <span class="md-ellipsis">
     
   
-    Samplers
+    Operas
   
 
     
@@ -1190,7 +1045,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Samplers
+    Operas
   
 
           </label>
@@ -1203,14 +1058,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../samplers/" class="md-nav__link">
+      <a href="../../core/operas/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Core Samplers
+    Operas in the Task Card
   
 
     
@@ -1231,14 +1086,70 @@
   
   
     <li class="md-nav__item">
-      <a href="../../samplers/nuisance/" class="md-nav__link">
+      <a href="../../package/jarvis-operas/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Nuisance Samplers
+    Jarvis-Operas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../package/functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Function Catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../package/units/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Units
   
 
     
@@ -1291,7 +1202,7 @@
   <span class="md-ellipsis">
     
   
-    Jarvis-PLOT
+    Samplers
   
 
     
@@ -1307,7 +1218,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Jarvis-PLOT
+    Samplers
   
 
           </label>
@@ -1320,14 +1231,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../jarvisplot/jarvisplot/" class="md-nav__link">
+      <a href="../../samplers/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Plotting Overview
+    Choosing a Sampler
   
 
     
@@ -1348,14 +1259,490 @@
   
   
     <li class="md-nav__item">
-      <a href="../../jarvisplot/gallery/" class="md-nav__link">
+      <a href="../../samplers/random/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Figure Gallery
+    Random
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../samplers/grid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grid
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../samplers/csv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CSV
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../samplers/bridson/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bridson
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../samplers/adaptivebridson/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AdaptiveBridson
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../samplers/toymcmc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ToyMCMC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../samplers/mcmc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCMC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../samplers/ammcmc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AMMCMC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../samplers/dram/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DRAM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../samplers/ensemblemcmc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EnsembleMCMC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../samplers/demcmc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DEMCMC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../samplers/ptmcmc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PTMCMC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../samplers/ptensemble/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PTEnsemble
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../samplers/multinest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MultiNest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../samplers/dynesty/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dynesty
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../samplers/slicemcmc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SliceMCMC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../samplers/external/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    External Samplers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../samplers/nuisance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nuisance Parameters
   
 
     
@@ -1408,7 +1795,7 @@
   <span class="md-ellipsis">
     
   
-    Jarvis-Operas
+    Running and Outputs
   
 
     
@@ -1424,7 +1811,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Jarvis-Operas
+    Running and Outputs
   
 
           </label>
@@ -1437,14 +1824,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../package/jarvis-operas/" class="md-nav__link">
+      <a href="../../core/cli/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Operas Overview
+    Command-Line Reference
   
 
     
@@ -1465,14 +1852,182 @@
   
   
     <li class="md-nav__item">
-      <a href="../../package/functions/" class="md-nav__link">
+      <a href="../../running/check/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Function Catalog
+    Check a Calculator Module
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../running/agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The AI Agent Interface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../running/project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standalone Projects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../running/checkpoint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checkpoint and Resume
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../running/outputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scan Outputs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../running/monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monitor and Stop a Scan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../running/logging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logs
   
 
     
@@ -1525,7 +2080,7 @@
   <span class="md-ellipsis">
     
   
-    Research Examples
+    Plotting with Jarvis-PLOT
   
 
     
@@ -1538,6 +2093,1809 @@
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Plotting with Jarvis-PLOT
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/jarvisplot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Jarvis-PLOT Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plot Quick Start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/yaml-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Plot Scene
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/dataset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DataSet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/figures-layers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Figures and Layers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/coordinates-expressions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordinates and Expressions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/functions-interpolators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Functions and Interpolators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/axes-rect-ternary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Axes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/transforms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transforms
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_10" id="__nav_8_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Figure Types
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Figure Types
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/figure-types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Figure Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/figure-types/posterior_2d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    posterior_2d
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/figure-types/profile_2d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    profile_2d
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Style Cards and Fonts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_12" id="__nav_8_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plot Methods
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Plot Methods
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plot Methods
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/bar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bar
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/barh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    barh
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/contour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    contour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/contourf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    contourf
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/corrplot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    corrplot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/dynesty_runplot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    dynesty_runplot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/errorbar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    errorbar
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/fill/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    fill
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/fill_between/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    fill_between
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/fill_betweenx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    fill_betweenx
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/hist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    hist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/hist2d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    hist2d
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/imshow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    imshow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/jpcontour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    jpcontour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/jpcontourf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    jpcontourf
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/jpfield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    jpfield
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pcolor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pcolor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pcolormesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pcolormesh
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    plot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/quiver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    quiver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/scatter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    scatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/stairs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    stairs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/step/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    step
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/tricontour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tricontour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/tricontourf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tricontourf
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/tripcolor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tripcolor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/tripcolor_axes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tripcolor_axes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/triplot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    triplot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/voronoi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    voronoi
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/voronoif/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    voronoif
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/recipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plot Recipes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    jplot Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/faq-troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plot Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/gallery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gallery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advanced
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Advanced
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced/distributed/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Distributed Runtime
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced/performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced/reproducibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/citing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Citing Jarvis and the PDF Manual
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_10_4" id="__nav_10_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Examples
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10_4">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1561,7 +3919,7 @@
   <span class="md-ellipsis">
     
   
-    Published Research Using Jarvis
+    Research Examples
   
 
     
@@ -1570,6 +3928,154 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/pub/cepc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CEPC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/pub/eggbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EggBox Dynesty
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/pub/gm95excess/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GM95 Excess
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/pub/hinollp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HinoLLP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jarvisplot/pub/susy-ewmssm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SUSYRun2 (EWMSSM)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1609,10 +4115,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-is-yaml" class="md-nav__link">
+  <a href="#before-you-start" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What Is YAML?
+        Before you start
       
     </span>
   </a>
@@ -1620,182 +4126,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#core-syntax-rules" class="md-nav__link">
+  <a href="#write-a-mapping" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Core Syntax Rules
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Core Syntax Rules">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#1-indentation-matters" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1. Indentation Matters
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#2-keyvalue-pairs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2. Key–Value Pairs
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#3-lists" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3. Lists
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-strings-and-quoting" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4. Strings and Quoting
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#5-numbers-and-booleans" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5. Numbers and Booleans
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#6-comments" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Comments
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#common-mistakes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Mistakes
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Common Mistakes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#using-tabs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ❌ Using Tabs
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#inconsistent-indentation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ❌ Inconsistent Indentation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#missing-spaces-after-colon" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ❌ Missing Spaces After Colon
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#ambiguous-values" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ❌ Ambiguous Values
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#useful-features-optional" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Useful Features (Optional)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Useful Features (Optional)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#anchors-and-aliases" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Anchors and Aliases
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#how-to-validate-yaml" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        How to Validate YAML
+        Write a mapping
       
     </span>
   </a>
@@ -1803,10 +4137,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#recommended-references" class="md-nav__link">
+  <a href="#write-a-list" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Recommended References
+        Write a list
       
     </span>
   </a>
@@ -1814,10 +4148,65 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#summary" class="md-nav__link">
+  <a href="#write-values" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Summary
+        Write values
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quote-special-text" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quote special text
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#find-mistakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Find mistakes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reuse-a-block" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reuse a block
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-happened" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What happened
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next steps
       
     </span>
   </a>
@@ -1841,168 +4230,138 @@
 
 
 
-<h1 id="practical-introduction-to-yaml-format">Practical Introduction to YAML Format</h1>
-<p><em>Author: Pengxuan Zhu</em></p>
-<hr />
-<p>This document provides a <strong>short, practical introduction to YAML</strong> for users who are not familiar with the format. This document assumes no prior knowledge of YAML.
-It is intended to help you read and write YAML files correctly before using them to configure Jarvis-HEP. </p>
-<p>YAML is a human-readable data-serialization format commonly used for configuration files.</p>
-<hr />
-<h2 id="what-is-yaml">What Is YAML?</h2>
-<p>YAML stands for <strong>“YAML Ain’t Markup Language”</strong>.
-It is designed to be:</p>
+<h1 id="yaml-primer">YAML Primer<a class="headerlink" href="#yaml-primer" title="Permanent link">&para;</a></h1>
+<p>This page is for a user who has not written YAML before. A task card is a YAML file, so you must read and write YAML to use Jarvis-HEP. At the end, you can write mappings, lists and values, and you can find the five common mistakes. The work takes about 20 minutes.</p>
+<p>YAML is a text format for data. Indentation shows the structure. Jarvis-HEP reads each task card with a safe YAML loader (a PyYAML <code>SafeLoader</code> that also rejects duplicate keys).</p>
+<h2 id="before-you-start">Before you start<a class="headerlink" href="#before-you-start" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Easy to read and write</li>
-<li>Indentation-based</li>
-<li>Friendly to version control systems</li>
-</ul>
-<p>YAML is often used as an alternative to JSON or XML for configuration purposes.</p>
-<hr />
-<h2 id="core-syntax-rules">Core Syntax Rules</h2>
-<h3 id="1-indentation-matters">1. Indentation Matters</h3>
-<p>YAML uses <strong>indentation to represent structure</strong>.
-Spaces define hierarchy.</p>
-<ul>
-<li>Use <strong>spaces</strong>, not tabs</li>
-<li>Be consistent (commonly 2 or 4 spaces)</li>
-</ul>
-<p><strong>Correct</strong></p>
-<pre><code class="language-yaml">parent:
-  child:
-    key: value
-</code></pre>
-<p><strong>Incorrect</strong></p>
-<pre><code class="language-yaml">parent:
- child:
-    key: value
-</code></pre>
-<hr />
-<h3 id="2-keyvalue-pairs">2. Key–Value Pairs</h3>
-<p>A basic YAML element is a key–value pair:</p>
-<pre><code class="language-yaml">key: value
-</code></pre>
-<p>Keys are strings.
-Values can be strings, numbers, booleans, lists, or mappings.</p>
-<hr />
-<h3 id="3-lists">3. Lists</h3>
-<p>Lists are written using hyphens (<code>-</code>), equivalent to the List object in Python: </p>
-<pre><code class="language-yaml">items:
-  - apple
-  - orange
-  - banana
-</code></pre>
-<p>Lists of mappings are also common, equivalent to the Dict object in Python:</p>
-<pre><code class="language-yaml">users:
-  - name: Alice
-    role: admin
-  - name: Bob
-    role: user
-</code></pre>
-<hr />
-<h3 id="4-strings-and-quoting">4. Strings and Quoting</h3>
-<p>Most strings do <strong>not</strong> require quotes.</p>
-<pre><code class="language-yaml">name: example
-path: /tmp/data
-</code></pre>
-<p>Use quotes when:
-- The string contains special characters
-- The value could be misinterpreted</p>
-<pre><code class="language-yaml">expression: &quot;a &gt; b&quot;
-version: &quot;1.0&quot;
-</code></pre>
-<hr />
-<h3 id="5-numbers-and-booleans">5. Numbers and Booleans</h3>
-<p>YAML automatically interprets numbers and booleans.</p>
-<pre><code class="language-yaml">count: 10
-ratio: 0.5
-enabled: true
-disabled: false
-</code></pre>
-<p>Avoid quoting numbers unless they must be treated as strings.</p>
-<hr />
-<h3 id="6-comments">6. Comments</h3>
-<p>Comments start with <code>#</code>.</p>
-<pre><code class="language-yaml"># This is a comment
-key: value  # Inline comment
-</code></pre>
-<p>Comments are ignored by the parser.</p>
-<hr />
-<h2 id="common-mistakes">Common Mistakes</h2>
-<h3 id="using-tabs">❌ Using Tabs</h3>
-<pre><code class="language-yaml">key:
-\tchild: value
-</code></pre>
-<p>Tabs are not allowed. Always use spaces.</p>
-<hr />
-<h3 id="inconsistent-indentation">❌ Inconsistent Indentation</h3>
-<pre><code class="language-yaml">key:
-  child1: value
-   child2: value
-</code></pre>
-<p>Even a single extra space changes the structure.</p>
-<hr />
-<h3 id="missing-spaces-after-colon">❌ Missing Spaces After Colon</h3>
-<pre><code class="language-yaml">key:value
-</code></pre>
-<p>Correct form:</p>
-<pre><code class="language-yaml">key: value
-</code></pre>
-<hr />
-<h3 id="ambiguous-values">❌ Ambiguous Values</h3>
-<pre><code class="language-yaml">yes: no
-on: off
-</code></pre>
-<p>These may be interpreted as booleans in YAML 1.1.
-Use explicit values or quotes if unsure.</p>
-<hr />
-<h2 id="useful-features-optional">Useful Features (Optional)</h2>
-<h3 id="anchors-and-aliases">Anchors and Aliases</h3>
-<p>YAML supports reusable blocks using anchors (<code>&amp;</code>) and aliases (<code>*</code>).</p>
-<pre><code class="language-yaml">defaults: &amp;defaults
-  timeout: 10
-  retries: 3
-
-task1:
-  &lt;&lt;: *defaults
-  name: task_one
-</code></pre>
-<p>This reduces duplication in large configuration files.</p>
-<hr />
-<h2 id="how-to-validate-yaml">How to Validate YAML</h2>
-<p>Before using a YAML file, it is strongly recommended to validate it.</p>
-<p>Options include:
-- Online validators (e.g. yamllint)
-- Command-line tools
-- Parsing the file in Python using <code>yaml.safe_load</code></p>
-<hr />
-<h2 id="recommended-references">Recommended References</h2>
-<ul>
+<li>Use a text editor that inserts spaces when you press the Tab key. YAML does not accept tab characters for indentation.</li>
 <li>
-<p><a href="https://yaml.org/spec/">YAML Official Specification</a></p>
-</li>
-<li>
-<p><a href="https://learnxinyminutes.com/docs/yaml/">YAML Tutorial (Learn X in Y Minutes)</a></p>
-</li>
-<li>
-<p><a href="https://pyyaml.org/wiki/PyYAMLDocumentation">PyYAML Documentation</a></p>
+<p>Jarvis-HEP is installed, so you can check a file:</p>
+<div class="highlight"><pre><span></span><code>Jarvis<span class="w"> </span>validate<span class="w"> </span>-h
+</code></pre></div>
 </li>
 </ul>
-<p>These resources provide deeper explanations and advanced usage examples.</p>
-<hr />
-<h2 id="summary">Summary</h2>
+<h2 id="write-a-mapping">Write a mapping<a class="headerlink" href="#write-a-mapping" title="Permanent link">&para;</a></h2>
+<p>A <em>mapping</em> is a set of <code>key: value</code> pairs. Put one space after the colon.</p>
+<ol>
+<li>
+<p>Write a mapping with one key:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Scan</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">quickstart</span>
+</code></pre></div>
+</li>
+<li>
+<p>Indent a child key with spaces. Use the same number of spaces for all keys at the same level. Two spaces is the convention in Jarvis-HEP cards.</p>
+</li>
+</ol>
+<p><code>Scan</code> is a key whose value is another mapping. <code>name</code> is a key in that mapping. In Python, this file is <code>{"Scan": {"name": "quickstart"}}</code>.</p>
+<h2 id="write-a-list">Write a list<a class="headerlink" href="#write-a-list" title="Permanent link">&para;</a></h2>
+<p>A <em>list</em> has one item on each line. Each item starts with <code>-</code> and a space.</p>
+<ol>
+<li>
+<p>Write a list of mappings. Each item has its own keys:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Variables</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">x</span>
+<span class="w">    </span><span class="nt">distribution</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="nv">Flat</span><span class="p p-Indicator">,</span><span class="nt"> parameters</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">min</span><span class="p">:</span><span class="w"> </span><span class="nv">0.0</span><span class="p p-Indicator">,</span><span class="nt"> max</span><span class="p">:</span><span class="w"> </span><span class="nv">1.0</span><span class="p p-Indicator">}}</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">y</span>
+<span class="w">    </span><span class="nt">distribution</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="nv">Flat</span><span class="p p-Indicator">,</span><span class="nt"> parameters</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">min</span><span class="p">:</span><span class="w"> </span><span class="nv">0.0</span><span class="p p-Indicator">,</span><span class="nt"> max</span><span class="p">:</span><span class="w"> </span><span class="nv">1.0</span><span class="p p-Indicator">}}</span>
+</code></pre></div>
+</li>
+<li>
+<p>Indent the keys of an item to the column of the first key after <code>-</code>.</p>
+</li>
+</ol>
+<p>The text in braces <code>{ }</code> is a <em>flow mapping</em>: a mapping on one line. <code>{min: 0.0, max: 1.0}</code> is the same as two indented lines. A flow list uses brackets: <code>[x, y]</code>.</p>
+<h2 id="write-values">Write values<a class="headerlink" href="#write-values" title="Permanent link">&para;</a></h2>
+<p>YAML gives each value a type:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">count</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span><span class="w">          </span><span class="c1"># integer</span>
+<span class="nt">ratio</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.5</span><span class="w">         </span><span class="c1"># float</span>
+<span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">      </span><span class="c1"># boolean</span>
+<span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">first scan</span><span class="w">  </span><span class="c1"># string</span>
+<span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">"1.0"</span><span class="w">     </span><span class="c1"># string, because of the quotes</span>
+<span class="nt">empty</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{}</span><span class="w">          </span><span class="c1"># empty mapping</span>
+</code></pre></div>
+<p>A <code>#</code> starts a comment. YAML ignores the rest of the line.</p>
+<h2 id="quote-special-text">Quote special text<a class="headerlink" href="#quote-special-text" title="Permanent link">&para;</a></h2>
+<p>Some characters have a special meaning at the start of a YAML value. Put the value in double quotes if it starts with <code>&amp;</code>, <code>@</code>, <code>*</code>, <code>!</code>, <code>%</code>, <code>{</code>, <code>[</code> or a quote.</p>
+<p>These values in a task card need quotes:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="s">"&amp;J/deps/EggBox"</span><span class="w">          </span><span class="c1"># &amp; starts a YAML anchor</span>
+<span class="nt">input</span><span class="p">:</span><span class="w"> </span><span class="s">"@Sdir/input.json"</span><span class="w">       </span><span class="c1"># @ is reserved in YAML</span>
+<span class="nt">expression</span><span class="p">:</span><span class="w"> </span><span class="s">"LogGauss(z,</span><span class="nv"> </span><span class="s">100,</span><span class="nv"> </span><span class="s">10)"</span>
+</code></pre></div>
+<p>Also quote a value that contains <code>:</code> or <code>#</code>. Quotes do no harm on other strings, so quote each expression.</p>
+<h2 id="find-mistakes">Find mistakes<a class="headerlink" href="#find-mistakes" title="Permanent link">&para;</a></h2>
+<p>Run <code>Jarvis validate</code> after each change. It reads the card and reports problems. It does not start a scan.</p>
+<div class="highlight"><pre><span></span><code>Jarvis<span class="w"> </span>validate<span class="w"> </span>quickstart.yaml
+</code></pre></div>
+<p>These are the common mistakes and the codes that <code>Jarvis validate</code> reports:</p>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>Example</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A tab character in the indentation</td>
+<td><code>&lt;Tab&gt;seed: 7</code></td>
+<td><code>JV2-YAML-001</code></td>
+</tr>
+<tr>
+<td>No space after the colon</td>
+<td><code>Method:Random</code></td>
+<td><code>JV2-YAML-001</code></td>
+</tr>
+<tr>
+<td>The same key two times in one mapping</td>
+<td>two <code>name:</code> lines under <code>Scan</code></td>
+<td><code>JV2-YAML-003</code></td>
+</tr>
+<tr>
+<td>A curly quote or other non-ASCII character</td>
+<td><code>“z”</code> copied from a chat window</td>
+<td><code>JV2-ENC-001</code></td>
+</tr>
+<tr>
+<td>A word that YAML reads as a boolean</td>
+<td><code>name: yes</code></td>
+<td><code>JV2-SCH-001</code></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition danger">
+<p class="admonition-title">WARNING</p>
+<p>Quote the words <code>yes</code>, <code>no</code>, <code>on</code> and <code>off</code> when you mean text. YAML reads them as <code>true</code> or <code>false</code>. If the key accepts a boolean, the card is valid and the value is wrong.</p>
+</div>
+<h2 id="reuse-a-block">Reuse a block<a class="headerlink" href="#reuse-a-block" title="Permanent link">&para;</a></h2>
+<p>An <em>anchor</em> <code>&amp;name</code> marks a value. An <em>alias</em> <code>*name</code> repeats it. This fragment gives <code>y</code> the same distribution as <code>x</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Variables</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">x</span>
+<span class="w">    </span><span class="nt">distribution</span><span class="p">:</span><span class="w"> </span><span class="nl">&amp;unit</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="nv">Flat</span><span class="p p-Indicator">,</span><span class="nt"> parameters</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">min</span><span class="p">:</span><span class="w"> </span><span class="nv">0.0</span><span class="p p-Indicator">,</span><span class="nt"> max</span><span class="p">:</span><span class="w"> </span><span class="nv">1.0</span><span class="p p-Indicator">}}</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">y</span>
+<span class="w">    </span><span class="nt">distribution</span><span class="p">:</span><span class="w"> </span><span class="nv">*unit</span>
+</code></pre></div>
+<p>A YAML merge key <code>&lt;&lt;: *name</code> copies a mapping. A key that you write next to the merge replaces the copied key.</p>
+<h2 id="what-happened">What happened<a class="headerlink" href="#what-happened" title="Permanent link">&para;</a></h2>
+<p>You wrote the three YAML structures that a task card uses: mappings, lists and values. Jarvis-HEP loads a card in five layers: parse, character check, defaults, schema and contracts. The first failing layer tells you the kind of fix. A <code>JV2-YAML-*</code> code is a syntax problem. A <code>JV2-SCH-*</code> code is a wrong key or type.</p>
+<h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
 <ul>
-<li>YAML is indentation-based and human-readable</li>
-<li>Consistent spacing is critical</li>
-<li>Start simple and validate often</li>
-<li>When in doubt, prefer clarity over brevity</li>
+<li><a href="../../tutorial/Common_workflow/">Quick Start: Your First Scan</a> runs a complete card.</li>
+<li><a href="../../core/yaml_overview/">The Task Card</a> lists the root keys of a card.</li>
+<li><a href="../../core/validation/">Validate a Task Card</a> explains the validation report and its codes.</li>
 </ul>
-<p>Now, you can proceed to the Jarvis-HEP tutorial.</p>
 
 
 
 
 
 
+
+  
+  
 
 
 
@@ -2052,10 +4411,10 @@ task1:
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
       

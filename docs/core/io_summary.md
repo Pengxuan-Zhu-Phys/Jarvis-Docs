@@ -24,7 +24,9 @@ Choose the file format with `type` in each `execution.input` or `execution.outpu
 | --- | --- | --- |
 | [JSON](#json) | `Dump` | A key or dotted path through objects |
 | [Wolfram](#wolfram) | `Dump` | A dotted path through Associations and lists |
-| [CSV, TSV and DAT](#csv-tsv-and-dat) | `Dump` | A cell or a whole column |
+| [CSV](#csv-tsv-and-dat) | `Dump` | A cell or a whole column |
+| [TSV](#csv-tsv-and-dat) | `Dump` | A cell or a whole column |
+| [DAT](#csv-tsv-and-dat) | `Dump` | A cell or a whole column |
 | [SLHA](#slha) | `File`, `Replace`, `SLHA`, `WriteBlock`, `ConvertToSLHA1` | Block entries, decay widths and branching ratios |
 | [xSLHA](#xslha) | Output only | Extended spectrum entries, including one-loop decays |
 | [Text](#text) | `Replace`, `File` | Input only |

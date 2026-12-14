@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - tex: 47-plot-transforms
   - tex: 50-plot-tools
@@ -61,7 +61,7 @@ Three rules apply to each step:
 | Step | Value |
 | --- | --- |
 | `filter` | An expression. Jarvis-PLOT removes the rows for which it is false. The literal `true` keeps all rows. `false` or `0` empties the table |
-| `add_column` | `{name, expr}`. `fillna` is optional |
+| `add_column` | `{name, expr}`. The optional key `fillna` gives the value that replaces `nan` |
 | `sortby` | One column or one expression. Jarvis-PLOT sorts from the smallest value to the largest |
 | `keep_columns` | A column or a list. Jarvis-PLOT removes all other columns |
 | `drop_columns` | A column or a list. Jarvis-PLOT removes these columns |
@@ -83,7 +83,7 @@ DataSet:
 The expressions follow the rules in [Coordinates and Expressions](coordinates-expressions.md).
 
 !!! warning "CAUTION"
-    In Jarvis-PLOT 2.1.13, `sortby` with a list of keys does not sort. The log gives the warning `sort_by failed`, and the table stays in its order. Give one key.
+    In Jarvis-PLOT 2.1.17, `sortby` with a list of keys does not sort. The log gives the warning `sort_by failed`, and the table stays in its order. Give one key.
 
 !!! tip "TIP"
     Put `filter` first. The steps after it then work on fewer rows. Jarvis-PLOT already reads only the columns that the figures use. Thus `keep_columns` is necessary only for a column that a step makes and that you do not need later.

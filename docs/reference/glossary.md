@@ -1,6 +1,6 @@
 ---
 page_type: catalog
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: C-glossary
 ---
@@ -53,7 +53,7 @@ highest posterior density (HPD)
 :   The smallest region of the parameters that holds a given part of the posterior mass, for example 68%. A `posterior_2d` figure draws its border. See [posterior_2d](../jarvisplot/figure-types/posterior_2d.md).
 
 layer
-:   In a task card: a group of calculators that do not depend on each other. They can run at the same time inside one point. Each Opera has its own layer. See [Commands and the Workflow](../core/workflow.md#from-modules-to-layers). In Jarvis-PLOT: one drawing in a figure. See [Figures and Layers](../jarvisplot/figures-layers.md).
+:   In a task card: a group of calculators that do not depend on each other. They can run at the same time inside one point. An opera goes into the first layer after the modules that make its inputs. See [Commands and the Workflow](../core/workflow.md#from-modules-to-layers). In Jarvis-PLOT: one drawing in a figure. See [Figures and Layers](../jarvisplot/figures-layers.md).
 
 LibDeps
 :   The block of a task card that declares external libraries: where they are, how Jarvis-HEP builds them, and their executables. See [LibDeps](../core/library.md).
@@ -108,7 +108,7 @@ registered executable
 :   A tool name that you declare under `LibDeps.registered_executables`. Jarvis-HEP replaces it with the full path in a command. See [LibDeps](../core/library.md#registered_executables).
 
 safe point
-:   The time at which Jarvis-HEP writes a checkpoint: between two groups or generations of the sampler, when its state and `DATABASE/` agree. See [Checkpoint and Resume](../running/checkpoint.md#when-jarvis-hep-saves).
+:   The time at which the sampler can give a full copy of its state: between two batches, steps or generations. See [Checkpoint and Resume](../running/checkpoint.md#when-jarvis-hep-saves).
 
 Sample
 :   The unit of work: one parameter point with its UUID, its directory, its log and its result. See [Core Concepts](../tutorial/concepts.md#the-sample-lifecycle).

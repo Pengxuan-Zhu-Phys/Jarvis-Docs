@@ -1,6 +1,6 @@
 ---
 page_type: tutorial
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - cmd: Jarvis agent template calculator --json
   - cmd: Jarvis check -h
@@ -111,7 +111,7 @@ Calculators:
 Only the `Calculators` block is new. Read it field by field:
 
 - `name` is the name of the calculator in logs and in the workflow diagram.
-- `required_modules` lists the calculators that must finish first. The list is empty, because EggBox is the only calculator.
+- `required_modules` lists modules that must finish first. Jarvis-HEP finds most of them from the inputs and outputs, so the list is often empty. Here EggBox is the only module.
 - `path` is the directory of the program. `clone_shadow: false` means that all points use this one copy. A program that writes into its own directory needs a private copy for each parallel run.
 - `execution.path` and `cwd` are `@Sdir`. Each point runs in its own directory, so two points never share an `input.json`.
 - `execution.commands` is the shell command, as you type it in a shell.

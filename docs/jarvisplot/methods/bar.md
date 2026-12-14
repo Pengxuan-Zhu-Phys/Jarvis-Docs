@@ -1,6 +1,6 @@
 ---
 page_type: catalog
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - cmd: jplot man bar
   - cmd: jplot cap methods --json
@@ -46,6 +46,7 @@ Figures:
 
 ## Notes
 
+- On a web card, `segment_gap_px` in `style` sets the gap between the parts of a stacked bar, in pixels.
 - Do not put `lim` or `scale` in `coordinates`. Set the range in `frame`.
 
 See [Plot Methods](../methods.md) for the rules of all methods.

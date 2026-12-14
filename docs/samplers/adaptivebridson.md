@@ -1,6 +1,6 @@
 ---
 page_type: sampler
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 21-adaptive-levelset
   - cmd: Jarvis man sampler.AdaptiveBridson --json
@@ -102,7 +102,7 @@ One scan traces one contour. For a second level, run a second scan. You can give
 
 ## Checkpoint and resume
 
-The checkpoint is `checkpoints/<scan>/AdaptiveBridson/state.pkl`. It holds each evaluated point and its *f*, the cores, *r*, the generation, the fill pass and the pending UUIDs. A resume continues at the same scale and the same pass. The draws are fixed for each generation and pass, so a resumed scan proposes the same points. See [Checkpoint and Resume](../running/checkpoint.md).
+The checkpoint is `checkpoints/<scan>/AdaptiveBridson/runtime.pickle`. The sampler saves it at the end of a fill pass. It holds each evaluated point and its *f*, the cores, *r*, the generation, the fill pass and the pending UUIDs. A resume continues at the same scale and the same pass. The draws are fixed for each generation and pass, so a resumed scan proposes the same points. See [Checkpoint and Resume](../running/checkpoint.md).
 
 ## Reading the log
 

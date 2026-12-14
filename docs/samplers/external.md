@@ -1,17 +1,18 @@
 ---
 page_type: operations
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 43-jarvis-hep-sampler
   - cmd: jsampler -h
   - cmd: Jarvis sampler -h
   - code: Jarvis-HEP-Sampler/examples/LatinHypercube.py
+  - code: Jarvis-HEP-Sampler/README.md
   - code: Jarvis-HEP-Sampler/src/jarvis_hep_sampler/options.py
 ---
 
 # Write and Load Your Own Sampler
 
-You can write a sampler as one Python file, load it one time, and then use it as `Sampling.Method` like a built-in method. The package Jarvis-HEP-Sampler (the SDK) gives the commands and the file contract. Jarvis-HEP does the rest: the variables, `selection`, the UUIDs, Redis, the workers, the database, the checkpoint and the resume.
+You can write a sampler as one Python file, load it one time, and then use it as `Sampling.Method` like a built-in method. The package Jarvis-HEP-Sampler (the SDK) gives the commands and the file contract. Jarvis-HEP does the rest: the variables, `selection`, the UUIDs, Redis, the workers, the database and the checkpoint file.
 
 The same commands are available as `jsampler <command>` and as `Jarvis sampler <command>`.
 
@@ -56,6 +57,7 @@ The file always works in u-space, [0, 1] for each variable. The card gives the d
 
 3. Change `draw` to your algorithm. Use only the `rng` that the SDK gives. Do not use another random generator: the resume and the repeatability depend on it.
 4. If your sampler has options, declare them in `OPTIONS_SCHEMA`. The options come from `Bounds` in the card.
+5. If your scans must resume, define the two [checkpoint functions](#support-resume).
 
 ## Check the file offline
 
@@ -77,18 +79,37 @@ jsampler check MyDesign.py
 │ PREPARE        ok  0.0 ms                                                    │
 │ DRAW           ok  100 points, shape (2,), all in [0, 1]                     │
 │ REPEATABILITY  ok  fresh import with the same seed gives identical points    │
-│ RESUME         ok  fresh process at candidate 50 reproduces the stream       │
+│ RESUME         SKIP  checkpoint hooks not defined                            │
 │ HOOKS          ok  none defined                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ```
 
-Each row must be `ok`. The options of `check`:
+Each row must be `ok`. The `RESUME` row is `SKIP` when the file has no checkpoint functions. The options of `check`:
 
 - `--card <file>`: take `Variables` and `Bounds` from a task card.
 - `--options <file>`: a YAML file with the `Bounds` options of the sampler.
 - `--dimension <n>`: the number of variables. The default is 2.
 - `--points <n>`: the number of candidates. The default is the value in the card, or 100.
 - `--seed <n>`: the seed. The default is the value in the card, or 0.
+
+## Support resume
+
+A sampler file works without a checkpoint. A scan with such a file cannot resume after a stop. To support `--resume`, define two functions:
+
+```python
+def checkpoint(state):
+    return dict(state)
+
+def resume(setup, saved):
+    return saved
+```
+
+- `checkpoint` returns all values that the next points depend on, in one dictionary. For the `independent` profile, `state` is the result of `prepare`. For the `generational` profile, it is the state of your algorithm.
+- `resume` gets this dictionary and returns the state again.
+
+The dictionary can hold numbers, text, lists, dictionaries and numerical NumPy arrays. Define both functions or neither. The functions above are complete when your state already holds only such values. In the template, remove the comment signs from the last two lines.
+
+Then check the file again. `RESUME` now gives `ok`: the check continues from the saved state in a new process and compares the points.
 
 ## Load the file
 
@@ -103,7 +124,7 @@ To keep a separate registry for a project or a test, set `JARVIS_SAMPLERS_HOME`.
 The other commands:
 
 - `jsampler list`: the loaded samplers and their status. `Jarvis sampler list` also lists the built-in methods.
-- `jsampler info <Method>`: one sampler in full, with its source, its copy and its SHA-256.
+- `jsampler info <Method>`: one sampler in full, with its functions, its source, its copy and its SHA-256. `SUPPORTS CHECKPOINT` tells if a scan can resume.
 - `jsampler remove <Method> --yes`: unload a sampler and delete its copy. Your file stays.
 
 The status in `list`:
@@ -139,7 +160,15 @@ Then validate and run the card as usual. `Jarvis validate` reads the registry. I
 
 The first time that a scan starts, Jarvis-HEP keeps a copy of the exact source with the checkpoints of the scan. A resume runs that copy, not the copy in the registry. Thus a resume continues the same design, also after you load a new version.
 
-`DATABASE/sampler_identity.json` records the method, its version, the variables, `selection`, `seed`, `point_number` and your options. If the card changed, the resume refuses to continue.
+`DATABASE/sampler_identity.json` records the method, its version, the variables, `selection`, `seed`, `point_number` and your options.
+
+A scan with a loaded sampler never starts again in the same directory. Jarvis-HEP stops in these cases and tells you to use a new `Scan.name`:
+
+- You run the card again without `--resume`: `existing plug-in scan cannot be restarted in place`.
+- You use `--resume` and the checkpoint file is missing: `checkpoint missing`.
+- The card changed, or the checkpoint is damaged: `checkpoint rejected`.
+
+If the file has no checkpoint functions, `--resume` gives `sampler does not support resume`.
 
 ## Share a project that uses your sampler
 

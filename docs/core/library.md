@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 15-libdeps
   - tex: 11-command-system
@@ -19,7 +19,6 @@ sources:
 
 ```yaml
 LibDeps:
-  path: "&J/External"
   make_parallel: 2
   Modules:
     - name: SPheno
@@ -27,7 +26,7 @@ LibDeps:
     - name: Tool
       installation:
         source: "&J/calc/addone.py"
-        path: "&J/External/Tool"
+        path: "${LibDeps:path}/Tool"
         commands:
           - mkdir Tool
           - cp ${source} ${path}/addone.py
@@ -40,7 +39,7 @@ The keys of `LibDeps`:
 
 | Key | Type | Default | Required | Meaning |
 | --- | --- | --- | --- | --- |
-| `path` | string | the project root | No | The base directory of the tools |
+| `path` | string | `&J/deps/build` | No | The base directory of the builds and their logs |
 | `make_parallel` | integer | `1` | No | The number of modules of one layer that build at the same time |
 | `Modules` | list | `[]` | No | One entry for each tool |
 | `registered_executables` | list | `[]` | No | Short program names that become absolute paths in each command |
@@ -58,23 +57,18 @@ The keys of one entry in `Modules`:
 
 ## Path tokens
 
-Each entry in `Modules` gives the token `${LibDeps:<name>}`. Jarvis-HEP finds its value in this order. The first key that is set gives the value:
+Each entry in `Modules` gives the token `${LibDeps:<name>}`. Its value is the installation directory. Jarvis-HEP finds it in this order. The first key that is set gives the value:
 
 1. `installation.path`
-2. `installation.source`
-3. `path`
-4. `source`
-5. `<LibDeps.path>/<name>`
+2. `path`
+3. `<LibDeps.path>/<name>`
 
 Two more tokens read the `LibDeps` block itself:
 
-- `${LibDeps:path}`: the base directory `LibDeps.path`, or the project root.
+- `${LibDeps:path}`: the base directory `LibDeps.path`, or `<project-root>/deps/build`. You can use it in the `path` and `installation.path` of a module.
 - `${LibDeps:make_parallel}`: the value of `LibDeps.make_parallel`.
 
 The tokens are Phase-1 tokens. They work in each string of the card. See [Expressions and Tokens](symbol.md).
-
-!!! warning "CAUTION"
-    Do not use `${LibDeps:path}` in the `path` or `installation.path` of a module. The build uses the correct directory, but `${LibDeps:<name>}` keeps the token in its value. A registered program that uses it stops the run with `Unresolved static token remains after Phase 1`. Write the path with `&J/`, for example `"&J/External/Tool"`.
 
 ## Build a tool
 
@@ -96,13 +90,19 @@ In the commands:
 - An item can also be a mapping with `cmd` and `cwd`.
 - Jarvis-HEP makes the parent directory of `installation.path`, not the directory itself. Thus a command such as `mkdir Tool` works.
 
-The modules build in layers from their `required_modules`, in the same way as the calculators. See [Commands and the Workflow](workflow.md#from-modules-to-layers). The log of each module is `logs/<scan>/library-<name>.log`:
+The modules build in layers. Only `required_modules` sets their order. The log of each module is `<LibDeps.path>/logs/library-<name>.log`. For each command, it gives the command, the directory, the screen output, the exit code (`rc`) and the time (`dur`):
 
 ```text
-$ mkdir Tool
-[cwd] /home/you/project/External
-$ cp /home/you/project/calc/addone.py /home/you/project/External/Tool/addone.py
-[cwd] /home/you/project/External
+·•· Jarvis-HEP.LibDeps.Tool 
+	-> 12-14 13:00:28.838 - [INFO] >>> 
+ Run installation command -> 
+	cp /home/you/project/calc/addone.py /home/you/project/deps/build/Tool/addone.py 
+ in path -> 
+	/home/you/project/deps/build 
+ Screen output -> 
+
+ Command Summary -> [install#00002] 
+	 rc -> 0 	 dur -> 0.006s 	combined output -> 0B
 ```
 
 A command that fails stops the run, and the message names this log.
@@ -112,7 +112,7 @@ A command that fails stops the run, and the message names this log.
 After a successful build, Jarvis-HEP writes `.jarvis_install_stamp.json` into the installation directory. The stamp holds a fingerprint of the path, the source (with its size and time) and the commands. On the next run, a module with the same fingerprint is not built again. The log of the scan then gives:
 
 ```text
-LibDeps Tool: reusing installation from /home/you/project/External/Tool
+LibDeps Tool: reusing installation from /home/you/project/deps/build/Tool
 ```
 
 If you change a command or the source, the module builds again.
@@ -169,9 +169,9 @@ Calculators:
 
 - **A module without `name`.** `JV2-SCH-001`.
 - **An unknown name in a token, for example `${LibDeps:SPHENO}`.** `Jarvis validate` accepts it. The run stops at the start with `Unknown LibDeps reference '${LibDeps:SPHENO}'`. Run `Jarvis check` before a production run to find this error.
-- **`${LibDeps:path}` in a module path.** The run stops with `Unresolved static token remains after Phase 1`. Write the path with `&J/`.
-- **An unknown name in `required_modules`, two modules with the same name, or a cycle.** The run stops before the first build.
-- **A build command fails.** The run stops. Read `logs/<scan>/library-<name>.log`.
+- **An unknown name in `required_modules`, or a cycle.** `JV2-MOD-010` at `LibDeps.Modules`, for example `Module 'T1' requires unknown module(s): T9`.
+- **Two modules with the same name.** The run stops before the first build.
+- **A build command fails.** The run stops. Read `<LibDeps.path>/logs/library-<name>.log`.
 - **The file of a registered name does not exist.** The run stops with `FileNotFoundError` before a Worker starts.
 - **An unquoted `&J/` path.** YAML reads `&J` as an anchor, and `Jarvis run` stops. Quote each string that starts with `&`.
 

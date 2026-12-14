@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 09-loglikelihood
   - cmd: Jarvis man yaml.Sampling.LogLikelihood --json
@@ -96,9 +96,17 @@ To fit a theory error, not to fix it, use `Sampling.Nuisance`. See [The Sampling
 
 ## Points without a value
 
-A term can give a value that is not a finite number. The expression can return `nan`, +∞ or `None`, or it can use an input that is not a number. In each of these cases, the term is −∞. Jarvis-HEP keeps the point and records `LogL = -inf`. The point does not fail.
+A term can give a value that is not a finite number. The expression can return `nan` or +∞, or it can use an input that is null or not a number. The result depends on the method:
 
-To make a term optional, make the module that produces its input write an explicit default value. A missing output entry becomes a null value, and a null value gives −∞.
+- **`Random`, `Grid`, `Bridson`, `CSV`, `AdaptiveBridson` and independent loaded samplers.** The term becomes −∞. Jarvis-HEP keeps the point and records `LogL = -inf`. The point does not fail.
+- **The MCMC methods, the nested methods and generational loaded samplers.** The point fails with `invalid log density: nan; expected a real number or -inf`. The output row has the terms that Jarvis-HEP evaluated before the error.
+
+An expression that gives −∞ is a valid result for all methods. It means that the point has zero likelihood. The point does not fail.
+
+!!! tip "TIP"
+    To exclude a region in an MCMC or a nested scan, write a large negative value, for example `-1e6 * Heaviside(...)`. Do not use an expression that gives `nan` there. A scan with failed points ends with exit code 1.
+
+To make a term optional, make the module that produces its input write an explicit default value. A missing output entry becomes a null value, and a null value has the same effect as `nan`.
 
 The samplers use `LogL` in different ways:
 
@@ -111,6 +119,7 @@ The samplers use `LogL` in different ways:
 
 - **An expression does not compile.** `JV2-EXP-001` at `Sampling.LogLikelihood[<n>].expression`. See [Expressions and Tokens](symbol.md#failure-modes).
 - **A term uses an observable that does not exist.** `Jarvis validate` cannot find this error. Each point fails with `LogLikelihood expression '<name>' misses observables: ['<symbol>']` in the Worker log `logs/<scan>/worker-NN.log`. The output row has `status` `Failed` and `LogL` `-inf`. The run ends with `RunOutcome status=failed` and exit code 1. Check the spelling of the name and the `output` list of the module that produces it.
+- **A method needs `LogL`, but the card turns it off.** `JV2-MTH-004` at `Sampling.FeedbackReturn.include_logl`, for example `ToyMCMC needs the total LogL in Worker feedback.` Remove `include_logl: false`.
 - **All points have `LogL = -inf`.** A term gets a value that is not a number at each point. Look at the term columns in `samples.csv` to find the term. Then look at the `Evaluating` lines in the Sample log `Sample_running.log` of one point. They show the expression, its inputs and its result.
 
 ## Not in this block

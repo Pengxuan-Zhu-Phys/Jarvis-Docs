@@ -1,6 +1,6 @@
 ---
 page_type: operations
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 36-outputs
   - cmd: Jarvis convert -h
@@ -27,6 +27,7 @@ outputs/<scan>/
 │   ├── sampler_summary.json    # MCMC and nested methods
 │   ├── sampler_identity.json   # loaded samplers
 │   ├── chain.csv               # generational loaded samplers
+│   ├── best_fit.json           # loaded samplers that report a best fit
 │   └── unit_execution.json     # opera modules with units
 ├── SAMPLE/                     # only with store_samples: true
 │   ├── 000001/                 # one bucket of points
@@ -57,7 +58,13 @@ df = pd.read_csv("outputs/scan-01/DATABASE/samples.csv")
 ok = df[df["status"] == "Completed"]
 ```
 
-The CSV has a row for each point, also for a failed point. The columns `uuid`, `sample_index` and `status` are always there. `LogL` is there when at least one point completed. `status` is `Completed` or `Failed`.
+The CSV has a row for each point, also for a failed point. The columns `uuid`, `sample_index`, `status` and `LogL` are always there. `LogL` is empty for a point without a value. `status` is `Completed` or `Failed`.
+
+After a resume, some points can have two rows with the same `uuid`. The same is true if you start a scan again over an existing `DATABASE/`. Before you count or weight the points, keep one row for each `uuid`:
+
+```python
+ok = ok.drop_duplicates("uuid", keep="last")
+```
 
 You can also give `samples.csv` to the `CSV` sampler to run the points again. See [CSV](../samplers/csv.md).
 
@@ -114,6 +121,8 @@ With `store_samples: true`, the files of each point are in `SAMPLE/<bucket>/<uui
 3. If `SAMPLE/000001/` exists, open `SAMPLE/000001/<uuid>/`.
 4. If not, the bucket is packed. Unpack `SAMPLE/000001.tar.gz`.
 
+At the end of a run, the packing has 10 seconds to complete. A bucket that is not ready stays as a directory. Its files are complete.
+
 `DATABASE/archive_manifest.jsonl` has one line for each packed bucket:
 
 ```text
@@ -135,7 +144,7 @@ Jarvis-HEP writes the summary at the end of the run in three formats with the sa
 | Time for each point | `avg_sample_sec`, `avg_point_eval_sec`, `median_point_eval_sec` |
 | Reserved | `time_in_external_tools_sec`, `time_in_framework_sec`, `framework_overhead_fraction`, `retry_count`, `crashed_subtasks`, `skipped_subtasks`, `cpu_percent_mean`, `memory_rss_mb_peak`, `open_file_peak` |
 
-- `sampler_name` is the internal class name, for example `MCMCSampler`, `Grid` or `RandomS`.
+- `sampler_name` is the name of the method, for example `MCMC`, `Grid` or `Random`.
 - `avg_sample_sec` is the wall time divided by the completed points. The two other time fields give the same value.
 - Jarvis-HEP does not fill `mean_active_workers` and the reserved fields. They are `null` in JSON, empty in CSV and `None` in text.
 

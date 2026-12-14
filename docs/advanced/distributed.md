@@ -1,6 +1,6 @@
 ---
 page_type: concept
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 39-distributed-runtime
   - tex: 10-envreqs
@@ -20,15 +20,16 @@ The page continues the kitchen of [Core Concepts](../tutorial/concepts.md#the-ru
 
 **The result you want.** You can read the process list and name the job of each line.
 
-**What Jarvis-HEP does.** A running scan has five kinds of process. Each process title contains the scan name:
+**What Jarvis-HEP does.** A running scan has six kinds of process. Each process title contains the scan name:
 
 | Process title | Count | Job |
 | --- | --- | --- |
-| `Jarvis:<scan>` | 1 | The control process: the sampler, the start and the supervision of the Workers, the checkpoint, the run summary |
+| `Jarvis:<scan>` | 1 | The control process: the sampler, the start and the supervision of the Workers, the run summary |
 | `Jarvis-Redis:<scan>@<port>/<db>` | 1 | The Redis server of this scan. Jarvis-HEP starts it and stops it at the end |
 | `Jarvis-Worker-<N>:<scan>` | `workers` | One point at a time: the mapping, the calculators, the Operas, the likelihood |
 | `Jarvis-FileOperation:<scan>` | 1 for each Worker | The `save` copies and the deletions of its Worker |
 | `Jarvis-Archiver:<scan>` | 1 | The database writes in groups, and the packing of buckets |
+| `Jarvis-Checkpoint:<scan>` | 1 | The checkpoint file of the sampler |
 
 A scan with `workers: 2` and Redis port 6427 shows these titles in `ps`:
 
@@ -40,6 +41,7 @@ Jarvis-Worker-1:adrt
 Jarvis-Archiver:adrt
 Jarvis-FileOperation:adrt
 Jarvis-FileOperation:adrt
+Jarvis-Checkpoint:adrt
 ```
 
 `Jarvis ps <scan>` shows the same list with the process IDs and the role of each process. See [Monitor and Stop a Scan](../running/monitoring.md#see-the-processes-of-one-scan).
@@ -94,8 +96,8 @@ The settings of the Redis server are in `EnvReqs.V2.redis`. See [EnvReqs](../cor
 
 1. Move one task from `hep:task_queue` to its own `hep:inflight:<N>` list. This is one Redis operation.
 2. Build the point from the task. Get a bucket slot. Open the log of the point.
-3. For each layer of the execution plan, run the calculators of the layer at the same time. Each calculator gets a pool slot, writes its inputs, runs its commands, reads its outputs and releases the slot.
-4. Run the Operas in order. Calculate the likelihood.
+3. For each layer of the execution plan, run the calculators of the layer at the same time. Each calculator gets a pool slot, writes its inputs, runs its commands, reads its outputs and releases the slot. Then run the Operas of the layer, one after the other.
+4. Calculate the likelihood.
 5. Put the result on `hep:archive_queue`. A failed point also goes there.
 6. Clear `hep:inflight:<N>`. Update the counters and the heartbeat.
 
@@ -112,7 +114,7 @@ The Workers take tasks from one shared queue. Thus the load balances itself: a W
 **What Jarvis-HEP does.** Jarvis-HEP divides the file traffic into two kinds:
 
 - **Inside the point.** A calculator writes its input, runs and reads its output. These files are on the critical path, and the Worker waits for them. The `save` copies go to the FileOperation process of the Worker, so the Worker does not wait for them. See [Calculators](../core/calculator.md#save).
-- **After the point.** The Archiver writes the database rows and packs the buckets. It works in groups of `archiver.batch_size` points, or after `archiver.flush_interval_sec`. The Workers do not wait for it. See [EnvReqs](../core/environment.md#archiver).
+- **After the point.** The Archiver writes the database rows and packs the buckets. It works in groups of `archiver.batch_size` points, or after `archiver.flush_interval_sec`. The Workers do not wait for it, with one exception. If the packing is too far behind, the Workers take no new point until it catches up. See [EnvReqs](../core/environment.md#worker-factory-and-monitor).
 
 A Worker writes the files of a point directly to their final place under `SAMPLE/`. The Archiver then moves only records, not files.
 
@@ -128,7 +130,7 @@ The Archiver packs a bucket only when three conditions are true. The bucket is f
 
 - **A point fails.** For example, a calculator exits with an error, a timeout occurs, or an observable is missing. The Worker records a failed result, releases the slots and takes the next task. The log and the directory of the point stay.
 - **A Worker dies.** The watchdog of the control process sees the exit, or a heartbeat that stops. It puts the task of the dead Worker back on the queue, releases its pool slots and starts a new Worker. See the log line below.
-- **The Archiver dies.** The results wait in the archive queue. The control process starts the Archiver again. A database write is idempotent for each UUID, so a second write adds no row.
+- **The Archiver dies.** The results wait in the archive queue. The control process starts the Archiver again. The new Archiver continues with the queue.
 - **Redis dies,** or it stays unreachable for a short time. The scan stops. Jarvis-HEP does not start an empty Redis under a running scan. Resume the scan from its checkpoint.
 - **The control process dies.** Resume the scan from its last checkpoint. See [Checkpoint and Resume](../running/checkpoint.md).
 
@@ -138,10 +140,10 @@ In a test, a Worker was stopped with `kill -9` while it ran point `c987a0bf...`.
 recovered dead worker 0 (reason=process_exit, requeued=True, inflight_uuid=c987a0bf-57ce-b39b-b26a-8ab1cde76811, cooldown=20.0, scan_mode=degraded, orphans_killed=1, released_slots=1, new_pid=4517)
 ```
 
-The point went back on the queue and finished one time. The `[Scan Performance]` block counted 41 submitted points for the 40 points of the scan, because the point was submitted two times. The settings of the watchdog are in `EnvReqs.V2.factory.watchdog`. See [EnvReqs](../core/environment.md#worker-factory-and-monitor).
+The point went back on the queue and finished one time. The settings of the watchdog are in `EnvReqs.V2.factory.watchdog`. See [EnvReqs](../core/environment.md#worker-factory-and-monitor).
 
 !!! note "NOTE"
-    Redis holds nothing that you cannot get again. The queues fill again, and the pools start again from the card. The checkpoint of the sampler and the records of the Archiver are the permanent state. Thus a resume after a crash is exact.
+    Redis holds nothing that you cannot get again. The queues fill again, and the pools start again from the card. The checkpoint of the sampler and the records of the Archiver are the permanent state. A resume continues from the last checkpoint and evaluates the points after it again.
 
 ## Next steps
 

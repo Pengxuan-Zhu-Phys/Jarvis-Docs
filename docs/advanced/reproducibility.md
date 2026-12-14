@@ -1,6 +1,6 @@
 ---
 page_type: concept
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 44-reproducibility
   - tex: 34-project-cli
@@ -23,7 +23,7 @@ An analogy: a recipe with the exact amounts, the oven temperature and the brand 
 **What Jarvis-HEP does.** For a fixed task card and a fixed `Bounds.seed`:
 
 - **The points are the same for the fixed-set and contour methods.** These methods are `Random`, `Grid`, `CSV`, `Bridson` and `AdaptiveBridson`. Each UUID comes from the method, the seed and the index of the point. The random numbers of each point come from the seed, not from the Worker.
-- **A resume is exact for these methods.** The method proposes the same points again, and the Archiver writes each UUID one time. No point is missing and no point is written two times. See [Checkpoint and Resume](../running/checkpoint.md).
+- **A resume gives the same points for these methods.** The method proposes the same points with the same UUIDs, and no point is missing. The points after the last checkpoint run again, so some UUIDs have two rows. See [Checkpoint and Resume](../running/checkpoint.md).
 - **A replay is exact.** A `CSV` card runs exported points again with their UUIDs. See [CSV](../samplers/csv.md#run-the-best-points-again).
 - **A sampler that you wrote is tied to its file.** Its points depend only on the seed and the index. A SHA-256 binds each scan to the file that drew its points. See [Write and Load Your Own Sampler](../samplers/external.md#interrupt-and-resume).
 
@@ -71,7 +71,7 @@ See [The Sampling Block](../core/samplers.md#bounds).
 Jarvis project pack . --repro
 ```
 
-The archive holds each entry at the top level of the project that is not hidden. These are the cards with their seeds, the data, the `LibDeps` declarations, the outputs and the markers. It also holds the source of each sampler that you wrote. See [Standalone Projects](../running/project.md#pack-a-project).
+The archive holds each entry at the top level of the project that is not hidden. These are the cards with their seeds, the data, the `LibDeps` declarations, the outputs and the markers. It also holds the source of each sampler that you wrote. It does not hold `deps/build/`: Jarvis-HEP builds the libraries again from `LibDeps`. See [Standalone Projects](../running/project.md#pack-a-project).
 
 The archive cannot hold the external tools, their compilers or the operating system. Write these items in the `README.md` of the project:
 
@@ -87,13 +87,13 @@ The output of `Jarvis --version --json`:
   "ok": true,
   "command": "version",
   "name": "Jarvis-HEP",
-  "version": "2.1.2",
+  "version": "2.1.5",
   "ecosystem": [
-    {"name": "Jarvis-HEP", "version": "2.1.2"},
-    {"name": "Jarvis-HEP-Sampler", "version": "1.2.0"},
-    {"name": "Jarvis-Operas", "version": "1.5.1"},
-    {"name": "Jarvis-PLOT", "version": "2.1.13"},
-    {"name": "Jarvis-HEP-Portal", "version": "1.5.3"}
+    {"name": "Jarvis-HEP", "version": "2.1.5"},
+    {"name": "Jarvis-HEP-Sampler", "version": "1.2.2"},
+    {"name": "Jarvis-Operas", "version": "1.6.1"},
+    {"name": "Jarvis-PLOT", "version": "2.1.17"},
+    {"name": "Jarvis-HEP-Portal", "version": "1.5.6"}
   ]
 }
 ```
@@ -103,7 +103,7 @@ The output of `Jarvis --version --json`:
 Do these steps for each scan that goes into a paper:
 
 1. Put the card in version control. Set a `Bounds.seed` and a `Scan.name` that tells what the scan is. Write the versions of the tools in `README.md`.
-2. Run the scan. If it stops, resume it. An interruption costs nothing.
+2. Run the scan. If it stops, resume it. An interruption costs at most the work since the last checkpoint.
 3. Archive `outputs/<scan>/`, or pack the project with `Jarvis project pack . --repro`.
 4. Keep the plot scenes of the figures in the same project. See [Plot Recipes](../jarvisplot/recipes.md).
 5. To check again, unpack the archive. Run `Jarvis check` on known points. Then run the scan again, or replay the published points with a `CSV` card.

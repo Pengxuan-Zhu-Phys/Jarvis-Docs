@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 14-operas
   - cmd: Jarvis man operas
@@ -47,7 +47,7 @@ Operas:
 | `kwargs` | mapping | `{}` | No | Fixed keyword arguments |
 | `input` | list | none | No | Values to add to the arguments. Each entry is `{name, expression}` or `{name, entry}` |
 | `output` | list | `[]` | No | The values to keep. Each entry is `{name, entry}` |
-| `required_modules` | list | `[]` | No | Other operas that must run first |
+| `required_modules` | list | `[]` | No | Modules that must run first, in addition to the modules that Jarvis-HEP finds from `input` and `selection`. Operas, calculators and `LibDeps` modules are valid |
 | `selection` | expression | none | No | If it is false for a point, the step does not run for that point |
 | `unit_policy` | `canonical` or `strict` | none | No | Makes the step a unit module. See [Units](../package/units.md) |
 
@@ -84,6 +84,9 @@ The Worker calls the function with keyword arguments:
 - A `logger`.
 
 A function that names its parameters gets only those parameters. If a required parameter has no value, the point fails with `TypeError`. A function with `**kw` gets all values, and also `observables`, the full mapping.
+
+!!! danger "WARNING"
+    List each calculator or opera output that the function reads in `input`. Jarvis-HEP finds the order of the modules from `input` and `selection`, not from the parameters of the Python function. If `input` names only `x` and the function also reads `chi2`, the opera can run before the module that writes `chi2`.
 
 The `input` list does not limit the arguments. It only adds names. Each entry has one of two forms:
 
@@ -127,17 +130,18 @@ An `input` or `output` entry can also have a `unit`, for example `{name: x, entr
 | The timeout stops the code | No | Yes |
 | Files | None | Input and output files |
 
-The operas always run after all calculator layers. Thus an opera can use each calculator output, but a calculator cannot use an opera output. See [Commands and the Workflow](workflow.md#the-plan-of-each-point).
+Operas and calculators share the same layers. An opera runs after the modules that write its inputs. A calculator can use an opera output in the same way. An opera without an `input` list runs after the calculators, unless a later module needs its output. See [Commands and the Workflow](workflow.md#the-plan-of-each-point).
 
 ## Failure modes
 
 - **An unknown `call_mode`.** `JV2-SCH-001` and `JV2-OPR-001`, for example `'acal' invalid; expected one of: call, acall`.
 - **`timeout` in place of `timeout_sec`.** `JV2-SCH-001` with `'timeout' was unexpected`.
 - **A plain string in `input`.** `JV2-SCH-001` with `'x' is not of type 'object'`.
+- **An unknown name in `required_modules`, a cycle, or one name from two modules.** `JV2-MOD-010`. See [Commands and the Workflow](workflow.md#from-modules-to-layers).
 - **The Worker does not find the function.** The run stops with `Cannot resolve Operas operator`. Set `PYTHONPATH`, install the package, or load the file.
 - **The function does not return a mapping.** Each point fails with `requires dict output`.
 - **No `output`, or a wrong `entry`.** The value is missing. Each expression that needs it fails the point.
-- **A required parameter has no value.** The point fails with `TypeError`.
+- **A required parameter has no value.** The point fails with `TypeError`. If another module writes the value, add it to `input`.
 
 ## Not in this block
 

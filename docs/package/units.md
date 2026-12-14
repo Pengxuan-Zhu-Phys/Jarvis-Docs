@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 42c-operas-units
   - cmd: Jarvis man operas
@@ -113,19 +113,21 @@ JV2-UNIT-002 $.Operas.Modules[0]: ... myops.ring: Operator 'myops.ring' was not 
 
 ## Resume a scan with units
 
-`Jarvis run` writes `DATABASE/unit_execution.json`. It is a fingerprint of the full `Operas` block, the contracts and the version of Jarvis-Operas. If a checkpoint exists, `Jarvis run` compares the fingerprint first. A difference stops the run with exit code 2, with or without `--resume`:
+A scan with a unit module resumes as each other scan, with each built-in method. First, Jarvis-HEP makes sure that the units did not change.
+
+`Jarvis run` writes `DATABASE/unit_execution.json`. It is a fingerprint of the full `Operas` block, the contracts and the version of Jarvis-Operas. The checkpoint and each record in `DATABASE/` hold the same fingerprint. Before a resume, Jarvis-HEP compares all of them. A difference stops the run with exit code 2:
 
 ```text
-JV2-UNIT-004 $.Operas: unit policy, bindings, contract, JO version or activation changed; use a new scan name or explicitly start fresh.
+JV2-UNIT-004 $.Operas: unit policy, bindings, contract, JO version or activation changed; this scan cannot resume. Use a new scan name, or move its DATABASE directory away and start fresh
 ```
 
-A small change is sufficient: a change to a module without units, an upgrade of Jarvis-Operas, or a new `unit`. To continue, do one of these:
+A small change is sufficient: a change to a module without units, an upgrade of Jarvis-Operas, or a new `unit`. The first part of the message gives the reason. To continue, do one of these:
 
 - Give the scan a new `Scan.name`.
-- Delete `checkpoints/<scan>/`, then run the card again without `--resume`. The scan starts again with the same name.
+- Move `outputs/<scan>/DATABASE/` to a different location and delete `checkpoints/<scan>/`. Then run the card again without `--resume`. The scan starts again with the same name.
 
 !!! warning "CAUTION"
-    Only `Grid`, `Random`, `Bridson` and `CSV` can resume a scan with a unit module. With each other method, a unit module runs only in a new scan. If such a scan finds a checkpoint, it stops with `JV2-UNIT-004`. Delete the checkpoint before you run it again.
+    Do not delete only the checkpoint. The new run then adds its records to the old `DATABASE/`. The two sets of records have different fingerprints, so the new run cannot resume.
 
 ## Expressions: write the factor
 
@@ -238,9 +240,9 @@ The codes of a task card:
 | Code | Where | Meaning |
 | --- | --- | --- |
 | `JV2-UNIT-001` | validate, run preflight | A wrong binding or an unknown symbol |
-| `JV2-UNIT-002` | run preflight | Jarvis-Operas is older than 1.5.1, or the operator has no usable contract |
+| `JV2-UNIT-002` | run preflight | Jarvis-Operas is too old for units, or the operator has no usable contract |
 | `JV2-UNIT-003` | A point | A conversion of this call failed. The point fails |
-| `JV2-UNIT-004` | run, before a resume | The unit fingerprint changed, or the method cannot resume units |
+| `JV2-UNIT-004` | run, before a resume | The unit fingerprint changed, or it does not agree with the checkpoint or with the records |
 | `JV2-UNIT-005` | validate, a point | A variable, observable or output has the reserved name `_jarvis_units` |
 
 The code in brackets after the message comes from Jarvis-Operas. `jopera call` with units gives the same code and exit code 1:

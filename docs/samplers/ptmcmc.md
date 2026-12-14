@@ -1,6 +1,6 @@
 ---
 page_type: sampler
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 28-ptmcmc
   - cmd: Jarvis man sampler.PTMCMC --json
@@ -87,7 +87,7 @@ The rows of the hot replicas do not follow the posterior.
 
 ## Checkpoint and resume
 
-The checkpoint is `checkpoints/<scan>/PTMCMC/state.pkl`. It also holds the swap counters. The sampler saves it at a barrier. A change to `temperature_ladder` makes the checkpoint incompatible. The other rules are the rules of [ToyMCMC](toymcmc.md#checkpoint-and-resume).
+The checkpoint is `checkpoints/<scan>/PTMCMC/runtime.pickle`. It also holds the swap counters and the random state of the swaps. The sampler saves it at the end of a round. The other rules are the rules of [ToyMCMC](toymcmc.md#checkpoint-and-resume).
 
 ## Reading the log
 

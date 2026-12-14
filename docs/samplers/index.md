@@ -1,6 +1,6 @@
 ---
 page_type: concept
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 16-choosing-sampler
   - cmd: Jarvis man sampler
@@ -24,7 +24,11 @@ The most important difference is when a method decides its points. A simple samp
 | MCMC | [ToyMCMC](toymcmc.md), [MCMC](mcmc.md), [AMMCMC](ammcmc.md), [DRAM](dram.md), [EnsembleMCMC](ensemblemcmc.md), [DEMCMC](demcmc.md), [PTMCMC](ptmcmc.md), [PTEnsemble](ptensemble.md) | A point cloud with the shape of the posterior. No evidence |
 | Nested | [MultiNest](multinest.md), [Dynesty](dynesty.md) | The Bayesian evidence log *Z* and a weighted posterior |
 
-The Jarvis-HEP-Sampler package also gives two example samplers that you load yourself: `LatinHypercube`, a simple sampler, and [SliceMCMC](slicemcmc.md), an MCMC sampler. See [Write and Load Your Own Sampler](external.md).
+The Jarvis-HEP-Sampler package also gives three example samplers that you load yourself. See [Write and Load Your Own Sampler](external.md):
+
+- `LatinHypercube`: a simple sampler.
+- [SliceMCMC](slicemcmc.md): an MCMC sampler.
+- `DNN`: an active learning sampler. It trains neural networks on the results and proposes points with a high predicted likelihood. It needs PyTorch: `pip install torch`.
 
 ## The MCMC family
 
@@ -75,7 +79,7 @@ Between the cards, only `Sampling.Method`, `Sampling.Bounds` and `Scan.name` cha
 
 ## Rules of thumb
 
-- **Dimensions.** `Grid` grows fast: 20 values on each of 5 axes give 3.2 million points. `Bridson` is practical up to about 4 dimensions. `AdaptiveBridson` accepts 2 to 5 variables. The other methods have no limit on the dimensions.
+- **Dimensions.** `Grid` grows fast: 20 values on each of 5 axes give 3.2 million points. `Bridson` accepts 2 to 4 variables. `AdaptiveBridson` accepts 2 to 5 variables. The other methods have no limit on the dimensions.
 - **Budget.** `Random` and `CSV` give an exact number of points. `Grid` gives a product of the axis lengths. The `radius` sets the number of `Bridson` points. An MCMC run makes `num_chains` × `num_iters` proposals. Only the proposals inside the prior are evaluated.
 - **Workers.** An MCMC run has at most one point in flight for each chain. For `EnsembleMCMC`, `DEMCMC` and `PTEnsemble`, it is half of `num_chains`, because one half of the walkers moves at a time. Set `num_chains` to at least the number of Workers, or Workers stay idle.
 - **The workflow does not change.** The Workers run the same workflow for each method.

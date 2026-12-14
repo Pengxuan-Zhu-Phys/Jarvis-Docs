@@ -1,6 +1,6 @@
 ---
 page_type: sampler
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 30-multinest
   - cmd: Jarvis man sampler.MultiNest --json
@@ -25,7 +25,7 @@ sources:
 
 The engine runs in the control process. It decides which point to remove and where to draw next. Only the likelihood evaluations go to the workers. The engine waits for each group of results before its next decision. More workers make each group faster, but the number of decisions stays the same.
 
-A point with no likelihood value gets log *L* = −∞. The engine treats it as a rejected proposal, not as a failure of the scan.
+A point with no likelihood value is a failed point: the database records it as `Failed`. The engine uses log *L* = −10³⁰⁰ for it, and the scan continues.
 
 ## Minimal card
 
@@ -123,16 +123,16 @@ To use the posterior, read `multinest_result.csv` and weight each row by exp(`lo
 
 The checkpoint directory is `checkpoints/<scan>/MultiNest/`. It holds two files:
 
-- `nested_engine.pkl`: the state of the engine. Jarvis-HEP saves it at each `EnvReqs.V2.checkpoint.heartbeat`, by default each 30 seconds.
-- `state.pkl`: the state of the Jarvis-HEP sampler. Jarvis-HEP saves it with each engine save, at an interrupt and at the end.
+- `runtime.pickle`: the state of the engine and of the Jarvis-HEP sampler. A resume reads this file. Jarvis-HEP saves it at each `EnvReqs.V2.checkpoint.heartbeat`, by default each 30 seconds, and at the end.
+- `nested_engine.pkl`: a copy of the engine for other programs. A resume does not read it.
 
-A stop with **Ctrl+C** writes a last checkpoint. The summary gives `stop reason | interrupted (continue with --resume)`, and the command exits with code 130. Continue with:
+A stop with **Ctrl+C** keeps the last save. The summary gives `stop reason | interrupted (continue with --resume)`, and the command exits with code 130. Continue with:
 
 ```bash
 Jarvis run scan.yaml --resume
 ```
 
-The resume reads `DATABASE/` and does not evaluate the completed points again. The engine continues with the same live points, bound and random stream. See [Checkpoint and Resume](../running/checkpoint.md).
+The engine continues from the last save with the same live points, bound and random stream. The points after that save run again with the same UUIDs. See [Checkpoint and Resume](../running/checkpoint.md).
 
 ## Reading the log
 
@@ -208,6 +208,6 @@ logZ                        | -3.0743 ± 0.2633
 | Proposes | New live points inside a bound around the current live points |
 | Uses feedback | Yes, the log L of each point |
 | Deterministic | Yes, for a given `seed` and number of workers |
-| Checkpoint | The engine state in `nested_engine.pkl` and the sampler state in `state.pkl` |
+| Checkpoint | The engine state and the sampler state in `runtime.pickle` |
 | Budget keys | `Bounds.nlive`, `Bounds.dlogz`, `run_nested.maxcall`, `run_nested.maxiter` |
 | Related pages | [Dynesty](dynesty.md), [PTMCMC](ptmcmc.md), [Checkpoint and Resume](../running/checkpoint.md) |

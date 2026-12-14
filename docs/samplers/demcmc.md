@@ -1,6 +1,6 @@
 ---
 page_type: sampler
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 27-demcmc
   - cmd: Jarvis man sampler.DEMCMC --json
@@ -75,7 +75,7 @@ A key that is missing or not valid gives `JV2-SCH-001` and a code from `JV2-MTH-
 
 ## Checkpoint and resume
 
-The checkpoint is `checkpoints/<scan>/DEMCMC/state.pkl`. The sampler saves it at a barrier. A resume continues at the same half. The rules are the rules of [ToyMCMC](toymcmc.md#checkpoint-and-resume).
+The checkpoint is `checkpoints/<scan>/DEMCMC/runtime.pickle`. The sampler saves it at the end of a round, when all walkers moved one time. A resume continues with the next round. The rules are the rules of [ToyMCMC](toymcmc.md#checkpoint-and-resume).
 
 ## Reading the log
 

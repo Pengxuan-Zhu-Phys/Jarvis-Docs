@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - tex: 45-plot-scene
   - cmd: jplot man yaml-root --json
@@ -80,6 +80,9 @@ The workdir is the start of each relative path: `DataSet.path`, `Functions` sour
 - Without `project.workdir`, the workdir is the folder of the scene file.
 - The current directory of the shell has no effect. `jplot scenes/s.yaml` from a different folder gives the same result.
 
+!!! warning "CAUTION"
+    In Jarvis-PLOT 2.1.17, `jplot doctor` and `jplot dryrun` ignore `project.workdir` for the path of a data set. They start from the folder of the scene. If the workdir is a different folder, they give `JP-DAT-004`, and the figure draws correctly.
+
 ## output
 
 All keys are optional.
@@ -90,6 +93,7 @@ All keys are optional.
 | `formats` | `png` | One format or a list: `png`, `pdf`, `svg` |
 | `dpi` | `600` | The resolution in dots per inch |
 | `metadata` | none | A mapping that goes into the metadata of the file |
+| `interaction` | `false` | `true` also writes `<name>.interaction.json` for a pie or a web card. See [Web cards](style.md#web-cards) |
 
 Each figure gives one file for each format. The name of the file is the name of the figure, for example `plots/eggbox_scatter.png`.
 
@@ -99,7 +103,7 @@ These options of `jplot <scene>` change the output, not the scene:
 
 - `--print`: the figure is final. Jarvis-PLOT removes the logo. When all figures are saved, it deletes the cache entries of this run. If a figure fails, the cache stays.
 - `--report`: write a render report next to the scene, for example `scatter.render-report.json`. It gives the points of each layer, the part of finite values, the range of the data and each warning. Delete it when the figure is final.
-- `--debug` or `-d`: more messages in the log. It does not draw the layout overlay. See [Style Cards and Fonts](style.md).
+- `--debug` or `-d`: more messages in the log. Only for a pie, it also draws the layout guides. See [Style Cards and Fonts](style.md#the-design-overlay).
 
 `--out` does not change the folder of the figures. It applies only to `--parse-data` and `flowchart`.
 
@@ -111,6 +115,6 @@ These options of `jplot <scene>` change the output, not the scene:
 | Symptom | Cause | Remedy |
 | --- | --- | --- |
 | `JP-SCH-001` `unknown key 'Plots'` | A root key that is not in the table above | Remove the key, or correct its spelling |
-| `JP-DAT-004` | A data path that does not exist | Correct the path. A relative path starts from the workdir, not from the shell |
+| `JP-DAT-004` | A data path that does not exist | Correct the path. A relative path starts from the workdir, not from the shell. With `project.workdir`, draw the figure to confirm |
 | The figure is not in the current directory | `output.dir` starts from the workdir | Look in `plots/` next to the scene, or set `output.dir` |
 | `Jarvis plot` stops with exit code 2 and names `gen-plot-yaml` | The file is a task card, not a scene | Run `Jarvis gen-plot-yaml <card>` and draw the scene that it writes |

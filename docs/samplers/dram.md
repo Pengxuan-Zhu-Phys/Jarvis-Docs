@@ -1,6 +1,6 @@
 ---
 page_type: sampler
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 25-dram
   - cmd: Jarvis man sampler.DRAM --json
@@ -78,7 +78,7 @@ A key that is missing or not valid gives `JV2-SCH-001` and a code from `JV2-MTH-
 
 ## Checkpoint and resume
 
-The checkpoint is `checkpoints/<scan>/DRAM/state.pkl`. It holds the state of each chain, its covariance and the stage of the proposal in the queue. A resume continues at the same stage. The rules are the rules of [ToyMCMC](toymcmc.md#checkpoint-and-resume).
+The checkpoint is `checkpoints/<scan>/DRAM/runtime.pickle`. It holds the state of each chain, its covariance and the stage of the proposal in the queue. A resume continues at the same stage. The rules are the rules of [ToyMCMC](toymcmc.md#checkpoint-and-resume).
 
 ## Reading the log
 

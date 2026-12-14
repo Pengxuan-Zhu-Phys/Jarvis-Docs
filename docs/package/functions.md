@@ -1,6 +1,6 @@
 ---
 page_type: catalog
-applies_to: Jarvis-Operas 1.5.1
+applies_to: Jarvis-Operas 1.6.1
 sources:
   - tex: 42b-operas-catalog
   - cmd: jopera namespaces
@@ -10,7 +10,7 @@ sources:
 
 # Function Catalog
 
-These are the 90 functions that ship with Jarvis-Operas 1.5.1, in nine namespaces. You install and declare nothing to use them. Your installation is the authority: `jopera list` and `jopera info <name>` show what you have.
+These are the 70 functions that ship with Jarvis-Operas 1.6.1, in eight namespaces. You install and declare nothing to use them. Your installation is the authority: `jopera list` and `jopera info <name>` show what you have.
 
 ## Namespaces
 
@@ -24,7 +24,6 @@ These are the 90 functions that ship with Jarvis-Operas 1.5.1, in nine namespace
 | `dmddxe` | 20 | Exclusion curves for dark matter on electrons | A number | MeV → cm² |
 | `cmb` | 2 | Planck TT: a ΛCDM prediction and its likelihood | A mapping | μK² |
 | `interp1` | 4 | Placeholder curves for tests | A number | None |
-| `HTs` | 20 | The optional HiggsTools evaluator and its helpers | A mapping | None |
 
 A function that returns a number goes in an expression. A function that returns a mapping can also be the `operator` of an `Operas.Modules` entry. See [Operas in the Task Card](../core/operas.md).
 
@@ -68,7 +67,7 @@ Sampling:
 | `helper.eggbox` | `x`, `y` in rad | z = (sin x cos y + 2)⁵ |
 | `helper.eggbox2d` | `x`, `y` in rad | The mapping `{"z": z}`. Use it as an operator |
 
-`stat.chi2_cov` matches lists and arrays by position. A live call:
+`stat.chi2_cov` matches lists and arrays by position. In Python, it matches a pandas covariance `DataFrame` to a `DataFrame` of residuals by name. A missing or duplicate name is an error. A live call:
 
 ```bash
 jopera call stat.chi2_cov --arg 'residual=[1.0,-0.5]' --arg 'cov=[[2.0,0.1],[0.1,1.0]]'
@@ -102,7 +101,7 @@ nan
 ```
 
 !!! danger "WARNING"
-    In a likelihood term, `nan` gives `LogL = -inf`. The point stays `Completed`, so no error shows. A scan whose mass range goes past the curve gives those points no weight. Use a curve whose range covers your parameter range.
+    In a likelihood term, `nan` makes the point fail in an MCMC or a nested scan. With the other methods, it gives `LogL = -inf`, and the point stays `Completed`. Thus a scan whose mass range goes past the curve gives those points no weight. Use a curve whose range covers your parameter range.
 
 Example of a hard cut. `sigma_SI` is in cm², `m_chi` is in GeV:
 
@@ -197,27 +196,7 @@ The seven inputs come from the `Variables` with the same names. The grid has 111
 
 The four `interp1` functions show the four interpolation modes: linear or logarithmic in x and in y. Each one uses four points for x from 1 to 4. Use them only to learn how a curve function works. Do not use them in a physics result.
 
-`jopera interp list` and `jopera interp validate` show the manifest of the shipped curves. Jarvis-Operas compiles the curves into `~/.jarvis-operas/curve-cache/` at the first use. `jopera init` does this before the first use.
-
-## HTs: HiggsTools
-
-`HTs.evaluate` runs the HiggsTools evaluator on a prediction that you give: HiggsBounds limits and HiggsSignals fits. The other 19 functions are helpers for Python code. Jarvis-Operas does not install HiggsTools or its datasets. You need the `higgstools` Python package and local HB and HS dataset directories.
-
-`HTs.evaluate` returns a mapping, so use it as an `Operas.Modules` entry. The keys of the result:
-
-| Key | Meaning |
-| --- | --- |
-| `status` | `ok`, `invalid_input`, `unavailable` or `evaluation_error`. An excluded point is also `ok` |
-| `direct_exclusion` | `allowed`, and the selected limits |
-| `signal_measurements` | The `chisq` and the `loglike` of HiggsSignals |
-| `provenance`, `warnings`, `errors` | The evaluator and datasets that were used, and the messages |
-
-The evaluator finds the datasets in this order:
-
-1. The arguments `hb_dataset_path` and `hs_dataset_path`.
-2. The fields of the observables.
-3. The environment variables `HIGGSTOOLS_HBDATASET` and `HIGGSTOOLS_HSDATASET`.
-4. `dataset_defaults`.
+`jopera interp list` and `jopera interp validate` show the manifest of the shipped curves. Jarvis-Operas compiles the curves into `~/.jarvis/operas/curve-cache/` at the first use. `jopera init` does this before the first use.
 
 ## Your own functions
 

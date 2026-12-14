@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 07-sampling-block
   - tex: 30-multinest
@@ -125,10 +125,7 @@ Sampling:
 
 Use `halt` while you test a new workflow. In this phase, a failure almost always shows a setup error. Use `reject` for production runs.
 
-Only the methods that use feedback read `on_failure`: `AdaptiveBridson`, the MCMC methods and the nested methods. A fixed-set method ignores it. `Bounds.on_failure` overrides `Sampling.on_failure`.
-
-!!! warning "CAUTION"
-    `Jarvis validate` does not check the value of `Sampling.on_failure`. Each value other than `halt` acts as `reject`. Write `halt` exactly when you want the scan to stop.
+Only the MCMC methods read `on_failure`. The other built-in methods always act as `reject`. `Bounds.on_failure` overrides `Sampling.on_failure`. Each other value stops the load with `JV2-SCH-001`.
 
 ## Nuisance
 
@@ -155,8 +152,8 @@ Sampling:
 | `method` | string | `Profile1D` | No | The search method. `Profile1D` is a golden-section search over one parameter |
 | `variables` | list | none | Yes | Jarvis-HEP reads only the first entry: its `name` and its `parameters.min` and `max` |
 | `log_likelihood` | list | none | No | Named expressions that Jarvis-HEP adds to the score that it optimizes |
-| `pass_condition` | list | none | No | Named true or false expressions. The result is in the observable `nuisance_pass`. They do not change the best value |
-| `target_mode` | string | `min` | No | `min` or `max`: the search direction. Use `max` for log-likelihood terms |
+| `pass_condition` | list | none | No | Named true or false expressions. The result is in the observable `nuisance_pass`. They do not change the best value. A point that does not pass becomes a failed point |
+| `target_mode` | `min` or `max` | `min` | No | The search direction. Use `max` for log-likelihood terms |
 | `max_attempt` | integer | `50` | No | The number of trial values for each point |
 | `rerun_physics` | boolean | `true` | No | `true` runs the calculators and operas again for each trial value |
 
@@ -173,15 +170,16 @@ Sampling:
 | --- | --- | --- | --- | --- |
 | `mode` | string | `minimal` | No | `minimal` sends the log-likelihood only. `fields` also sends the observables in `fields`. `all_flat` sends all scalar observables |
 | `fields` | list | `[]` | No | The observables to send with `mode: fields` |
-| `include_logl` | boolean | `true` | No | Sends the total log-likelihood |
+| `include_logl` | boolean | `true` | No | Sends the total log-likelihood. The MCMC methods, the nested methods and generational loaded samplers need `true` |
 
-A point without a likelihood value goes back with log-likelihood −∞. `AdaptiveBridson` asks for the observables of its `target_expression` without this block. An external sampler of the `generational` type needs `include_logl: true`.
+`AdaptiveBridson` asks for the observables of its `target_expression` without this block.
 
 ## Failure modes
 
 - **No `Method`.** `JV2-SCH-001` at `$.Sampling` and `JV2-MTH-002` at `Sampling.Method`. The message lists the valid names.
 - **An unknown method.** `JV2-MTH-003` with the message `'<name>' is not implemented in Jarvis-HEP V2`. The message lists the available methods and tells you how to load your own sampler.
 - **A method setting outside `Bounds`.** `JV2-SCH-001` and `JV2-MTH-001`, for example `Sampling.seed is not a V2 setting; place it under Sampling.Bounds.seed`.
+- **`include_logl: false` with a method that needs the log-likelihood.** `JV2-MTH-004` at `Sampling.FeedbackReturn.include_logl`.
 - **No `Bounds` for a method that needs it.** `JV2-SCH-001` at `$.Sampling` and a code of the method, for example `JV2-MTH-020` for `Random`.
 - **A required `Bounds` key is missing or has the wrong type.** Each method has its own codes:
     - `Bridson`: `JV2-MTH-010` to `JV2-MTH-013`.

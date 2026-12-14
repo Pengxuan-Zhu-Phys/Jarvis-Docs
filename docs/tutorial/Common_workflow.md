@@ -1,6 +1,6 @@
 ---
 page_type: tutorial
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - cmd: Jarvis run -h
   - cmd: Jarvis monitor -h
@@ -135,7 +135,7 @@ outputs/quickstart/
     PY
     ```
 
-2. Open `images/quickstart/samples.png`. Jarvis-PLOT draws this first plot at the end of the run. The workflow diagram is `images/quickstart/flowchart.png`.
+2. Open `images/quickstart/samples.png`. Jarvis-PLOT draws this first plot at the end of the run. The workflow diagram is `images/quickstart/flowchart.png`. If `samples.png` is missing, install the font Fira Code. See [Style Cards and Fonts](../jarvisplot/style.md#fonts).
 
 The logs are in `logs/quickstart/`. `core.log` belongs to the control process. Each Worker writes its own `worker-NN.log`. Do not change the hidden directories `.jarvis2/` and `.redis/` in the output tree. They belong to the runtime.
 

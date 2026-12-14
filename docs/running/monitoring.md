@@ -1,6 +1,6 @@
 ---
 page_type: operations
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 37-monitoring
   - tex: 33-cli
@@ -23,8 +23,8 @@ Jarvis ps
 Running Jarvis process groups (1)
 
   REF   SCAN    OWNER   CONTROL   PROCESSES   PIDS
-  R1    monck   you     94367             7   94367, 94393, 94396, 94397,
-                                              94398, 94402, 94403
+  R1    monck   you     94367             8   94367, 94393, 94396, 94397,
+                                              94398, 94402, 94403, 94405
 ```
 
 - `REF` is a short reference. `R1` stays the same while the control process of the scan lives.
@@ -55,6 +55,7 @@ OUTPUT /home/you/project/outputs/monck
   94398   Archiver        writes DATABASE and exports
   94402   FileOperation   Worker-owned SAMPLE save / copy / delete
   94403   FileOperation   Worker-owned SAMPLE save / copy / delete
+  94405   Checkpoint      writes sampler runtime.pickle snapshots
 ```
 
 Jarvis-HEP reads `REDIS` and `OUTPUT` from the data that the scan wrote into Redis, not from your card. If these data do not agree with the process, the command stops with exit code 1 and `Refusing unverified runtime`.
@@ -105,7 +106,7 @@ If the output goes to a pipe, or there is no terminal, `Jarvis monitor` acts as 
 `--json` gives JSON. With a reference, it gives one object that starts with `{"ok": true, "reference": "R1", ...}`. An unknown reference gives `{"ok": false, ...}` and an exit code that is not 0. Without a reference, it gives a list:
 
 ```text
-[{"reference": "R1", "name": "monck", "control_pid": 94367, "process_count": 7, "pids": [94367, 94393, 94396, 94397, 94398, 94402, 94403]}]
+[{"reference": "R1", "name": "monck", "control_pid": 94367, "process_count": 8, "pids": [94367, 94393, 94396, 94397, 94398, 94402, 94403, 94405]}]
 ```
 
 ## Read the overview
@@ -155,7 +156,8 @@ A queue lamp is green when the queue is empty or becomes shorter, amber when it 
 
 - A long task queue and all Workers busy: you have too few Workers.
 - Idle Workers, and all slots of a pool busy: the pool is the limit. Increase it in `Calculators.Pools`.
-- A red `ARCHIVE` row: the writing is slow, not the computing. The archiver writes all points before the run ends. No point is lost.
+- A red `ARCHIVE` row: the writing is slow, not the computing. The archiver writes the database rows of all points before the run ends.
+- Idle Workers, a long task queue and no full pool: the packing of `SAMPLE/` buckets is behind, and the Workers wait for it. `factory.log` shows `archive admission paused`. See [EnvReqs](../core/environment.md#worker-factory-and-monitor).
 
 **A part of the scan stops.**
 
@@ -165,10 +167,10 @@ A queue lamp is green when the queue is empty or becomes shorter, amber when it 
 
 ## Stop a scan
 
-To stop a scan, press Ctrl+C in its terminal. The scan stops cleanly and writes a checkpoint. See [Checkpoint and Resume](checkpoint.md#stop-a-scan-with-ctrlc).
+To stop a scan, press Ctrl+C in its terminal. The scan stops its processes and keeps the last checkpoint. `--resume` continues from it. See [Checkpoint and Resume](checkpoint.md#stop-a-scan-with-ctrlc).
 
 !!! danger "WARNING"
-    `Jarvis kill` is not the stop button. A scan that `kill` stops does not write a checkpoint, and the work after the last checkpoint is lost. Use `kill` only when no terminal is left to press Ctrl+C, or for the processes that remain after a crash.
+    `Jarvis kill` is not the stop button. A scan that `kill` stops does not write its last results to `DATABASE/`, and it makes no run summary. Use `kill` only when no terminal is left to press Ctrl+C, or for the processes that remain after a crash.
 
 To stop the processes of one scan:
 
@@ -179,14 +181,14 @@ Jarvis kill monck
 The command shows the processes and asks:
 
 ```text
-DANGER: Jarvis kill R1 will terminate all 7 processes above.
-Kill 7 Jarvis process(es)? [y/N] y
-kill: SIGTERM=7 SIGKILL=6 gone=0 failed=0
+DANGER: Jarvis kill R1 will terminate all 8 processes above.
+Kill 8 Jarvis process(es)? [y/N] y
+kill: SIGTERM=8 SIGKILL=6 gone=0 failed=0
 All matched Jarvis processes terminated.
 ```
 
 - Only the selected scan stops. Without a reference, `kill` only shows the list.
-- The order is: the Workers, the file helpers, the archiver, the control process, then Redis.
+- The order is: the Workers, the file helpers, the archiver and the checkpoint process, the control process, then Redis.
 - Jarvis-HEP sends SIGTERM, waits two seconds, then sends SIGKILL. `--no-force` sends only SIGTERM.
 - A process that does not stop is shown with its PID, and the exit code is 1.
 
@@ -214,7 +216,7 @@ Each run ends with the block `[Scan Performance]` on the screen:
 [Scan Performance]
 Field                       | Value
 scan                        | EggBox_Long
-sampler                     | ToyMCMCSampler
+sampler                     | ToyMCMC
 workers (configured / peak) | 2 / 2
 samples submitted           | 101237
 samples finished            | 101236

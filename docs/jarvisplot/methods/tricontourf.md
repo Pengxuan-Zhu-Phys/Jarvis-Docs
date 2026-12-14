@@ -1,6 +1,6 @@
 ---
 page_type: catalog
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - cmd: jplot man tricontourf
   - cmd: jplot cap methods --json

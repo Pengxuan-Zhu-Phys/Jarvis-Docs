@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - tex: 48-plot-figure-types
   - cmd: jplot template -h
@@ -48,6 +48,9 @@ Figures:
     credible_region: {sigma: [1, 2], ndof: 2}
 ```
 
+!!! note "NOTE"
+    In Jarvis-PLOT 2.1.17, `jplot doctor` gives `JP-VIZ-001` for the layer `_credible_region`, and the status `failed`. The check does not calculate the profile. The figure draws correctly.
+
 ## What the type writes
 
 `jplot config expand <scene> --figure eggbox_profile` shows three layers:
@@ -72,5 +75,6 @@ With `method: grid` and `interp: false`, Jarvis-PLOT draws each cell as it is. A
 | --- | --- | --- |
 | A required slot is missing | No `z` | Add `z`. For a weighted scan, use [posterior_2d](posterior_2d.md) |
 | Many white cells | `method: grid`, `interp: false` and too many `bins` | Decrease `bins`, or turn the interpolation on |
+| `JP-VIZ-001` for `_credible_region` | `doctor` does not calculate the profile | Draw the figure, and look at it |
 | No contours | No `credible_region` | Add `credible_region: true` |
 | The colour range does not change | `vmin` or `vmax` in the style of a layer | Write the range in `frame.axc.color` |

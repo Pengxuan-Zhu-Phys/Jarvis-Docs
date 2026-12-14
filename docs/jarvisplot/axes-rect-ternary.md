@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - tex: 46-plot-layers
   - tex: 49-plot-style
@@ -34,7 +34,8 @@ frame:
 | `ax`, `ax0` to `ax4`, `axb`, `axl`, `axr` | `rect`, `rectcmap`, `rectMarginal`, `rectRatio`, `rect_5x1` | See [Rectangular axes](#rectangular-axes) |
 | `axc` | The `cmap` families | See [The colour bar](#the-colour-bar) |
 | `axtri` | `Ternary`, `TernaryCmap` | See [Triangle axes](#triangle-axes) |
-| `axlogo` | All | A mapping of settings for the badge. Not `true` or `false` |
+| `ax_right` | `rect` of a web card | A second vertical axis. See [Web cards](style.md#web-cards) |
+| `axlogo` | All cards with a badge | A mapping of settings for the badge. Not `true` or `false` |
 
 `jplot cap styles` lists the axes of each card. `jplot man style-axes` describes the keys. Jarvis-PLOT does not check the keys inside an axes entry. It gives most of them to Matplotlib.
 
@@ -45,7 +46,9 @@ frame:
 | `xlim`, `ylim` | `[0, 5]` | The range of the axis |
 | `xscale`, `yscale` | `log` | `linear` or `log` |
 | `labels` | `{x: "$m_A$ [GeV]", y: "$\\tan\\beta$"}` | The labels. Math goes between dollar signs |
-| `title` | `"Eggbox"` | A title above the plot |
+| `title` | `"Eggbox"` | A title above the plot, at the left |
+| `subtitle` | `"500 points"` | A smaller text above the plot, at the right |
+| `title_params`, `subtitle_params` | `{fontsize: 8}` | The Matplotlib text options of the title and the subtitle |
 | `ticks` | See below | Tick positions, tick labels and tick look |
 | `text` | See below | Text at a position on the axes |
 | `legend` | `{loc: upper left, card: paper}` | The legend. See [Figures and Layers](figures-layers.md#legends-from-layers) |
@@ -65,6 +68,7 @@ ax:
 - `ticks.x` and `ticks.y` take `positions` and `labels`.
 - `ticks.both`, `ticks.major` and `ticks.minor` take the options of the Matplotlib function `tick_params`, for example `direction` (`in` or `out`), `length`, `width`, `labelsize`.
 - A list replaces the list of the card fully. Write each tick that you want.
+- Without `positions`, Jarvis-PLOT selects the ticks. A linear axis of an `a4paper` card gets four to six ticks with a label.
 
 ### Text
 
@@ -153,7 +157,7 @@ Figures:
 | Symptom | Cause | Remedy |
 | --- | --- | --- |
 | `Failed to configure figure '<name>': 'bottom'` | `frame.axtri.labels` has no `bottom` key | Give `left`, `bottom` and `right` |
-| `asks for axes '<name>', which this style card does not provide` | The layer names an axes that the card does not have | Use a name from `jplot cap styles` |
+| `JP-VIZ-000`, or `asks for axes '<name>', which this style card does not provide` | The layer names an axes that the card does not have | Use a name from `jplot cap styles` |
 | `JP-OWN-001` `'lim' is accepted here but never read` | `lim`, `scale` or `label` in a coordinate | Move the setting to `frame.<axes>` |
 | The data is outside the figure | No `xlim` and `ylim` for a field method | Set the range in `frame` |
 | `JP-VIZ-005` | A log scale with values ≤ 0 | Remove the rows, or use a linear scale |

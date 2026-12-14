@@ -1,6 +1,6 @@
 ---
 page_type: concept
-applies_to: Jarvis-HEP 2.1.2, Jarvis-PLOT 2.1.13
+applies_to: Jarvis-HEP 2.1.5, Jarvis-PLOT 2.1.17
 sources:
   - tex: 41-jarvisplot
   - cmd: jplot -h
@@ -90,18 +90,20 @@ See [jplot Commands](cli.md) for each command.
 ```text
 images/<scan>/
 ├── plot.yaml        # the scene
-├── samples.png      # the samples, coloured by LogL
+├── samples.png      # the first two variables, coloured by LogL
+├── scatter_x__z.png # one figure for each other pair of variables
 ├── flowchart.json   # the workflow, when the card has calculators
 └── flowchart.png
 ```
 
-- The figure `samples` is a scatter of the points over the first two variables, coloured by `LogL`. The scene reads `DATABASE/samples.csv` and each closed CSV shard.
-- For `AdaptiveBridson`, the figure also draws the contour from `levelset.json`.
-- For `Dynesty` and `MultiNest`, the scene also has the figure `runplot`, from `dynesty_result.csv` or `multinest_result.csv`.
+- The figure `samples` is a scatter of the points over the first two variables, coloured by `LogL`. A card with three or more variables gives one more figure for each other pair, for example `scatter_x__z`.
+- The scene reads `DATABASE/samples.csv` and each closed CSV shard as one data set.
+- For `AdaptiveBridson`, the figure of the two variables also draws the contour from `levelset.json`.
+- For `Dynesty` and `MultiNest`, the scene also has the figure `runplot`, from `dynesty_result.csv` or `multinest_result.csv`. See [Figure Types](figure-types.md#diagnostics-of-a-nested-sampling-run).
 - A failed figure does not stop the run. The log `core.log` then gives the line `plot YAML ready (render with: Jarvis plot <path>)`.
 
-!!! note "NOTE"
-    In Jarvis-HEP 2.1.2 with Jarvis-PLOT 2.1.13, the figure `runplot` fails with `dynesty_runplot could not find a column for 'logvol'`. The figure `samples` is drawn.
+!!! warning "CAUTION"
+    These figures need the font Fira Code. If the font is not installed, the scan completes, but `samples.png` is missing. Install the font, then run `Jarvis plot images/<scan>/plot.yaml`. See [Style Cards and Fonts](style.md#fonts).
 
 To write the scene again from the current data, also for a stopped or a running scan:
 

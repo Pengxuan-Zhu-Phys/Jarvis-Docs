@@ -1,6 +1,6 @@
 ---
 page_type: example
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - code: Jarvis-PLOT/bin/HinoLLP.yaml
 ---
@@ -41,7 +41,7 @@ Look at how the functions remove repeated expressions, and how each filter chang
     ```
 
 !!! note "NOTE"
-    Jarvis-PLOT 2.1.13 can need changes to this scene. Correct each key that `jplot doctor` reports. See [Plot Troubleshooting](../faq-troubleshooting.md).
+    Jarvis-PLOT 2.1.17 can need changes to this scene. Correct each key that `jplot doctor` reports. See [Plot Troubleshooting](../faq-troubleshooting.md).
 
 ## Next steps
 

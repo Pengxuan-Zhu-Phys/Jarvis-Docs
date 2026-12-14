@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 06-expressions
   - tex: 11-command-system
@@ -100,7 +100,7 @@ Probability and shape functions:
     `log(x)` with one argument is the natural logarithm. For a decimal logarithm, write `log(x, 10)`. `sinc(x)` is sin(x)/x, not sin(πx)/(πx).
 
 !!! danger "WARNING"
-    A value outside the domain of a function does not stop the scan. `sqrt(-1)` gives `nan`, and `log(0)` gives −∞. In a `LogLikelihood` term, Jarvis-HEP changes each value that is not finite to −∞ and keeps the point with `LogL = -inf`. In other fields, the `nan` goes on as the value. Protect the argument, for example `sqrt(Max(x, 0))`.
+    A value outside the domain of a function does not stop the scan. `sqrt(-1)` gives `nan`, and `log(0)` gives −∞. In a `LogLikelihood` term, a `nan` becomes −∞, or it makes the point fail. This depends on the method. See [LogLikelihood](likelihood.md#points-without-a-value). In other fields, the `nan` goes on as the value. Protect the argument, for example `sqrt(Max(x, 0))`.
 
 ## Operas functions
 
@@ -126,7 +126,7 @@ The control process replaces these tokens one time, when it loads the card. It r
 | `${Scan:name}` | The scan name |
 | `${Scan:root}` | `<project-root>/outputs/<scan>`. Each other key after `Scan:` gives the same directory |
 | `${LibDeps:<name>}` | The path of the module `<name>` in `LibDeps.Modules` |
-| `${LibDeps:path}` | The base directory `LibDeps.path` |
+| `${LibDeps:path}` | The base directory `LibDeps.path`. The default is `<project-root>/deps/build` |
 | `${LibDeps:make_parallel}` | The value of `LibDeps.make_parallel` |
 | A registered program name | The absolute path of the program. [LibDeps](library.md) explains `registered_executables` |
 | `@{ROOT path}` | The CERN ROOT installation prefix from `EnvReqs.CERN_ROOT`. See [EnvReqs](environment.md) |

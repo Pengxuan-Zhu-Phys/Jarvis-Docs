@@ -1,6 +1,6 @@
 ---
 page_type: tutorial
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - cmd: Jarvis --version --json
   - cmd: Jarvis redis -h
@@ -79,6 +79,24 @@ On a shared cluster login node, you often cannot use `sudo`. Run `Jarvis redis i
 
 !!! warning "CAUTION"
     On Ubuntu and Debian, the Redis package also starts a system service on port 6379. A task card that sets no port then fails with `Redis port 127.0.0.1:6379 is already used by another program`. Stop the service with `sudo systemctl disable --now redis-server`, or set a free port in the card.
+
+## Install the font for the figures
+
+Jarvis-PLOT draws the first figures of each scan with the font Fira Code. Without the font, a scan completes, but `samples.png` is missing.
+
+1. Install the package of your system:
+
+    - Ubuntu and Debian: `sudo apt install fonts-firacode`
+    - macOS with Homebrew: `brew install --cask font-fira-code`
+
+2. Check that Jarvis-PLOT finds the font. The command prints the path of the font file:
+
+    ```bash
+    jplot fonts list --refresh --filter Fira
+    jplot fonts resolve "Fira Code"
+    ```
+
+See [Style Cards and Fonts](../jarvisplot/style.md#fonts) for a system without this package.
 
 ## Check the installation
 

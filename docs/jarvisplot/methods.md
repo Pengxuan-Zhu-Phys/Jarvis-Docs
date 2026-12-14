@@ -1,6 +1,6 @@
 ---
 page_type: catalog
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - cmd: jplot cap methods --json
   - cmd: jplot man scatter
@@ -9,11 +9,12 @@ sources:
 
 # Plot Methods
 
-The key `method` of a layer selects how the layer draws its data. Jarvis-PLOT 2.1.13 has 30 methods. Each method has its own page with a tested example.
+The key `method` of a layer selects how the layer draws its data. Jarvis-PLOT 2.1.17 has 31 methods. Each method has its own page with a tested example.
 
 ## How a method gets its data
 
 - Each entry of `coordinates` becomes one named input, for example `x`, `y` or `z`. You do not give positional arguments.
+- The method `pie` takes the names of two columns, not expressions. See [pie](methods/pie.md).
 - `style` goes to the drawing function as keyword arguments. Most methods use the Matplotlib function of the same name. Each keyword of that function works.
 - Seven methods are Jarvis-PLOT helpers: `jpfield`, `jpcontour`, `jpcontourf`, `voronoi`, `voronoif`, `corrplot`, `dynesty_runplot`.
 - Do not put `lim` or `scale` in `coordinates`. The check gives `JP-OWN-001`. Set the range in `frame`.
@@ -51,6 +52,7 @@ Each example reads `data/points.csv` of the [Plot Quick Start](quickstart.md), w
 | [hist](methods/hist.md) | `x` | `weights` | Draws the histogram of one column |
 | [hist2d](methods/hist2d.md) | `x`, `y` | `weights` | Draws the histogram of two columns as a colour map |
 | [stairs](methods/stairs.md) | `x_lo`, `x_hi`, `y` | none | Draws one step for each bin, from the bin edges `x_lo` and `x_hi` |
+| [pie](methods/pie.md) | `label`, `value` | `id`, `color` | Draws the shares of a total as a pie or a donut |
 
 ## Maps and contours
 

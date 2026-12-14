@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - tex: 45-plot-scene
   - cmd: jplot man data-columns --json
@@ -17,7 +17,7 @@ The block `DataSet` is a list of tables. Each entry gives one table a name. A la
 | --- | --- | --- |
 | `name` | yes | The name that layers use |
 | `type` | yes | `csv`, `parquet`, `hdf5`, `generated`, `pd.DataFrame` or `pd.Series` |
-| `path` | for a file type | The file. Not allowed for the other types |
+| `path` | for a file type | The file. For `csv`, also a list of files with the same columns. Not allowed for the other types |
 | `generate` | for `generated` | The recipe. Not allowed for the other types |
 | `transform` | no | Steps that change the table before each layer reads it. See [Transforms](transforms.md) |
 | `dataset` | no, `hdf5` only | The HDF5 group that holds the columns |
@@ -32,6 +32,15 @@ The types:
 | `hdf5` | An HDF5 file with one dataset for each column |
 | `generated` | A table that Jarvis-PLOT makes from `generate` |
 | `pd.DataFrame`, `pd.Series` | An empty table in memory |
+
+To read the shards of a large scan as one table, give `csv` a list:
+
+```yaml
+DataSet:
+  - name: scan
+    type: csv
+    path: [./DATABASE/samples.0001.csv, ./DATABASE/samples.csv]
+```
 
 An unknown key stops the check with `JP-SCH-001`. The message lists the allowed keys.
 
@@ -94,7 +103,8 @@ DataSet:
 | `columns.load_whitelist` | The datasets to load: a list of paths, or `only_in_list` for the datasets in `rename` |
 | `columns.isvalid_policy` | `clean` (default) or `raw` |
 
-- Give a `rename` pair for each column that the scene uses. In a test, a layer that used a column without a `rename` pair failed with `name 'tanb' is not defined`.
+- Without the block `columns`, an expression can use the last part of a path. `m_A` is then `data/MSSM/m_A`, if only one dataset has this name. The log can give `JP-VIZ-001 zero points` for such a layer, although the figure shows the points.
+- With `rename`, give a pair for each column that the scene uses. In a test, a layer that used a column without a pair failed with `name 'tanb' is not defined`. `jplot doctor` does not find this error.
 - GAMBIT writes a flag `<name>_isvalid` next to each column. With `clean`, Jarvis-PLOT removes the rows where a flag of a loaded column is false, and removes the flag columns. With `raw`, it keeps all rows and flags. In a test file of 2000 rows with 100 invalid rows, `clean` gave 1900 rows and `raw` gave 2000.
 
 ## Generated data
@@ -135,6 +145,6 @@ A layer can also make a table for itself only: write `generate` in place of `sou
 | --- | --- | --- |
 | `JP-SCH-001` | An unknown key in an entry | Use only the keys in the table above |
 | `JP-DAT-004` `data file not found` | The path does not exist | Correct the path. It starts from the workdir |
-| `JP-DAT-004` `has no single string path` | `path` is a list | Give one file for each entry. To draw the shards of a large scan, add one entry for each file and give the layer all names: `data: [{source: [s1, s2]}]` |
+| `JP-DAT-006` | `path` is a list and the type is not `csv` | Give one file for each entry. Add one entry for each file, and give the layer all names: `data: [{source: [s1, s2]}]` |
 | `name '<column>' is not defined` | A column name that is not in the file, or an HDF5 column without a `rename` pair | Run `jplot data describe`. Add the `rename` pair |
 | `JP-VIZ-001` zero points | The filter or the transforms removed all rows | Test the filter with `jplot data eval` |

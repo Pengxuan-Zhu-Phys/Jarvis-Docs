@@ -1,6 +1,6 @@
 ---
 page_type: sampler
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 22-toymcmc
   - cmd: Jarvis man sampler.ToyMCMC --json
@@ -25,7 +25,7 @@ All moves are in u-space, the unit cube of the variables.
 
 Each chain has one proposal in the queue at a time. A chain proposes again as soon as its own result returns. It does not wait for the other chains. Use at least as many chains as workers. With fewer chains, some workers have no work, and the log gives a warning.
 
-A failed evaluation gives no log L. With `on_failure: reject`, the chain rejects the proposal and continues. With `on_failure: halt`, the scan stops.
+An evaluation that gives log L = −∞ is valid, and the chain rejects the proposal. A failed evaluation gives no log L: for example, a calculator stops, or a likelihood term is `nan`. With `on_failure: reject`, the chain rejects the proposal and continues. With `on_failure: halt`, the scan stops.
 
 ## Minimal card
 
@@ -91,9 +91,9 @@ To get the chain as a posterior sample, read `chain_history.csv`. Do not use the
 
 ## Checkpoint and resume
 
-The checkpoint is `checkpoints/<scan>/ToyMCMC/state.pkl`. The sampler saves it at each heartbeat and at the end. It holds the position, the counters and the random state of each chain. A stop with **Ctrl+C** exits with code 130. A resume continues each chain from its last step.
+The checkpoint is `checkpoints/<scan>/ToyMCMC/runtime.pickle`. The sampler saves it at each heartbeat and at the end. It holds the position, the counters and the random state of each chain, and the proposals in progress. A stop with **Ctrl+C** exits with code 130 and keeps the last save. A resume continues each chain from the saved step. It evaluates the saved proposals again with the same UUIDs.
 
-A change to `Method`, `num_chains`, `num_iters`, `proposal_scale` or `seed` makes the checkpoint incompatible. Jarvis-HEP then refuses it. See [Checkpoint and Resume](../running/checkpoint.md).
+A change to the `Sampling` block makes the checkpoint incompatible. Jarvis-HEP then stops and does not start a new chain. A change of the constants in Jarvis-Operas has the same effect. See [Checkpoint and Resume](../running/checkpoint.md).
 
 ## Reading the log
 
@@ -162,6 +162,6 @@ R-hat and ESS use the log L of the accepted steps. They are a check, not a proof
 | Proposes | A Gaussian step from the current point of each chain, in u-space |
 | Uses feedback | Yes, the log L of each proposal |
 | Deterministic | Yes, for a given `seed`. Each chain has its own random stream |
-| Checkpoint | The position, counters and random state of each chain |
+| Checkpoint | The position, counters and random state of each chain, and the proposals in progress |
 | Budget keys | `Bounds.num_chains`, `Bounds.num_iters` |
 | Related pages | [MCMC](mcmc.md), [AMMCMC](ammcmc.md), [EnsembleMCMC](ensemblemcmc.md) |

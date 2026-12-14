@@ -1,6 +1,6 @@
 ---
 page_type: example
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - code: Jarvis-Docs/docs/jarvisplot/pub/SUSYRun2/SUSYRun2_EWMSSM.yaml
 ---
@@ -39,7 +39,7 @@ The scene and the figures were made with Jarvis-PLOT 1.x in February 2026. This 
     ```
 
 !!! note "NOTE"
-    Jarvis-PLOT 2.1.13 can need changes to this scene. Correct each key that `jplot doctor` reports. See [Plot Troubleshooting](../faq-troubleshooting.md).
+    Jarvis-PLOT 2.1.17 can need changes to this scene. Correct each key that `jplot doctor` reports. See [Plot Troubleshooting](../faq-troubleshooting.md).
 
 ## Figure gallery
 
@@ -126,5 +126,5 @@ The scene and the figures were made with Jarvis-PLOT 1.x in February 2026. This 
 ## Next steps
 
 - [Research Examples](../../examples/examples.md): the other examples.
-- [profile_2d](../figure-types/profile_2d.md): the profile figure of Jarvis-PLOT 2.1.13.
+- [profile_2d](../figure-types/profile_2d.md): the profile figure of Jarvis-PLOT 2.1.17.
 - [Axes](../axes-rect-ternary.md): the ternary axes.

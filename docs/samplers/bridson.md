@@ -1,6 +1,6 @@
 ---
 page_type: sampler
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 20-bridson
   - cmd: Jarvis man sampler.Bridson --json
@@ -79,14 +79,14 @@ The number of points grows as (`length` / `radius`) to the power of the dimensio
 | 0.05 | 520 | 12,000 | 290,000 |
 | 0.02 | 3,200 | 190,000 | 10 million |
 
-`Bridson` is practical for 2 to about 4 dimensions. For more dimensions, use [Random](random.md).
+`Bridson` works with 2 to 4 variables. With each other number, the run stops with `Bridson supports 2d to 4d parameter spaces only`. For more dimensions, use [Random](random.md).
 
 !!! tip "TIP"
     Map in two steps. First, do a coarse `Bridson` scan with `radius` about 0.1. Then run the interesting points again with [CSV](csv.md), or do a finer `Bridson` scan in smaller limits.
 
 ## Checkpoint and resume
 
-The checkpoint directory is `checkpoints/<scan>/Bridson/`. It has `state.pkl` and `points.npy`, the packed point set. A resume reads `points.npy`, checks its fingerprint and sends only the points that are not complete. It does not pack again. If `points.npy` is missing or damaged, the scan starts again from the first point. See [Checkpoint and Resume](../running/checkpoint.md).
+The checkpoint directory is `checkpoints/<scan>/Bridson/`. `all.pickle` holds the packed points and their UUIDs. Jarvis-HEP writes it one time, at the start. `runtime.pickle` holds the position in the set and the unfinished points. A resume reads the points from `all.pickle` and does not pack again. If `all.pickle` is missing or belongs to a different scan, the scan starts again from the first point. See [Checkpoint and Resume](../running/checkpoint.md).
 
 ## Reading the log
 
@@ -113,13 +113,11 @@ Bridson Grid -> points -> 11 | radius -> 0.3 | built in -> 00:00:00.002
 
 Read this line first. If the number is too large, stop the scan with **Ctrl+C** and increase `radius`.
 
-When the queue is full, the sampler waits:
+During the scan, it prints the progress in parts per thousand:
 
 ```text
-backpressure wait: inflight=2/2 submitted=2 finished=0 queued=0
+909‰ of 10/11 samples submitted in 00:00:00.934
 ```
-
-This is normal. `inflight` is limited by `max_worker`.
 
 The summary at the end:
 
@@ -134,21 +132,23 @@ failed           | 0
 elapsed          | 00:00:02.417
 radius           | 0.3
 grid points      | 11
-candidates drawn | 11
-points submitted | 11
+points generated | 11
+completed        | 11
+failed           | 0
+unfinished       | 0
 ```
 
-`grid points` is the size of the packed set. `points submitted` is the number that passed `selection`.
+`grid points` is the size of the packed set. `points generated` is the number that passed `selection`.
 
 ## Summary
 
-`Bridson` is the default method after the workflow works. It gives an even cover with no axis pattern. The cost is a point count that comes from `radius`, and a practical limit of about 4 dimensions.
+`Bridson` is the default method after the workflow works. It gives an even cover with no axis pattern. The cost is a point count that comes from `radius`, and a limit of 4 dimensions.
 
 | Field | Bridson |
 | --- | --- |
 | Proposes | A Poisson-disk set in u-space, packed one time at the start |
 | Uses feedback | No |
 | Deterministic | Yes, for a given `seed` |
-| Checkpoint | The packed point set in `points.npy` and the position in it |
+| Checkpoint | The packed point set in `all.pickle`, the position in it and the unfinished points |
 | Budget keys | `Bounds.radius`, `parameters.length` of each variable |
 | Related pages | [AdaptiveBridson](adaptivebridson.md), [Random](random.md), [Grid](grid.md) |

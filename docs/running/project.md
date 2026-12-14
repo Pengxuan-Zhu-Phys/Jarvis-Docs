@@ -1,6 +1,6 @@
 ---
 page_type: operations
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 34-project-cli
   - cmd: Jarvis project -h
@@ -60,8 +60,10 @@ Select the content with one profile:
 - `--repro`: each entry at the top level that is not hidden. This is sufficient to run the project on a different machine.
 - `--full`: all files under the project root.
 
-!!! note "NOTE"
-    `--share` also keeps the hidden folders `.jarvis2/` and `.redis/` of each scan in `outputs/`. To remove them, add a rule. See [Add your own rules](#add-your-own-rules).
+`--share` and `--repro` leave out two parts that each computer makes again:
+
+- `deps/build/`: the libraries that Jarvis-HEP built from `LibDeps`. See [LibDeps](../core/library.md).
+- `.jarvis2/` and `.redis/`: the runtime record and the Redis data of each scan.
 
 Each profile also removes common unwanted files: `.git/`, `__pycache__`, tool caches, `.DS_Store`, and files that end in `.pyc`, `.pyo`, `.tmp` or `.lock`.
 
@@ -82,7 +84,7 @@ Add a `pack` block to `jarvis.project.yaml`:
 
 ```yaml
 pack:
-  exclude: [deps/build/]             # each profile
+  exclude: [data/raw/]               # each profile
   share:
     exclude: [bin/]                  # this profile only
     include: [bin/quickstart_random.yaml]
@@ -116,13 +118,15 @@ exclude:
 - logs/a.log
 ```
 
+You cannot use `--man` together with `--encrypt`.
+
 Edit the manifest. Then give it to `pack` in place of the project:
 
 ```bash
 Jarvis project pack MyScan/pack_20261031_001.yaml
 ```
 
-The line `Archive` of the output gives the path of the archive. Keep the manifest as a record of what left the machine.
+The archive goes next to the manifest. The line `Archive` of the output gives its path. Keep the manifest as a record of what left the machine.
 
 ## Get an example from the catalog
 
@@ -132,14 +136,17 @@ The official catalog is one JSON file in the `Jarvis-Examples` repository.
 - `Jarvis project info <name>`: one entry, with its entry card.
 - `Jarvis project fetch <name>`: download and unpack a project.
 
-The output of `Jarvis project info Eggbox`:
+The output of `Jarvis project info EggBox`:
 
 ```text
-SUMMARY       Bridson + Jarvis-Operas standalone example (public share package).
+SUMMARY       EggBox sampling examples with Calculator and Opera scan cards
+              and the DNN and SliceMCMC plugins.
 CATEGORY      sampling
 ACCESS        public
 KEY REQUIRED  no
-ENTRYPOINT    bin/Example_Bridson_Operas.yaml
+ENTRYPOINT    bin/Example_Bridson_Opera.yaml
+COMPATIBILITY Includes deps/DNN.py and deps/SliceMCMC.py. Only the DNN cards
+              require PyTorch (torch >= 2.0).
 ```
 
 Jarvis-HEP reads the catalog in this order:
@@ -177,14 +184,16 @@ Jarvis project fetch SecretName
     Jarvis project pack MyPrivate --repro --encrypt --key 'YOUR_KEY'
     ```
 
-    To encrypt an archive that exists, use `Jarvis project encrypt <archive>.tar.gz --key 'YOUR_KEY'`.
+    The output is one file, `<archive>.tar.gz.jenc`. No archive without encryption stays on the disk.
+
+    Always write `--encrypt`. With `--key` alone, `pack` stops and writes no archive. To encrypt an archive that exists, use `Jarvis project encrypt <archive>.tar.gz --key 'YOUR_KEY'`.
 
 2. Upload the `.jenc` file.
 3. Add the entry to the catalog JSON with `access: restricted` and `requires_key: true`.
 4. Send the key in private.
 
 !!! danger "WARNING"
-    `pack --encrypt` keeps the archive without encryption next to the `.jenc` file. Do not upload the `.tar.gz`. Delete it after you examine the `.jenc` file.
+    `Jarvis project encrypt` keeps the archive that you give it. Do not upload the `.tar.gz`. Delete it after you examine the `.jenc` file.
 
 The encryption is AES-256-CBC with PBKDF2, compatible with OpenSSL. It uses `openssl` if it is installed, and the Python package `cryptography` if not. The encryption protects only the content. The names, summaries and URLs of the catalog are public. All users share one key.
 

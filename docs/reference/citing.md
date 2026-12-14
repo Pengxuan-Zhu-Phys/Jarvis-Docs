@@ -1,6 +1,6 @@
 ---
 page_type: operations
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - cmd: Jarvis --refs
   - cmd: Jarvis download-manual -h
@@ -23,7 +23,7 @@ Use this page when you publish a result that uses Jarvis-HEP, or when you want t
 3. Cite the reference of each sampler that your scans used.
 4. Write the versions of the packages in the paper or in its data release. See [Record the versions](#record-the-versions).
 
-The references of Jarvis-HEP 2.1.2:
+The references of Jarvis-HEP 2.1.5:
 
 ```text
 Framework
@@ -87,13 +87,13 @@ Jarvis --version --json
   "ok": true,
   "command": "version",
   "name": "Jarvis-HEP",
-  "version": "2.1.2",
+  "version": "2.1.5",
   "ecosystem": [
-    {"name": "Jarvis-HEP", "version": "2.1.2"},
-    {"name": "Jarvis-HEP-Sampler", "version": "1.2.0"},
-    {"name": "Jarvis-Operas", "version": "1.5.1"},
-    {"name": "Jarvis-PLOT", "version": "2.1.13"},
-    {"name": "Jarvis-HEP-Portal", "version": "1.5.3"}
+    {"name": "Jarvis-HEP", "version": "2.1.5"},
+    {"name": "Jarvis-HEP-Sampler", "version": "1.2.2"},
+    {"name": "Jarvis-Operas", "version": "1.6.1"},
+    {"name": "Jarvis-PLOT", "version": "2.1.17"},
+    {"name": "Jarvis-HEP-Portal", "version": "1.5.6"}
   ]
 }
 ```
@@ -120,7 +120,7 @@ The command writes `Jarvis-HEP-Manual.pdf` in the current directory. The options
 To get the manual of the release that you use:
 
 ```bash
-Jarvis download-manual --release 2.1.2 -o manuals/
+Jarvis download-manual --release 2.1.5 -o manuals/
 ```
 
 !!! note "NOTE"

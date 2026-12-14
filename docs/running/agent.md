@@ -1,6 +1,6 @@
 ---
 page_type: operations
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 33b-agent
   - cmd: Jarvis agent --json
@@ -12,7 +12,7 @@ sources:
 
 An AI coding agent can write a task card for you. But an agent that writes from memory can use a key that does not exist, or a key from an older release. `Jarvis agent` gives the agent the facts of the Jarvis-HEP that you installed, and the rules that it must obey.
 
-Nothing on this page starts a scan. Each answer gives the installed version, for example `2.1.2`.
+Nothing on this page starts a scan. Each answer gives the installed version, for example `2.1.5`.
 
 ## Start an agent session
 
@@ -37,7 +37,7 @@ The start of the output:
 ```text
 # Jarvis-HEP agent contract v1
 
-Installed version: 2.1.2
+Installed version: 2.1.5
 
 Start with `Jarvis agent --brief --json` (alias: `Jarvis man agent-readme --brief --json`); omit --brief for the full contract.
 ```
@@ -65,7 +65,7 @@ The options:
 The most important rules:
 
 - **Evidence, not memory.** The installed contract, `man`, schema and `--help` are the evidence. The agent does not invent keys, operators or sampler options.
-- **Explicit subcommands.** The agent writes `Jarvis validate card.yaml`. A bare `Jarvis card.yaml` starts the scan.
+- **Explicit subcommands.** The agent writes `Jarvis validate card.yaml` to examine a card. Only `Jarvis run card.yaml` starts the scan.
 - **Permission by effect.** Permission to edit a card is not permission to run it. Scans, code, library builds, plugins, downloads, process stops and email each need your permission.
 - **Your physics.** The agent changes ranges, priors, likelihoods, budgets and data only with your permission.
 - **Validation is not proof.** A valid card ran no calculator. It shows nothing about physics.
@@ -125,7 +125,7 @@ heartbeat (field): Write interval in seconds (sec). Minimum 30. Default 30.
 
 ## Get the exact rule of a key
 
-The `man` pages give a summary. The schema gives the exact rule. The schemas are in the installation, and no network is used.
+The `man` pages give a summary. The schema gives the exact rule. The schemas are in the installation: the task card in Jarvis-HEP, and the file formats in Jarvis-Portal. No network is used.
 
 - `Jarvis agent schema --list`: the index of all schemas.
 - `Jarvis agent schema --id <id>`: one schema. A `#/...` pointer after the id selects one part.
@@ -186,7 +186,7 @@ Jarvis agent request --title "Support a second prior" --description "Allow a log
 To: Jarvis.HEP.AI@mail.grokbot.com
 Subject: Resquest@Jarvis-HEP: Support a second prior
 
-Jarvis-HEP version: 2.1.2
+Jarvis-HEP version: 2.1.5
 Environment:
   OS: Darwin 27.2.0
   Python: 3.13.13

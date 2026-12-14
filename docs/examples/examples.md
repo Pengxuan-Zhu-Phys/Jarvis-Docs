@@ -1,6 +1,6 @@
 ---
 page_type: example
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - code: Jarvis-Docs/docs/jarvisplot/pub/gm95excess/GM95excess-total.yaml
   - code: Jarvis-Docs/docs/jarvisplot/pub/SUSYRun2/SUSYRun2_EWMSSM.yaml
@@ -10,7 +10,7 @@ sources:
 
 This page lists research studies and plot scenes that use the Jarvis ecosystem. Each example keeps its scene files and its figures as they were made.
 
-The examples were made with Jarvis-PLOT 1.x, before Jarvis-PLOT 2.1.13. Each page gives the date. To use a scene with Jarvis-PLOT 2.1.13, check it with `jplot doctor` first.
+The examples were made with Jarvis-PLOT 1.x, before Jarvis-PLOT 2.1.17. Each page gives the date. To use a scene with Jarvis-PLOT 2.1.17, check it with `jplot doctor` first.
 
 ## Published studies
 
@@ -25,5 +25,5 @@ The examples were made with Jarvis-PLOT 1.x, before Jarvis-PLOT 2.1.13. Each pag
 
 ## Next steps
 
-- [Plot Gallery](../jarvisplot/gallery.md): one figure for each method of Jarvis-PLOT 2.1.13.
-- [Plot Recipes](../jarvisplot/recipes.md): complete scenes for Jarvis-PLOT 2.1.13.
+- [Plot Gallery](../jarvisplot/gallery.md): one figure for each method of Jarvis-PLOT 2.1.17.
+- [Plot Recipes](../jarvisplot/recipes.md): complete scenes for Jarvis-PLOT 2.1.17.

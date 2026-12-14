@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - tex: 45-plot-scene
   - tex: 46-plot-layers
@@ -14,12 +14,13 @@ Each drawing method takes inputs with names. `scatter` takes the inputs `x`, `y`
 
 ## Keys
 
-A coordinate has one of two forms:
+A coordinate has one of three forms:
 
 | Form | Example | Meaning |
 | --- | --- | --- |
 | `{expr: <expression>}` | `x: {expr: x}`, `c: {expr: -LogL}` | An expression over the columns of the data of the layer |
 | A literal list | `x: [0, 5]` | The numbers that you write. The layer needs no data |
+| A column name | `label: name` | Only for the method `pie`: the name of a column, with no calculation |
 
 Use a literal list for a reference line:
 
@@ -88,7 +89,7 @@ jplot data eval 'exp(LogL)' --data outputs/scan-01/DATABASE/samples.csv
 A name that is not a column and not a function gives `JP-EXP-002`, for example `Symbol 'e' is not a column of this dataset and not a known function.`
 
 !!! note "NOTE"
-    An expression can give `nan`, for example `log(x - 1)` for `x < 1`. Jarvis-PLOT does not draw these rows. In a test with Jarvis-PLOT 2.1.13, the key `fillna` next to `expr` did not replace the `nan` values.
+    An expression can give `nan`, for example `log(x - 1)` for `x < 1`. Jarvis-PLOT does not draw these rows. In a test with Jarvis-PLOT 2.1.17, the key `fillna` next to `expr` did not replace the `nan` values. To replace them, make the column with the transform `add_column` and its key `fillna`. See [Transforms](transforms.md).
 
 ## Failure modes
 

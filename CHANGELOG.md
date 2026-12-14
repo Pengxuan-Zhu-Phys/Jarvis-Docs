@@ -10,6 +10,15 @@ changes collect under `## Unreleased`.
 
 - Links that opened "404 Not Found" are replaced or removed on the Command-Line Reference,
   Write and Load Your Own Sampler and Units pages.
+- All pages describe Jarvis-HEP 2.1.5, Jarvis-PLOT 2.1.17, Jarvis-Operas 1.6.1,
+  Jarvis-HEP-Portal 1.5.6 and Jarvis-HEP-Sampler 1.2.2.
+- The checkpoint, resume and summary sections of the sampler pages, the Checkpoint and Resume
+  page and the external sampler page describe the current checkpoint files and the resume checks.
+- The Operas pages list the current functions and show how to call a function from Python.
+- New page for the plot method `pie`, and a section about the web style cards.
+- The Installation page and the plot pages tell how to install the font Fira Code, which the
+  figures with the Jarvis badge need.
+- The notes about plot problems agree with Jarvis-PLOT 2.1.17, and the gallery figures are new.
 
 ## 2026-12-13 — Jarvis-HEP 2.1.4
 

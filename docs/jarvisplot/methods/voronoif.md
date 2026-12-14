@@ -1,6 +1,6 @@
 ---
 page_type: catalog
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - cmd: jplot man voronoif
   - cmd: jplot cap methods --json
@@ -17,7 +17,7 @@ Fills the Voronoi cells at the edge of a region. The input `where` is a Boolean 
 - Optional coordinates: `where`.
 
 !!! warning "CAUTION"
-    In Jarvis-PLOT 2.1.13, the method also fills the inside of the region with the first colour of the colour cycle. `style` changes only the cells at the edge.
+    If `style` has `edgecolor`, the method also fills the inside of the region with this colour. To fill only the cells at the edge, write `facecolor` and no `edgecolor`.
 
 ## Example
 
@@ -39,7 +39,7 @@ Figures:
         axes: ax
         method: voronoif
         coordinates: {x: {expr: x}, y: {expr: y}, where: {expr: "LogL > -2"}}
-        style: {hatch: "////", facecolor: none, edgecolor: "#cc3311", linewidth: 0}
+        style: {facecolor: "#cc3311", alpha: 0.6}
 ```
 
 ![The example figure of voronoif](../gallery/ex_voronoif.png)

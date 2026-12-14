@@ -1,6 +1,6 @@
 ---
 page_type: operations
-applies_to: Jarvis-Operas 1.5.1
+applies_to: Jarvis-Operas 1.6.1
 sources:
   - tex: 42-jarvis-operas
   - cmd: jopera -h
@@ -27,7 +27,7 @@ The output from a live run, shortened:
 
 ```text
 NAMESPACE   FUNCTIONS  DESCRIPTION
-HTs                20  Optional HiggsTools evaluator
+cmb                 2  CMB models and likelihoods
 dmddxn             27  Dark-matter–nucleon direct-detection experimental upper-limit curves
 helper              2  HEP scan helper functions
 math                2  Numeric helper functions
@@ -67,6 +67,20 @@ A missing argument stops the call with the name of the argument:
 jopera error: Operator 'my_shapes.Ring' failed on backend='numpy': ring() missing 1 required positional argument: 'y'
 ```
 
+### Call a function from Python
+
+A Python script can import each registered function from `joperas.<namespace>`. Your own loaded functions are also there. Call a constant without arguments:
+
+```python
+from joperas.dmddxn import LZSI2024
+from joperas.math import add
+from joperas.pdg import mZ
+
+add(1, 2)        # 3
+mZ()             # 91.1876
+LZSI2024(30.0)   # 2.3174009372730062e-48
+```
+
 ## Add your own functions
 
 A Python file next to the card is not on the import path of the Workers. Load the file into the registry one time. Then each Worker finds your function by its name.
@@ -77,12 +91,10 @@ A Python file next to the card is not on the import path of the Workers. Load th
     """my_shapes.py"""
     from jarvis_operas import oper
 
-
     @oper("Ring")
     def ring(x, y, shift=0.0, **kw):
         r = (x * x + y * y) ** 0.5
         return {"res": {"r": r, "rs": r + shift}}
-
 
     @oper("Radius")
     def radius(x, y):
@@ -128,7 +140,7 @@ The namespace is the name of the file, without `.py`. To use a different namespa
 These namespaces are protected: `math`, `stat`, `helper`, `cmb`, `HTs`, `pdg`, `interp`, `core`, `user`, and each shipped interpolation namespace. A file with a protected name does not load:
 
 ```text
-jopera error: Failed to load operators from '.../pdg.py': namespace 'pdg' is protected and cannot be used for CLI load namespace override
+jopera error: Failed to load operators from '.../pdg.py': namespace 'pdg' is protected and cannot be used for user operator loading. No operators from this load were committed.
 ```
 
 Rename the file, or give `--namespace`.
@@ -140,10 +152,10 @@ The registry keeps its own copy of the file. A change to your file has no effect
 !!! warning "CAUTION"
     A new load replaces the full namespace. A function that you remove from the file is also removed from the registry. A card that uses it then stops at the start with `Cannot resolve Operas operator`.
 
-A file with a Python error does not load, and the registry does not change. The message gives the line:
+A file with an error does not load, and the functions of the previous load stay in the registry. The message gives the line:
 
 ```text
-jopera error: Failed to load operators from '.../broken.py': invalid syntax (broken.py, line 1).
+jopera error: Failed to load operators from '.../broken.py': invalid syntax (broken.py, line 1). No operators from this load were committed.
 ```
 
 ### Load for one process only
@@ -152,16 +164,17 @@ jopera error: Failed to load operators from '.../broken.py': invalid syntax (bro
 
 ## Where the registry is
 
-By default, the registry is in `~/.jarvis-operas/`:
+By default, the registry is in `~/.jarvis/operas/`:
 
 - `sources.json`: the list of loaded files.
 - `overrides.json`: the override rules.
 - `user_sources/`: the copies of the loaded files.
+- `curve-cache/`: the compiled curves.
 
-To use a different registry, for example for a test, set these variables before each command and before `Jarvis run`:
+To use a different registry, for example for a test, set one variable before each command and before `Jarvis run`:
 
-- `JARVIS_OPERAS_PERSIST_FILE=<dir>/registry.json`: `sources.json` and `overrides.json` go into `<dir>`.
-- `JARVIS_OPERAS_USER_SOURCE_DIR=<dir>/user_sources`: the copies of the files go here.
+- `JARVIS_OPERAS_HOME=<dir>`: the registry goes into `<dir>`.
+- `JARVIS_HOME=<dir>`: the full Jarvis directory goes into `<dir>`, and the registry into `<dir>/operas`.
 
 `jopera info <name>` shows the paths in use.
 

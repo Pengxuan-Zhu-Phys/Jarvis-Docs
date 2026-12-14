@@ -1,6 +1,6 @@
 ---
 page_type: sampler
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 29-ptensemble
   - cmd: Jarvis man sampler.PTEnsemble --json
@@ -71,7 +71,7 @@ The outputs are the outputs of [PTMCMC](ptmcmc.md#outputs). For the posterior, u
 
 ## Checkpoint and resume
 
-The checkpoint is `checkpoints/<scan>/PTEnsemble/state.pkl`. The rules are the rules of [PTMCMC](ptmcmc.md#checkpoint-and-resume).
+The checkpoint is `checkpoints/<scan>/PTEnsemble/runtime.pickle`. The rules are the rules of [PTMCMC](ptmcmc.md#checkpoint-and-resume).
 
 ## Reading the log
 

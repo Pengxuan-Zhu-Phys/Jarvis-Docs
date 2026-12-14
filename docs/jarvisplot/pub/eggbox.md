@@ -1,6 +1,6 @@
 ---
 page_type: example
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - code: Jarvis-PLOT/bin/EggBox_Dynesty_06.yaml
 ---
@@ -43,10 +43,10 @@ The `profile` transform calculates the profile one time. The key `share_data` gi
     ```
 
 !!! warning "CAUTION"
-    Jarvis-PLOT 2.1.13 does not have the method `grid_profile`. `jplot doctor` reports `JP-MTH-001` for the figure `XY_gridprofL`. Remove this figure, or draw the profile with `voronoi` or `tripcolor`. Correct each other key that `jplot doctor` reports. See [Plot Troubleshooting](../faq-troubleshooting.md).
+    Jarvis-PLOT 2.1.17 does not have the method `grid_profile`. `jplot doctor` reports `JP-MTH-001` for the figure `XY_gridprofL`. Remove this figure, or draw the profile with `voronoi` or `tripcolor`. Correct each other key that `jplot doctor` reports. See [Plot Troubleshooting](../faq-troubleshooting.md).
 
 ## Next steps
 
 - [Research Examples](../../examples/examples.md): the other examples.
 - [Transforms](../transforms.md#profile): the `profile` step.
-- [profile_2d](../figure-types/profile_2d.md): the profile figure of Jarvis-PLOT 2.1.13.
+- [profile_2d](../figure-types/profile_2d.md): the profile figure of Jarvis-PLOT 2.1.17.

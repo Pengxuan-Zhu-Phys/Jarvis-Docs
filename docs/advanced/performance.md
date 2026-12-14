@@ -1,6 +1,6 @@
 ---
 page_type: concept
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 40-performance
   - tex: 10-envreqs
@@ -80,6 +80,7 @@ A Worker that waits 30 seconds for a slot fails its point. Thus a pool that is t
 - **Watch the archive queue** in `Jarvis monitor`. A queue that grows all the time shows that the Archiver is slower than the Workers.
 - **`archiver.batch_size`** (default `200`) sets the number of points in each database write. A larger group helps a slow file system and uses more memory. See [EnvReqs](../core/environment.md#archiver).
 - **Buckets** (default `200` points in each directory, packed) are for network file systems. Do not set `pack: false` on a network disk for a scan that saves files. See [EnvReqs](../core/environment.md#sample_directory).
+- **`factory.archive_backpressure`** stops the Workers from taking new points while the packing of full buckets is behind. The lines `archive admission paused` in `factory.log` show that the disk is the limit. See [EnvReqs](../core/environment.md#worker-factory-and-monitor).
 - **Put the outputs on a fast disk.** A Worker writes the files of each point directly to their final place under `SAMPLE/`. A slow output disk is on the critical path, and no setting moves it. Run on a local disk, and copy the output directory after the scan.
 - **Save less.** A file that you do not save costs no time. See [Calculators](../core/calculator.md#save).
 

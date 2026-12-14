@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 07-sampling-block
   - cmd: Jarvis man yaml.Sampling.Nuisance --json
@@ -51,11 +51,11 @@ In this card, `z` comes from an opera. The nuisance parameter `s` scales `z`, an
 | `variables` | list | none | Yes | The nuisance parameter. Jarvis-HEP reads only the first entry: its `name` and `distribution.parameters.min` and `max` |
 | `log_likelihood` | list | none | No | Named expressions. Their sum is the score of a trial value |
 | `pass_condition` | list | none | No | Named true or false expressions. They can use the names of the `log_likelihood` terms |
-| `target_mode` | `max` or `min` | `min` | No | `max` finds the highest score. `min` finds the lowest score |
+| `target_mode` | `max` or `min` | `min` | No | `max` finds the highest score. `min` finds the lowest score. The long forms `maximize` and `minimize` also work |
 | `max_attempt` | integer | `50` | No | The number of trial values for each point. The minimum is 2 |
 | `rerun_physics` | boolean | `true` | No | `true` runs the calculators and the operas again for each trial value |
 
-All keys are in lower case. The old keys `Method`, `Variables`, `TargetMode`, `MaxAttempt` and `PassCondition` give `JV2-SCH-001` at `$.Sampling.Nuisance`.
+All keys are in lower case. A key with capitals, for example `TargetMode`, gives `JV2-SCH-001` at `$.Sampling.Nuisance`.
 
 !!! warning "CAUTION"
     The default `target_mode` is `min`. The `log_likelihood` terms are log-likelihoods, and a better fit gives a higher value. Set `target_mode: max` for them. With `min`, the search goes to the worst value, often an edge of the range.
@@ -109,15 +109,16 @@ The rows of the card above, from a live run:
 Jarvis-HEP selects the best value by the score only. A `pass_condition` decides only between two trial values with the same score. Thus a best value can fail a `pass_condition`. In that case:
 
 - `nuisance_pass` is `False`.
-- The point keeps the status `Completed`, and its log L goes to the sampler.
+- The point has the status `Failed`. An MCMC method, a nested method or a generational loaded sampler treats it as a failed evaluation.
 
-To remove these points from the results, select `nuisance_pass == True` when you read `samples.csv`. To keep the search away from a region, make the range of the nuisance parameter smaller.
+The row of the point keeps its values. To keep the search away from a region, make the range of the nuisance parameter smaller.
 
 ## Failure modes
 
-- **The old capitalised keys.** `JV2-SCH-001` at `$.Sampling.Nuisance`. Write the keys in lower case.
+- **A key with capitals.** `JV2-SCH-001` at `$.Sampling.Nuisance`. Write the keys in lower case.
 - **Each point has the nuisance parameter at an edge of its range.** The `target_mode` is wrong, or the best value is outside the range. Set `target_mode: max` for log-likelihood terms, or make the range larger.
-- **An unknown `method` or `target_mode`.** Jarvis-HEP does not check these values. Any `method` runs `Profile1D`. Any `target_mode` other than `max` runs as `min`.
+- **An unknown `method` or `target_mode`.** `JV2-SCH-001`, for example `'best' is not one of ['min', 'minimize', 'max', 'maximize']`.
+- **Many failed points, but no calculator error.** The best values fail a `pass_condition`. Look at the column `nuisance_pass`.
 - **More variables than one.** Jarvis-HEP uses the first entry and ignores the others. There is no message.
 - **`min` equal to `max`.** The range becomes [`min`, `min` + 1].
 - **A scan that is much slower than without `Nuisance`.** `rerun_physics` is `true`. Set it to `false`, or make `max_attempt` smaller.

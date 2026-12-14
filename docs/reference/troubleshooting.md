@@ -1,6 +1,6 @@
 ---
 page_type: operations
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: D-troubleshooting
   - cmd: Jarvis man -h
@@ -88,12 +88,22 @@ A scan with this `Scan.name` exists, and it uses your own sampler.
 
 ### `Library '<name>' command failed (exit <n>)`
 
-A command in `installation.commands` of this `LibDeps` module returned an error. The message names `logs/<scan>/library-<name>.log`. This file holds the output of each command.
+A command in `installation.commands` of this `LibDeps` module returned an error. The message names the log file, by default `deps/build/logs/library-<name>.log`. This file holds each command, its output and its exit code.
 
 1. Read the log file.
 2. Correct the command, or the build of the tool.
 
 See [LibDeps](../core/library.md#build-a-tool).
+
+### `JV2-MOD-010`: the order of the modules is not possible
+
+Jarvis-HEP makes the order of the modules from the card. The message names the modules and the cause:
+
+- **A name in `required_modules` is unknown.** Correct the name.
+- **Two modules wait for each other.** Remove one of the two connections.
+- **Two modules write the same observable or file, and a third module reads it.** Give the two outputs different names.
+
+See [Commands and the Workflow](../core/workflow.md#from-modules-to-layers).
 
 ### `FileNotFoundError` for a registered executable
 
@@ -109,13 +119,14 @@ The settings of the run are in `EnvReqs.V2`, and it has a closed set of keys. Mo
 
 ## Points fail or the scan is wrong
 
-### A module runs last, or at the same time as a module that it must follow
+### A module runs before a module that it must follow, or at the same time
 
-A wrong name in `required_modules`, or a loop of dependencies, does not stop the card. Jarvis-HEP puts the module in a last layer after all other modules.
+Jarvis-HEP reads the order from the inputs and outputs in the card. A file that a command reads, but that the card does not name, gives no order.
 
 1. Draw the flowchart. See [Commands and the Workflow](../core/workflow.md#see-the-plan-the-flowchart).
 2. Compare the layers with your plan.
-3. Correct the names in `required_modules`.
+3. For an opera, write each value that it reads in its `input` list.
+4. For a calculator, add the earlier module to `required_modules`.
 
 ### Fewer points than requested
 
@@ -146,7 +157,7 @@ See [Operas in the Task Card](../core/operas.md#opera-or-calculator).
 
 ### `LogL = -inf` for points that look correct
 
-A limit curve returned `nan`, because the point is outside the range of the curve. A term that is not finite gives −∞.
+A limit curve returned `nan`, because the point is outside the range of the curve. In an MCMC or a nested scan, the point fails with `invalid log density: nan; expected a real number or -inf`. With the other methods, the term becomes −∞.
 
 1. Compare the mass of the point with the range of the curve.
 2. Compare the units with the contract of the function. See [Units](../package/units.md).
@@ -175,9 +186,9 @@ The pool of the calculator was full for 30 seconds.
 
 See [Performance](../advanced/performance.md#calculator-pools).
 
-### `unknown IO type '<name>' for input; registered: ...`
+### `unsupported input format '<name>'; Portal supports: ...`
 
-The installed Jarvis-HEP-Portal does not have this file format. Use a name from the list. To see the formats, run `Jarvis portal man`. See [File Formats](../core/io_summary.md).
+`Jarvis validate` reports this as `JV2-SCH-002`. The installed Jarvis-HEP-Portal does not have this file format. Use a name from the list. To see the formats, run `Jarvis portal man`. See [File Formats](../core/io_summary.md).
 
 ### A pack does not build again after you change its installation
 
@@ -201,25 +212,29 @@ Read the first screen of the run. Jarvis-HEP drops a key in `sampler` or `run_ne
 
 ## Resume and outputs
 
-### `Checkpoint rejected` at start, and the scan starts again
+### `sampler checkpoint configuration differs from the current scan`
 
-Jarvis-HEP cannot read the checkpoint, or the card changed after the checkpoint. See the table in [Checkpoint and Resume](../running/checkpoint.md#when-jarvis-hep-rejects-the-checkpoint).
+The `Sampling` block changed after the checkpoint. Jarvis-HEP does not resume the scan. The message is the last line of a Python error report. See the table in [Checkpoint and Resume](../running/checkpoint.md#when-jarvis-hep-rejects-the-checkpoint).
 
 - For a new plan, use a new `Scan.name`.
 - For the same plan, restore the card before the next run.
 
+### `Run failed: sampler checkpoint missing: ...`
+
+You gave `--resume`, but the scan has no checkpoint for this `Method`. Run the card without `--resume`.
+
+### Two rows in `samples.csv` have the same `uuid`
+
+You resumed the scan, or you started it again over an existing `DATABASE/`. Jarvis-HEP keeps all rows. Keep one row for each `uuid` before you count or weight the points. See [Scan Outputs](../running/outputs.md#read-the-results-in-python).
+
 ### `JV2-UNIT-004` at start, and the run stops with exit code 2
 
-The card has a unit module, and a checkpoint exists. The `Operas` block, a contract or the version of Jarvis-Operas changed. Or the method cannot resume with units: only `Grid`, `Random`, `Bridson` and `CSV` can.
+The card has a unit module, and a checkpoint exists. The `Operas` block, the `Sampling` block, a contract or the version of Jarvis-Operas changed.
 
 - Use a new `Scan.name`.
-- Or delete `checkpoints/<scan>/` and run again without `--resume`.
+- Or move `outputs/<scan>/DATABASE/` to a different location, delete `checkpoints/<scan>/` and run again without `--resume`.
 
 See [Units](../package/units.md#resume-a-scan-with-units).
-
-### `Resume requested without state.pkl; starting fresh`
-
-The scan has no checkpoint. It starts from the first point. See [Checkpoint and Resume](../running/checkpoint.md#start-a-new-scan-with-resume).
 
 ### Exit code 1, but the results exist
 

@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 13-calculators
   - cmd: Jarvis man calculator
@@ -33,7 +33,7 @@ The keys of one entry in `Modules`:
 | Key | Type | Default | Required | Meaning |
 | --- | --- | --- | --- | --- |
 | `name` | string | none | Yes | The module name. It is unique and has no dot |
-| `required_modules` | list | `[]` | No | The modules that must run first. See [Commands and the Workflow](workflow.md#from-modules-to-layers) |
+| `required_modules` | list | `[]` | No | Modules that must run first, in addition to the modules that Jarvis-HEP finds from the inputs and outputs. See [Commands and the Workflow](workflow.md#from-modules-to-layers) |
 | `path` | string | `execution.path`, then `.` | No | The directory where the commands run. With `clone_shadow: true`, it contains `@PackID` |
 | `source` | string | none | No | With `clone_shadow`, the tree to copy. Without it, the tool that gets a link in the point directory |
 | `symlink_name` | string | the module name | No | The name of that link |
@@ -77,7 +77,7 @@ Each key of `Pools` is the `name` of a module. Redis keeps the count for all Wor
 Give each expensive calculator a pool. Set the size to the number of runs that the machine supports: licenses, memory and disk speed. Then you can run more Workers than one tool supports.
 
 !!! note "NOTE"
-    A key of `Pools` that is not a module name gives `JV2-MOD-008`. The example `susy: 4` in `Jarvis man calculator.pools` is not a module name, so it fails in a real card.
+    A key of `Pools` that is not a module name gives `JV2-MOD-008`.
 
 ## execution
 
@@ -258,7 +258,7 @@ The `timeout` is one time limit for all commands of one run. At the limit, the p
 - **A pool key that is not a module name.** `JV2-MOD-008` with the nearest name. A mode name as a pool key gives `JV2-MOD-007`.
 - **An unknown file `type`.** `JV2-SCH-002`, for example `unsupported input format 'Json'; Portal supports: CSV, DAT, JSON, SLHA, TSV, Text, Wolfram`. The names are case-sensitive.
 - **`timeout: 0`.** `JV2-SCH-001`. The value must be more than 0.
-- **An unknown name in `required_modules`.** No message. See [Commands and the Workflow](workflow.md#from-modules-to-layers).
+- **An unknown name in `required_modules`, a cycle, or one name from two modules.** `JV2-MOD-010`, for example `Module 'HiggsTools' requires unknown module 'Spheno'`. See [Commands and the Workflow](workflow.md#from-modules-to-layers).
 - **A missing `env_setup` script.** The scan stops with `Run failed: Worker 0 initialization failed: FileNotFoundError: env_setup source script does not exist`.
 - **All points fail.** `Jarvis run` exits with code 1, and the summary gives `samples failed`. Find the cause in the log of one point.
 

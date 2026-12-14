@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - tex: 45-plot-scene
   - tex: 46-plot-layers
@@ -58,10 +58,7 @@ Figures:
         coordinates: {x: {expr: x}, y: {expr: y}}
 ```
 
-Jarvis-PLOT reads the file at the first call. Each `expr`, `filter` and `add_column` can call the function.
-
-!!! note "NOTE"
-    In Jarvis-PLOT 2.1.13, `jplot doctor` does not load `Functions`. For the scene above, it gives `JP-VIZ-003 transform 'filter' emptied the table` and the status `failed`. The draw is correct: in a test, 236 of 500 points were below the line.
+Jarvis-PLOT reads the file at the first call. Each `expr`, `filter` and `add_column` can call the function. `jplot doctor` also loads it. In a test with the scene above, 236 of 500 points were below the line.
 
 ## A map from scattered points
 

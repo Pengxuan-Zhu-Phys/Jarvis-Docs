@@ -1,6 +1,6 @@
 ---
 page_type: tutorial
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - tex: 51-plot-recipes
   - cmd: jplot -h
@@ -164,7 +164,7 @@ Add this figure:
 - With `bounds: clamp`, the function gives the value of the first or the last corner outside the table.
 
 !!! note "NOTE"
-    In Jarvis-PLOT 2.1.13, `jplot doctor` gives `JP-VIZ-001` and `JP-VIZ-003` for the layer `below`, and the exit code `1`. The check does not load `Functions`. It also gives `JP-VIZ-001` for the contour layers of `posterior_2d` and `profile_2d`. The figures draw correctly. Look at the figures.
+    In Jarvis-PLOT 2.1.17, `jplot doctor` gives `JP-VIZ-001` for the contour layer of `fig2_profile`, and the exit code `1`. The check does not calculate the profile. The figure draws correctly.
 
 ## Compare two selections
 

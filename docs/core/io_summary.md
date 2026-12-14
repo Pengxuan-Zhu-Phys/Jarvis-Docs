@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-HEP 2.1.4 with Jarvis-HEP-Portal 1.5.5
+applies_to: Jarvis-HEP 2.1.5 with Jarvis-HEP-Portal 1.5.6
 sources:
   - tex: 13b-portal-formats
   - cmd: jportal man
@@ -17,7 +17,7 @@ sources:
 
 # File Formats
 
-Jarvis-HEP 2.1.4 uses Portal 1.5.5 to prepare calculator inputs and read results from output files.
+Jarvis-HEP uses Portal to prepare calculator inputs and read results from output files.
 Choose the file format with `type` in each `execution.input` or `execution.output` entry.
 
 | Format | Input actions | Output values |
@@ -227,7 +227,7 @@ Portal runs the actions in list order and writes the result to `path`.
 | --- | --- |
 | `File` | Load an upstream card. Set `source` to the observable that holds its path. A leading `File` can supply a new destination. |
 | `Replace` | Fill a numeric placeholder everywhere it occurs. This preserves the surrounding text and comments. |
-| `SLHA` | Set an individual `entry` in an existing `block`. Portal parses and rewrites the whole card. |
+| `SLHA` | Set an individual `entry` in an existing `block`. Portal changes only that value. |
 | `WriteBlock` | Create or replace a whole named block. An existing block keeps its `Q` scale unless you supply `scale`. |
 | `ConvertToSLHA1` | Convert an MSSM spectrum from SLHA2 to SLHA1 with `model: MSSM`. |
 
@@ -246,13 +246,19 @@ input:
           - {name: Tb, placeholder: ">>TB<<", expression: "tb"}
 ```
 
-!!! warning "CAUTION"
-    An `SLHA` action writes the full card again. It removes the comments and writes the other numbers in their shortest form. Each particle in `MASS` without a `DECAY` table gets one with width `0`. Make sure that the program that reads the card accepts this. For a template card, use `Replace`, which changes only the placeholders.
+An `SLHA` action keeps all other entries, the comments and the `DECAY` tables:
+
+- The case of a block name has no effect: `minpar` and `MINPAR` are the same block.
+- Portal adds an entry that the block does not have. Omit `entry` for a block that holds a single scalar.
+- The block must exist. If it does not, the point fails. Use `WriteBlock` to make a new block.
+- The card does not need a `MASS` block. Thus the action also works on the input card of a spectrum generator.
+
+A spectrum can hold the same block at more than one `Q` scale. An `SLHA` action on that block fails with `ambiguous block name`. Use `WriteBlock`, and give the `scale` of the block to replace.
 
 ### Prepare a spectrum for micrOMEGAs
 
 To add the Higgs mixing angle to a SPheno spectrum, read `HMIX[11]` as `alphaH` in the upstream module.
-List that module in `required_modules`. This input fragment loads its `spectrum` file and writes the angle to `BLOCK ALPHA`.
+Jarvis-HEP then runs that module first, because this entry reads its outputs `spectrum` and `alphaH`. This input fragment loads the `spectrum` file and writes the angle to `BLOCK ALPHA`.
 
 ```yaml
 input:
@@ -281,6 +287,8 @@ actions:
 
 The conversion supports real MSSM spectra that conserve R-parity, CP and flavour.
 It relabels sfermion masses, writes the stop, sbottom and stau mixing matrices, and keeps signed neutralino masses.
+A sfermion of the first two generations gets the label of its larger component, left or right. SLHA1 has no mixing matrix for these sfermions, so the conversion omits their mixing.
+A running block such as `GAUGE` can occur at more than one `Q` scale. The conversion keeps each of them.
 The SLHA2 conversion writes spectrum blocks only. Read decay data from the upstream file if you need them.
 
 ### xSLHA
@@ -322,7 +330,7 @@ WIDTH = >>>WIDTH<<<               WIDTH = 5.00000000E-03
 | A value, when Portal reads | Left out | The point fails. A `DECAY` channel that is not in the table reads `0` | Not used |
 | The file, when Portal reads | An error in the log of the point. Each value is left out | The point fails | Not used |
 | The file, when Portal writes | Created for valid input | SLHA needs an existing card or a leading `File` with a valid source | `Replace` needs a template. `File` can create the destination |
-| An observable, when Portal writes | Written as `MISSING_VALUE` | `Replace` leaves the placeholder. `WriteBlock` needs a finite number | Written as `MISSING_VALUE` |
+| An observable, when Portal writes | Written as `MISSING_VALUE` | `Replace` leaves the placeholder. `SLHA` and `WriteBlock` need a finite number | Written as `MISSING_VALUE` |
 
 A value that is left out is not an error. An expression that needs the value fails the point. See [LogLikelihood](likelihood.md).
 

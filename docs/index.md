@@ -1,6 +1,6 @@
 ---
 page_type: home
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - cmd: Jarvis --version --json
   - tex: 01-introduction
@@ -26,11 +26,11 @@ One command, `pip install Jarvis-HEP`, installs all five packages. This site doc
 
 | Package | Version | What it gives you |
 | --- | --- | --- |
-| Jarvis-HEP | 2.1.2 | The scan framework and the `Jarvis` command |
-| Jarvis-HEP-Sampler | 1.2.0 | A kit to write your own sampler, and the `jsampler` command |
-| Jarvis-Operas | 1.5.1 | Python functions that run inside a scan, and the `jopera` command |
-| Jarvis-PLOT | 2.1.13 | Figures from a YAML file, and the `jplot` command |
-| Jarvis-HEP-Portal | 1.5.3 | Input and output file formats for external programs, and the `jportal` command |
+| Jarvis-HEP | 2.1.5 | The scan framework and the `Jarvis` command |
+| Jarvis-HEP-Sampler | 1.2.2 | A kit to write your own sampler, and the `jsampler` command |
+| Jarvis-Operas | 1.6.1 | Python functions that run inside a scan, and the `jopera` command |
+| Jarvis-PLOT | 2.1.17 | Figures from a YAML file, and the `jplot` command |
+| Jarvis-HEP-Portal | 1.5.6 | Input and output file formats for external programs, and the `jportal` command |
 
 To see the versions on your computer, run `Jarvis --version`.
 

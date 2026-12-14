@@ -1,6 +1,6 @@
 ---
 page_type: operations
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 38-logging
   - tex: 33-cli
@@ -55,16 +55,17 @@ Each scan writes these files under `logs/<scan>/`:
 | File | Component | What it holds |
 | --- | --- | --- |
 | `core.log` | The control process | The start, Redis, the final archive, the run summary |
-| `factory.log` | The task factory | Workers started and replaced, the watchdog mode |
-| `sampler.log` | The sampler | The settings, the progress, the checkpoint saves |
+| `factory.log` | The task factory | Workers started and replaced, the watchdog mode, the pauses for the packing of buckets |
+| `sampler.log` | The sampler | The settings, the progress, the summary |
+| `checkpoint.log` | The checkpoint process | Each checkpoint save |
 | `archiver.log` | The archiver | The batches and the packed buckets |
 | `datarecorder.log` | The database writer | The rows written to `DATABASE/` |
 | `worker-00.log`, `worker-01.log`, ... | One Worker each | The start of the Worker, and a crash |
-| `library-<name>.log` | One library build | The build of a `LibDeps` library |
 
 !!! warning "CAUTION"
     The sampler writes to `sampler.log`, not to `core.log`. This includes each progress line of `Dynesty` and `MultiNest`. If you watch `core.log`, a nested scan looks silent.
 
+- The log of a library build, `library-<name>.log`, is not in this directory. It is in `deps/build/logs/`, or in `logs/` under your `LibDeps.path`. See [LibDeps](../core/library.md#build-a-tool).
 - A Worker file is short. What a Worker does for each point goes to the file of that point.
 - A new run of the same `Scan.name` adds its entries to the same files.
 - Each file rotates at 5 MiB. `core.log` becomes `core.log.1`, `core.log.1` becomes `core.log.2`, and so on. Jarvis-HEP keeps seven old files. Thus a long run loses its first lines. To keep the start of a long run, copy the file early.

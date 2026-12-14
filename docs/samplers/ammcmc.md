@@ -1,6 +1,6 @@
 ---
 page_type: sampler
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 24-ammcmc
   - cmd: Jarvis man sampler.AMMCMC --json
@@ -76,7 +76,7 @@ Write `adapt_scale` and `adapt_eps` as decimal numbers, for example `2.0`, not `
 
 ## Checkpoint and resume
 
-The checkpoint is `checkpoints/<scan>/AMMCMC/state.pkl`. It holds the state of each chain, its recent history and its current covariance. A resume continues with the learned covariance. The rules are the rules of [ToyMCMC](toymcmc.md#checkpoint-and-resume).
+The checkpoint is `checkpoints/<scan>/AMMCMC/runtime.pickle`. It holds the state of each chain, its recent history and its current covariance. A resume continues with the learned covariance. The rules are the rules of [ToyMCMC](toymcmc.md#checkpoint-and-resume).
 
 ## Reading the log
 

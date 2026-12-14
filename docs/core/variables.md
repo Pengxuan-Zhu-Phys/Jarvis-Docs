@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 08-variables
   - cmd: Jarvis man yaml.Sampling.Variables --json
@@ -66,8 +66,7 @@ Select the type that you mean:
 - `Beta` is for a fraction in [0, 1]. `Exponential` and `Gamma` are for a positive quantity.
 - `Binomial` and `Poisson` are for a whole-number parameter, such as a count.
 
-!!! danger "WARNING"
-    For `Log`, `min` must be greater than 0. `Jarvis validate` checks only `min < max`. With `min: 0`, the mapper gives `nan` for each point.
+For `Log`, `min` must be greater than 0. Each other value stops the load with `JV2-VAR-033`.
 
 The type is a scientific statement. With `Log`, the sampler spends its budget evenly over the decades. With `Flat` over the same range, almost all points go into the top decade. Declare `Log` directly. Do not declare `Flat` and add `exp()` in a `Mapper`: the sampler geometry and the prior come from the declared type.
 
@@ -137,7 +136,7 @@ For `Random`, `Grid`, `Bridson` and `AdaptiveBridson`, the rules above are compl
 
 If the derived parameters are your inference coordinates, add the logarithm of the absolute Jacobian of the transform as a term in [LogLikelihood](likelihood.md).
 
-A change to `Mapper` or to a distribution stops `--resume`. The checkpoint stores a fingerprint of both. With a changed mapping, the same UUID names a different point, so Jarvis-HEP refuses the resume and removes the old checkpoint. A new order of the `Mapper` list is not a change.
+A change to `Mapper` or to a distribution stops `--resume`. The checkpoint stores a fingerprint of the `Sampling` block. With a changed mapping, the same UUID names a different point, so Jarvis-HEP refuses the resume. A new order of the `Mapper` list is also a change. See [Checkpoint and Resume](../running/checkpoint.md#when-jarvis-hep-rejects-the-checkpoint).
 
 ## Failure modes
 
@@ -147,6 +146,7 @@ Each error stops the load and names the variable or the `Mapper` entry.
 - **`JV2-VAR-002`**: a variable has no `distribution.type`.
 - **`JV2-VAR-031`**: a required parameter of the type is missing.
 - **`JV2-VAR-032`**: a parameter that the type does not accept.
+- **`JV2-VAR-033`**: the `min` of a `Log` distribution is not greater than 0, for example `Log requires a finite minimum > 0, got 0.0`.
 - **`JV2-VAR-034`**: `min` is not less than `max`.
 - **`JV2-MAP-001`**: `Mapper` is not a list of `name` and `expression` entries.
 - **`JV2-MAP-002`**: a `Mapper` expression uses an unknown name. The message lists the available names.

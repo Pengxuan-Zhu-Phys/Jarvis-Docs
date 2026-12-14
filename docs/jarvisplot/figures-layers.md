@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - tex: 46-plot-layers
   - cmd: jplot man scatter
@@ -25,6 +25,7 @@ The keys of a figure that you write by hand:
 | `layers` | yes | The list of layers |
 | `type` | no | A figure type in place of `layers`. See [Figure Types](figure-types.md) |
 | `debug` | no | `true` draws the design overlay. See [Style Cards and Fonts](style.md#the-design-overlay) |
+| `web_grid`, `web_layout`, `web_vertical_fit`, `web_preset` | no | Settings of the web cards. `jplot cap styles --json` gives the values for each card. See [Web cards](style.md#web-cards) |
 | `agent_output` | no | Writes a short JSON digest of the figure for a program. See [jplot Commands](cli.md#a-digest-for-an-agent) |
 
 The keys of a layer. The block is closed. An unknown key stops the check with `JP-SCH-001`.
@@ -41,6 +42,8 @@ The keys of a layer. The block is closed. An unknown key stops the check with `J
 | `legend` | no | The entry of this layer in the legend |
 | `colorbar` | no | The colour bar that this layer uses. The default is `axc` |
 | `style` | no | Keyword arguments for the Matplotlib function, for example `s`, `color`, `alpha`, `zorder` |
+| `enable` | no | Only on a web card: `false` hides the layer |
+| `interaction` | no | Only on a web card: the units and the accessible titles for `output.interaction` |
 
 ## Stack layers
 
@@ -86,9 +89,6 @@ Figures:
 - To change the order of drawing, set `zorder` in the `style` of a layer. A layer with a larger `zorder` is on top.
 - The style card sets the names of the axes. `rect` has `ax`. `rectcmap` has `ax` and the colour bar `axc`. `jplot cap styles` lists the axes of each card. A layer on an axes that the card does not have stops the draw.
 - `style` goes to the Matplotlib function with no change. Jarvis-PLOT does not examine these keys.
-
-!!! note "NOTE"
-    `jplot doctor` gives `JP-VIZ-001 has zero points` for a layer with literal coordinates, such as `guide` above, and the status `failed`. The figure draws correctly. This occurs in Jarvis-PLOT 2.1.13.
 
 ## More than one table in a layer
 
@@ -217,7 +217,7 @@ Only `legend` of a layer makes an entry. A `label` in a data block or in `style`
 | `JP-LAY-002` | Expression coordinates and no `data` | Add a data block, or use literal lists |
 | `JP-MTH-002` `requires coordinates.x` | An input that the method needs is empty | Run `jplot man <method>` and add the input |
 | `JP-MTH-004` | No `method`. The draw uses `scatter` | Add `method` |
-| The draw stops and lists the axes of the card | `axes` names an axes that the style card does not have | Use a name from `jplot cap styles` |
+| `JP-VIZ-000`, or the draw stops and lists the axes of the card | `axes` names an axes that the style card does not have | Use a name from `jplot cap styles` |
 | `has no data source` | `share_data` on a `combine: separate` layer | Move `share_data` to a layer with one table |
 | `JP-LEG-005` | An error in the objects, the roles or the order of the legend | Give each object the same `label`, and a known set of roles |
 | `JP-LEG-003` | An unknown legend card or template | Use a card from the list above |

@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - tex: 48-plot-figure-types
   - cmd: jplot template -h
@@ -146,6 +146,7 @@ Figures:
 | `columns` | no | The text columns. Each has `field`, `label` and `role` (`row_name`, `left` or `right`). `math: true` reads formulas |
 | `title`, `header_note`, `description` | no | Text blocks with `text`, and optionally `fontsize`, `color`, `math` |
 | `forest` | no | The appearance: `axis`, `grid`, `box`, `overlays`, `geometry` and others |
+| `web_rows` | no | `{width_px: 560, row_height_px: 32}`: also writes one SVG file for each row, and the shared axis in `header.svg`, into the folder `<name>.web/` |
 
 - The width of the figure is 82.5 mm. The height is 20 mm for the header, 5.5 mm for each row and 20 mm for the footer.
 - Jarvis-PLOT never clips, shrinks or drops data to make it fit. If the text or the dots do not fit, the draw stops with `JP-FOR-002`, and the message names the row. Increase `forest.geometry.row_band_mm` or `row_pitch_mm`.
@@ -179,8 +180,7 @@ The panels, from the top:
 
 The method reads these columns: `log_PriorVolume`, `log_Like`, `log_weight`, `log_Evidence`, `log_Evidence_err`, `samples_nlive` and `samples_it`. The short names `logvol`, `logl`, `logwt`, `logz`, `logzerr`, `nlive` and `it` also work.
 
-!!! note "NOTE"
-    In Jarvis-PLOT 2.1.13, the run plot that `Jarvis plot` makes after a Dynesty scan stops with `could not find a column for 'logvol'`, although the file has `log_PriorVolume`. See [Jarvis-PLOT Overview](jarvisplot.md).
+After a `Dynesty` or a `MultiNest` scan, Jarvis-HEP writes this figure into the scene of the run. See [Jarvis-PLOT Overview](jarvisplot.md#the-figures-of-each-run).
 
 ## Failure modes
 

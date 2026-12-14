@@ -1,6 +1,6 @@
 ---
 page_type: catalog
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - cmd: jplot cap methods --json
   - tex: 46-plot-layers
@@ -9,7 +9,7 @@ sources:
 
 # Gallery
 
-This page shows one figure for each plot method and each figure type. Select a figure to open its page. Jarvis-PLOT 2.1.13 drew each figure from the YAML on that page, with the option `--print`.
+This page shows one figure for each plot method and each figure type. Select a figure to open its page. Jarvis-PLOT 2.1.17 drew each figure from the YAML on that page, with the option `--print`.
 
 ## Points and lines
 
@@ -71,6 +71,10 @@ This page shows one figure for each plot method and each figure type. Select a f
     <img src="ex_stairs.png" alt="stairs example" style="width:100%;height:auto;border-radius:4px;">
     <div style="text-align:center;margin-top:.4rem;font-family:monospace;">stairs</div>
   </a>
+  <a href="../methods/pie/" style="display:block;text-decoration:none;border:1px solid #e0e0e0;border-radius:6px;padding:.5rem;color:inherit;">
+    <img src="ex_pie.png" alt="pie example" style="width:100%;height:auto;border-radius:4px;">
+    <div style="text-align:center;margin-top:.4rem;font-family:monospace;">pie</div>
+  </a>
 </div>
 
 ## Maps and contours
@@ -108,13 +112,15 @@ This page shows one figure for each plot method and each figure type. Select a f
     <img src="ex_pcolormesh.png" alt="pcolormesh example" style="width:100%;height:auto;border-radius:4px;">
     <div style="text-align:center;margin-top:.4rem;font-family:monospace;">pcolormesh</div>
   </a>
+  <a href="../methods/pcolor/" style="display:block;text-decoration:none;border:1px solid #e0e0e0;border-radius:6px;padding:.5rem;color:inherit;">
+    <img src="ex_pcolor.png" alt="pcolor example" style="width:100%;height:auto;border-radius:4px;">
+    <div style="text-align:center;margin-top:.4rem;font-family:monospace;">pcolor</div>
+  </a>
   <a href="../methods/imshow/" style="display:block;text-decoration:none;border:1px solid #e0e0e0;border-radius:6px;padding:.5rem;color:inherit;">
     <img src="ex_imshow.png" alt="imshow example" style="width:100%;height:auto;border-radius:4px;">
     <div style="text-align:center;margin-top:.4rem;font-family:monospace;">imshow</div>
   </a>
 </div>
-
-`pcolor` has no figure. In Jarvis-PLOT 2.1.13, the method stops the figure. See [pcolor](methods/pcolor.md).
 
 ## Triangle meshes
 

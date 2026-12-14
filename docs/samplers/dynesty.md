@@ -1,6 +1,6 @@
 ---
 page_type: sampler
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 31-dynesty
   - cmd: Jarvis man sampler.Dynesty --json
@@ -87,7 +87,7 @@ The outputs are the outputs of [MultiNest](multinest.md#outputs). The result fil
 
 ## Checkpoint and resume
 
-The checkpoint directory is `checkpoints/<scan>/Dynesty/`, with `nested_engine.pkl` and `state.pkl`. A resume continues in the same phase and batch. The rules are the rules of [MultiNest](multinest.md#checkpoint-and-resume).
+The checkpoint directory is `checkpoints/<scan>/Dynesty/`, with `runtime.pickle` and `nested_engine.pkl`. A resume continues in the same phase and batch. The rules are the rules of [MultiNest](multinest.md#checkpoint-and-resume).
 
 ## Reading the log
 
@@ -134,6 +134,6 @@ The true value for this eggbox is −3.055.
 | Proposes | A static run, then batches of live points in a selected likelihood range |
 | Uses feedback | Yes, the log L of each point |
 | Deterministic | Yes, for a given `seed` and number of workers |
-| Checkpoint | The engine state in `nested_engine.pkl` and the sampler state in `state.pkl` |
+| Checkpoint | The engine state and the sampler state in `runtime.pickle` |
 | Budget keys | `Bounds.nlive`, `run_nested.maxbatch`, `run_nested.n_effective`, `run_nested.maxcall` |
 | Related pages | [MultiNest](multinest.md), [Checkpoint and Resume](../running/checkpoint.md) |

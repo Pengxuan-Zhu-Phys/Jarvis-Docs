@@ -1,6 +1,6 @@
 ---
 page_type: sampler
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 17-random
   - cmd: Jarvis man sampler.Random --json
@@ -62,9 +62,9 @@ Without `seed`, each run draws the same points. For independent runs, give each 
 
 ## Checkpoint and resume
 
-The checkpoint is `checkpoints/<scan>/Random/state.pkl`. It holds the draw counters and the state of the random generator. A resumed run continues the same stream. The points after a resume are the same points that a run without a stop gives.
+The checkpoint is `checkpoints/<scan>/Random/runtime.pickle`. It holds the number of draws, the state of the random generator and the unfinished points. A resumed run continues the same stream. The points after a resume are the same points that a run without a stop gives.
 
-The UUID of each point comes from the seed and the point index. With `--resume` and no checkpoint, `Random` gives a warning and starts from the first point. See [Checkpoint and Resume](../running/checkpoint.md).
+The UUID of each point comes from the seed and the point index. See [Checkpoint and Resume](../running/checkpoint.md).
 
 ## Reading the log
 
@@ -99,13 +99,15 @@ submitted        | 20
 completed        | 20
 failed           | 0
 elapsed          | 00:00:02.157
-candidates drawn | 20
-points submitted | 20
+points generated | 20
+completed        | 20
+failed           | 0
+unfinished       | 0
 ```
 
-- `candidates drawn` is the number of draws. It is equal to `point_number`.
-- `points submitted` is the number of points that passed `selection`.
-- `completed` and `failed` count the points after the workflow.
+- `points generated` is the number of points that passed `selection`. Without `selection`, it is equal to `point_number`.
+- The first `completed` and `failed` rows count the points after the workflow. The second pair comes from the sampler and has the same meaning.
+- `unfinished` is the number of points that did not complete. It is not 0 only after a stop.
 
 ## Summary
 
@@ -116,6 +118,6 @@ points submitted | 20
 | Proposes | Independent uniform draws in u-space |
 | Uses feedback | No |
 | Deterministic | Yes, for a given `seed` |
-| Checkpoint | Draw counters and the random generator state |
+| Checkpoint | The number of draws, the random generator state and the unfinished points |
 | Budget keys | `Bounds.point_number` |
 | Related pages | [Bridson](bridson.md), [Grid](grid.md), [The Sampling Block](../core/samplers.md) |

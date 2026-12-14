@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 10-envreqs
   - tex: 11-command-system
@@ -111,7 +111,8 @@ EnvReqs:
 - The `V2` map of the file goes under the `V2` map of the card, key by key. The card always wins.
 - The `Python` and `CERN_ROOT` blocks merge in the same way.
 - The `OS` list of the file applies only if the card has no `OS` list.
-- A list is never merged. A `Dependencies` list in the card replaces the list of the file.
+- The `Python.Dependencies` list of the card adds to the list of the file. If both lists have the same package, only the fields that the card gives replace the fields of the file. An empty list, `Dependencies: []`, clears all package checks.
+- No other list is merged. A list in the card replaces the list of the file.
 
 A missing or malformed file stops the load. The file has the same strict rules as the card.
 
@@ -133,8 +134,9 @@ EnvReqs:
     worker:                 # policy of each Worker
       force_serial_layers: false
       sample_artifacts: auto
-    factory:                # supervision
+    factory:                # supervision and packing limit
       watchdog: {enabled: true, stale_sec: 30.0}
+      archive_backpressure: {enabled: true, high_water_sec: 10, low_water_sec: 3}
     redis:                  # Redis server address
       host: 127.0.0.1
       port: 6379
@@ -155,7 +157,7 @@ EnvReqs:
 | `sample_directory` | mapping | see below | The layout of `SAMPLE/` |
 | `archiver` | mapping | see below | The database writer |
 | `worker` | mapping | see below | The execution policy of each Worker |
-| `factory` | mapping | see below | The Worker watchdog |
+| `factory` | mapping | see below | The Worker watchdog and the packing limit |
 | `redis` | mapping | see below | The address of the Redis server |
 | `check_modules` | mapping | see below | The budget of `Jarvis check` |
 | `checkpoint` | mapping | see below | The resume snapshots |
@@ -214,7 +216,8 @@ The Archiver is one process that writes finished points to the database in group
 | --- | --- | --- | --- |
 | `worker.force_serial_layers` | boolean | `false` | Runs the calculators of one point one at a time, also when their dependencies allow parallel runs. Use it to find a failure that depends on timing |
 | `worker.sample_artifacts` | string | `auto` | When a point gets its directory and log. See the list below |
-| `factory.watchdog` | mapping | see below | The only key of `factory` |
+| `factory.watchdog` | mapping | see below | The supervision of the Workers |
+| `factory.archive_backpressure` | mapping | see below | The pause of the Workers while the packing of `SAMPLE/` buckets is behind |
 | `monitor.hz` | number ≥ 1 | `120` | The only key of `monitor`. Reserved. No effect on the scan or on `Jarvis monitor` |
 
 With `store_samples: true`, `sample_artifacts` has three values:
@@ -230,10 +233,10 @@ The watchdog supervises the Workers. A Worker that sends no heartbeat for `stale
 | `factory.watchdog` key | Default | Meaning |
 | --- | --- | --- |
 | `enabled` | `true` | Runs the watchdog |
-| `poll_interval_sec` | `1.0` | The time between two checks |
-| `stale_sec` | `30.0` | The silence after which a Worker is replaced |
+| `poll_interval_sec` | `2.0` | The time between two checks |
+| `stale_sec` | `60.0` | The silence after which a Worker is replaced |
 | `max_sample_retries` | `3` | The number of times one point goes back on the queue after its Worker died. Then the point is failed |
-| `inflight_idle_grace_sec` | `2.0` | The time that a Worker can report idle while it holds a point |
+| `inflight_idle_grace_sec` | `30.0` | The time that a Worker can report idle while it holds the same point |
 | `respawn_cooldown_sec_base` | `5.0` | The wait before a replacement. It doubles after each death in the same slot |
 | `respawn_cooldown_sec_cap` | `60.0` | The maximum wait before a replacement |
 | `death_window_sec` | `60.0` | The time window in which deaths are counted |
@@ -241,6 +244,16 @@ The watchdog supervises the Workers. A Worker that sends no heartbeat for `stale
 | `death_rate_frac` | `0.20` | The fraction of `workers` that dies in the window before replacements stop |
 | `death_rate_abs_min` | `10` | The minimum number of deaths that stops replacements |
 | `pause_grace_sec` | `60.0` | The time after which a slowed or stopped scan continues normal replacements. A stopped scan with no live Worker for this time ends |
+
+Fast points can fill buckets faster than the Archiver packs them. The disk then holds many unpacked files. With `archive_backpressure`, the Workers take no new point while the packing is behind. The points that already run continue.
+
+| `factory.archive_backpressure` key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `false`. The project file sets `true` | Pauses the Workers while the packing is behind |
+| `high_water_sec` | number > 0 | `10` | The packing work, in seconds, that starts a pause |
+| `low_water_sec` | number > 0 | `3` | The packing work, in seconds, that ends a pause. It must be less than `high_water_sec` |
+
+The pause applies only when `store_samples`, `sample_directory.pack` and `archiver.pack_buckets` are `true`. It does not apply during `Jarvis check`. The time of a pause does not count for the feedback timeout of a sampler. `factory.log` gets a line with `archive admission paused` or `archive admission open` at each change.
 
 ## redis
 
@@ -273,7 +286,7 @@ Only `Jarvis check` reads these keys. See [Check a Calculator Module](../running
 
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `enabled` | boolean | `true` | Writes resume snapshots. With `false`, a stopped scan cannot resume |
+| `enabled` | boolean | `true` | Writes resume snapshots. With `false`, a stopped scan cannot resume, and `--resume` stops with an error |
 | `heartbeat` | number ≥ 30 | `30` | The minimum time in seconds between two snapshots |
 
 The heartbeat is a minimum, not a timer. After this time, the sampler writes the snapshot at the next safe point, never in the middle of a generation. A larger value writes less often, but repeats more work after a stop. [Checkpoint and Resume](../running/checkpoint.md) explains resume.
@@ -282,6 +295,7 @@ The heartbeat is a minimum, not a timer. After this time, the sampler writes the
 
 - **A misspelled key in `EnvReqs`.** `JV2-SCH-001` at `$.EnvReqs`, for example `Additional properties are not allowed ('Pythonn' was unexpected)`. The suggestion names the nearest key.
 - **An unknown key in `V2`.** `JV2-LOAD-002` with `unsupported task EnvReqs.V2 setting(s): <key>`. The message lists the valid keys.
+- **A wrong value in `archive_backpressure`.** `JV2-LOAD-002`, for example `EnvReqs.V2.factory.archive_backpressure.low_water_sec: must be less than high_water_sec`.
 - **A number for `worker`.** `JV2-LOAD-002` with `EnvReqs.V2.worker is a policy mapping; use workers: N for the worker count`.
 - **A text for a boolean.** `JV2-LOAD-002`, for example `EnvReqs.V2.store_samples must be a YAML boolean (true or false), got 'no'`.
 - **A heartbeat below 30.** `JV2-ENV-012` at `EnvReqs.V2.checkpoint.heartbeat`.

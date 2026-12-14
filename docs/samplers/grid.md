@@ -1,6 +1,6 @@
 ---
 page_type: sampler
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 18-grid
   - cmd: Jarvis man sampler.Grid --json
@@ -60,7 +60,7 @@ Declare the distribution that you want on each axis. Do not space the physical v
 
 ## Checkpoint and resume
 
-The checkpoint is `checkpoints/<scan>/Grid/state.pkl`. A resume builds the grid again from the card and compares it with the fingerprint in the checkpoint. A resumed scan continues on the same grid, or it does not continue. See [Checkpoint and Resume](../running/checkpoint.md).
+The checkpoint directory is `checkpoints/<scan>/Grid/`. `all.pickle` holds the points of the grid and their UUIDs. Jarvis-HEP writes it one time, at the start. `runtime.pickle` holds the position in the grid and the unfinished points. A resume reads the points from `all.pickle`, so a resumed scan always continues on the same grid. See [Checkpoint and Resume](../running/checkpoint.md).
 
 ## Reading the log
 
@@ -86,7 +86,7 @@ Grid -> points -> 9 | shape -> 3 × 3 | built in -> 00:00:00.000
 
 Read this line first. If the number is too large, stop the scan with **Ctrl+C** and reduce `num`.
 
-The summary at the end has the same fields as [Random](random.md#reading-the-log). `candidates drawn` is the number of grid points. `points submitted` is the number that passed `selection`.
+The summary at the end has the same fields as [Random](random.md#reading-the-log). `points generated` is the number of grid points that passed `selection`.
 
 ## Summary
 
@@ -97,6 +97,6 @@ The summary at the end has the same fields as [Random](random.md#reading-the-log
 | Proposes | The Cartesian product of `num` values on each axis in u-space |
 | Uses feedback | No |
 | Deterministic | Yes. The point set does not depend on a seed |
-| Checkpoint | The position in the grid and a fingerprint of the grid |
+| Checkpoint | The grid in `all.pickle`, the position in it and the unfinished points |
 | Budget keys | `parameters.num` of each variable |
 | Related pages | [Random](random.md), [Bridson](bridson.md), [Variables](../core/variables.md) |

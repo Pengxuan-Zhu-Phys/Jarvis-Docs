@@ -1,6 +1,6 @@
 ---
 page_type: operations
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 05-task-yaml
   - tex: 33-cli
@@ -80,7 +80,7 @@ The report has three parts:
 
 Each finding has these fields:
 
-- **`[error]` or `[warning]`**: the severity. An error fails the card.
+- **`[error]`, `[warning]` or `[info]`**: the severity. An error fails the card. An `[info]` line is a note. It never fails the card, also with `--strict`.
 - **The code**, for example `JV2-MTH-003`. The code does not change between releases, so you can search for it in a CI log.
 - **The path**, for example `Sampling.Method`: the location in your card. `$` is the root of the card.
 - **The message**: what is wrong. When the valid values are a closed set, the message lists them.
@@ -125,7 +125,7 @@ The family in the code tells you which part of the card has the problem, and whi
 | `JV2-PLG` | `Sampling.Bounds` of a loaded sampler | [External Samplers](../samplers/external.md) |
 | `JV2-VAR` | `Sampling.Variables` | [Variables](variables.md) |
 | `JV2-MAP` | `Sampling.Mapper` | [Variables](variables.md#mapper) |
-| `JV2-MOD` | `Calculators.Modules` | [Calculators](calculator.md) |
+| `JV2-MOD` | `Calculators.Modules`, and the order of all modules (`JV2-MOD-010`) | [Calculators](calculator.md), [Commands and the Workflow](workflow.md#from-modules-to-layers) |
 | `JV2-OPR` | `Operas` | [Operas](operas.md) |
 | `JV2-UNIT` | `unit` and `unit_policy` in `Operas` | [Units](../package/units.md) |
 | `JV2-EXP` | Each expression | [Expressions and Tokens](symbol.md) |
@@ -216,9 +216,7 @@ The fields:
 `Jarvis validate` checks the card, not the programs. These problems pass validation:
 
 - A calculator program that is not installed, or that crashes.
-- A `LogLikelihood` term that uses an observable that no module writes. See [LogLikelihood](likelihood.md#failure-modes).
-- A `Log` distribution with `min: 0`. See [Variables](variables.md#distributions).
-- A value of `Sampling.on_failure` other than `reject` or `halt`. See [The Sampling Block](samplers.md#on_failure).
+- A `LogLikelihood` term or a module input that uses a name that no module writes. See [LogLikelihood](likelihood.md#failure-modes).
 
 `Jarvis check` runs the real workflow on a few points and finds these problems. Run it after `Jarvis validate` and before a production run.
 

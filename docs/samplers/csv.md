@@ -1,6 +1,6 @@
 ---
 page_type: sampler
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 19-csv
   - cmd: Jarvis man sampler.CSV --json
@@ -63,7 +63,7 @@ bfea45d2-2fe2-c5bc-97ae-cd8cc3472497,1.1e-15,2.5
 The UUID rules:
 
 - If the UUID column has a value, the point gets that UUID.
-- If the column is missing, or the cell is empty, the point gets a new random UUID.
+- If the column is missing, or the cell is empty, Jarvis-HEP makes the UUID from the path of the file and the row number.
 - The same UUID in two rows stops the scan with an error that names the row.
 - A name in `variables` that is not in the header row stops the scan.
 
@@ -86,10 +86,10 @@ The UUID rules:
 
 ## Checkpoint and resume
 
-The checkpoint is `checkpoints/<scan>/CSV/state.pkl`. It holds the row index and a fingerprint of the file: its size and its SHA-256. On resume, Jarvis-HEP reads `DATABASE/` to find the rows that are complete, so no row runs two times.
+The checkpoint is `checkpoints/<scan>/CSV/runtime.pickle`. It holds the row index, the unfinished points and a fingerprint of the file: its size and its SHA-256. A resume runs the unfinished points again and then continues with the next row.
 
 !!! warning "CAUTION"
-    Do not edit the file between a stop and a resume. A changed file does not match the fingerprint. Jarvis-HEP refuses the checkpoint, and the replay starts again from the first row.
+    Do not edit the file between a stop and a resume. A changed file does not match the fingerprint. Jarvis-HEP deletes the checkpoint, and the replay starts again from the first row. The log gives `Checkpoint sampler state rejected (starting fresh) -> CSV source file changed`.
 
 ## Reading the log
 
@@ -100,7 +100,7 @@ CSV Sampler Settings ->
 Field       | Value
 ----------- | ---------------------------
 method      | CSV
-seed        | —
+seed        | 0
 variables   | 0
 workers     | 2
 resume      | no
@@ -138,6 +138,6 @@ rows skipped by selection | 0
 | Proposes | The rows of a file, in order |
 | Uses feedback | No |
 | Deterministic | Yes. The file sets the points |
-| Checkpoint | The row index and a fingerprint of the file |
+| Checkpoint | The row index, the unfinished points and a fingerprint of the file |
 | Budget keys | The number of rows in the file |
 | Related pages | [Random](random.md), [Outputs](../running/outputs.md), [The Sampling Block](../core/samplers.md) |

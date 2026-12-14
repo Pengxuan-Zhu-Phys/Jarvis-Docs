@@ -1,6 +1,6 @@
 ---
 page_type: reference
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - tex: 49-plot-style
   - cmd: jplot cap styles
@@ -26,7 +26,7 @@ A `style` has two tokens. The first token is the geometry, the size of the figur
 jplot cap styles
 ```
 
-The cards of Jarvis-PLOT 2.1.13:
+The cards for a figure on paper:
 
 | `style` | Axes | Use it for |
 | --- | --- | --- |
@@ -43,14 +43,53 @@ The cards of Jarvis-PLOT 2.1.13:
 | `[gambit_2x1, rectcmap]`, `[gambit_2x1, Ternary]`, `[gambit_2x1, TernaryCmap]`, `[gambit_1x1, Ternary]` | As above | The look of the GAMBIT plots |
 | `[corrplot, matrix]`, `[corrplot, diamond]` | `axcorr`, `axccorr` | The correlation matrix. See [Figure Types](figure-types.md) |
 | `[forest, swiss_column]` | `ax` | The forest. See [Figure Types](figure-types.md) |
+| `[pie, swiss_column]` | `ax` | A pie or a donut. See [pie](methods/pie.md) |
 
-All cards also have `axlogo`, the small badge in the corner.
+Each of these cards, except the pie, also has `axlogo`, the small badge in the corner. For a figure on a web page, see [Web cards](#web-cards).
 
 - Without `style`, a figure with layers uses `[a4paper_2x1, rect]`. A figure type uses `[a4paper_2x1, rectcmap]`.
 - A `2x1` card is 3.3 × 2.75 inches. Two figures fit side by side on an A4 page. A `4x1` card fits four. A `1x1` ternary card is 6.7 × 5.6 inches.
-- The sizes are fixed. The position of each axes is fixed, as a part of the figure. The correlation matrix and the forest calculate their size from the data.
+- The sizes are fixed. The position of each axes is fixed, as a part of the figure. The correlation matrix, the forest and the pie calculate their size from the data.
 - The `a4paper` cards have a white plot area and black ticks. The `gambit` cards have a black plot area, white ticks that point inwards, the colour map `gambit_cmap` and a GAMBIT badge.
-- Each card draws the Jarvis badge. Only the option `--print` removes it. Use `--print` for the final figures.
+- On a linear axis of an `a4paper` card, Jarvis-PLOT selects four to six ticks with a label. Ticks that you write replace them.
+- A card with `axlogo` draws the Jarvis badge. Only the option `--print` removes it. Use `--print` for the final figures.
+
+### Web cards
+
+A web page has a width in pixels, not in inches. The web cards give a figure for one column of a page that is 1440 pixels wide:
+
+| First token | Size in pixels | Second token |
+| --- | --- | --- |
+| `web1x1` | 1395 × 480 | `rect`, `rectcmap`, `pie`, `half_pie` |
+| `web2x1` | 687 × 360 | `rect`, `rectcmap`, `pie`, `half_pie` |
+| `web3x1` | 452 × 300 | `rect`, `pie`, `half_pie` |
+| `web4x1` | 334 × 260 | `rect`, `pie`, `half_pie` |
+| `web6x1` | 216 × 220 | `rect`, `pie`, `half_pie` |
+
+```yaml
+Figures:
+  - name: web_curves
+    style: [web2x1, rect]
+    frame:
+      ax: {title: Two curves, xlim: [0, 5], ylim: [0, 5]}
+      ax_right: {ylim: [0, 1], labels: {y: efficiency}}
+    layers:
+      - name: left
+        axes: ax
+        method: plot
+        coordinates: {x: [0, 1, 2, 5], y: [1, 2, 4, 3]}
+      - name: right
+        axes: ax_right
+        method: plot
+        coordinates: {x: [0, 5], y: [0, 1]}
+output: {dir: ./web, formats: [svg, png], dpi: 96}
+```
+
+- `rect` and the pie cards have the axes `ax`. `rectcmap` also has `axc`. A web card has no badge.
+- With `dpi: 96`, the PNG has the size of the table. A label of the horizontal axis can increase the height.
+- `ax_right` adds a second vertical axis at the right of a `rect` card. The two axes share `x`. With `ax_right`, each layer must use the method `plot` or `bar`.
+- `web_grid` of a figure selects a different page grid: `legacy` (default), `beefcot` or `beefcot_report`. `jplot cap styles --json` gives the sizes of each grid.
+- `output.interaction: true` also writes `<name>.interaction.json` with the geometry of each mark, for the code of a web page. Each pie layer then needs `coordinates.id`.
 
 ## The frame
 
@@ -63,7 +102,8 @@ The common keys of `frame.ax`:
 | `xlim`, `ylim` | The range of the axis, a pair |
 | `xscale`, `yscale` | `linear` or `log` |
 | `labels` | The labels of the axes: `{x: $x$, y: $y$}`. Math goes between dollar signs |
-| `title` | A title above the plot |
+| `title`, `subtitle` | A title above the plot at the left, and a subtitle at the right |
+| `title_params`, `subtitle_params` | The Matplotlib text options of the two texts, for example `{fontsize: 8}` |
 | `ticks` | `ticks.x` and `ticks.y` take `positions` and `labels`. `ticks.both`, `ticks.major` and `ticks.minor` take the options of the Matplotlib function `tick_params`, for example `direction`, `length`, `labelsize` |
 | `legend` | The legend of this axes. See [Legend cards](#legend-cards) |
 
@@ -124,13 +164,13 @@ frame:
 ```
 
 !!! warning "CAUTION"
-    A layer on an axes that the card does not have stops the figure: `layer 'pts' asks for axes 'axc', which this style card does not provide`. The other figures of the scene draw. In Jarvis-PLOT 2.1.13, `jplot doctor` gives the status `ok` for this scene. Read the axes of the card with `jplot cap styles`.
+    A layer on an axes that the card does not have stops the figure: `layer 'pts' asks for axes 'axc', which this style card does not provide`. The other figures of the scene draw. `jplot doctor` finds this error and gives `JP-VIZ-000`. Read the axes of the card with `jplot cap styles`.
 
 ## Colour maps and the colour bar
 
-A colour map changes a number into a colour. The wrong map hides the structure. Jarvis-PLOT has all colour maps of Matplotlib, and ten of its own:
+A colour map changes a number into a colour. The wrong map hides the structure. Jarvis-PLOT has all colour maps of Matplotlib, and twelve of its own:
 
-`Jpurples`, `RdBuB`, `SpectralB`, `chrisB`, `gambit_cmap`, `jarvis_rainbow`, `jarvis_rainbow2`, `jdistri`, `qual22`, `tab5`.
+`Jpurples`, `RdBuB`, `SpectralB`, `chrisB`, `gambit_cmap`, `jarvis_rainbow`, `jarvis_rainbow2`, `jdistri`, `qual22`, `tab5`, `web_balance`, `web_green`.
 
 Each map has a reverse with the suffix `_r`, for example `jarvis_rainbow2_r`. `jplot cap cmaps` lists all maps.
 
@@ -181,7 +221,31 @@ Jarvis-PLOT uses one typography card for all figures. The card contains seven ro
 - The words use Helvetica (sans serif) or STIXGeneral (serif).
 - A formula between dollar signs uses the math mode of Matplotlib, with the font set `stix`. This is not LaTeX.
 - If Helvetica is not installed, Jarvis-PLOT uses the first of Arial, Liberation Sans, Nimbus Sans and DejaVu Sans, and tells you. Each other missing family is an error.
-- A value in the scene replaces the value of your font card. Your font card replaces the recommended card. The recommended card replaces the style card.
+- A value in the scene replaces the value of your font card. Your font card replaces the style card. The style card replaces the recommended card.
+
+!!! warning "CAUTION"
+    The `a4paper`, `gambit` and `corrplot` cards also use the font Fira Code, for the badge and for the ticks of a triangle. If the font is not installed, each figure with the badge fails: `forest font 'Fira code' is unavailable`. The exit code is `1`. `jplot doctor` and `jplot fonts check` do not find this problem.
+
+To install Fira Code:
+
+1. Install the package of your system:
+
+    - Ubuntu and Debian: `sudo apt install fonts-firacode`
+    - macOS with Homebrew: `brew install --cask font-fira-code`
+
+2. Let Matplotlib search for the fonts again:
+
+    ```bash
+    jplot fonts list --refresh --filter Fira
+    ```
+
+3. Check the font. The command prints the path of the font file:
+
+    ```bash
+    jplot fonts resolve "Fira Code"
+    ```
+
+If you cannot install the font, draw with `--print`. A figure without the badge does not need the font. The triangle cards always need it.
 
 `jplot fonts` shows and changes the card:
 
@@ -210,21 +274,22 @@ A figure for a journal must fit a column. The key `debug` of a figure draws dime
 A figure with `layers: []` has no data. It is a layout reference. For `[a4paper_2x1, rectcmap]`, the panel shows 8.38 × 6.99 cm.
 
 - A mapping in place of `true` changes the overlay for one figure. `show: false` on a group removes that group. For example, `debug: {panel: {show: false}}` keeps the dimension lines and removes the panel.
-- The groups are `primary_order`, `units`, `overlay`, `figure`, `axes`, `dimension`, `margins`, `colorbar_gap`, `colorbar_preview`, `numbered_axes`, `panel` and `ternary`.
+- The groups are `primary_order`, `units`, `overlay`, `figure`, `axes`, `dimension`, `margins`, `colorbar_gap`, `colorbar_preview`, `numbered_axes`, `panel`, `ternary`, `forest_grid` and `pie_grid`.
 - The block `Debug` of the style card sets how the overlay looks.
 
 !!! warning "CAUTION"
-    The option `--debug` of the command does not draw the overlay. It only adds messages to the log. The overlay is the key `debug` in the scene.
+    The option `--debug` of the command adds messages to the log. It does not draw the overlay, except for a pie without the key `debug`. For all other figures, the overlay is the key `debug` in the scene.
 
 ## Failure modes
 
 | Symptom | Cause | Remedy |
 | --- | --- | --- |
-| `asks for axes 'axc', which this style card does not provide` | The layer names an axes that the card does not have | Use a name from `jplot cap styles`, or a card with that axes |
+| `JP-VIZ-000`, or `asks for axes 'axc', which this style card does not provide` | The layer names an axes that the card does not have | Use a name from `jplot cap styles`, or a card with that axes |
 | The colour range does not change | `vmin` or `vmax` in the `style` of the layer | Write the range in `frame.axc.color` |
 | The colour map does not change | `frame.axc.color.cmap` replaces the `cmap` of the layer | Set the map in `frame.axc.color` |
 | An axes moves to an unexpected position | `rect` with fewer than four numbers | Write all four numbers |
 | Tick positions of the card are lost | A list in `frame` replaces the list of the card | Write each entry that you want |
 | The badge is on the final figure | No `--print` | Draw the final figures with `--print` |
-| No dimension lines with `--debug` | `--debug` changes only the log | Add `debug: true` to the figure |
+| No dimension lines with `--debug` | Except for a pie, `--debug` changes only the log | Add `debug: true` to the figure |
+| `forest font 'Fira code' is unavailable` | The font Fira Code is not installed | Install it. See [Fonts](#fonts). Or draw with `--print` |
 | A message about a missing font | The family of a role is not installed | Run `jplot fonts check`. Install the font, or change the role with `jplot fonts set` |

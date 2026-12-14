@@ -1,6 +1,6 @@
 ---
 page_type: operations
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - tex: 50-plot-tools
   - cmd: jplot -h
@@ -59,13 +59,13 @@ Two rules apply to each command:
 
 `jplot cap` lists each closed vocabulary. The list comes from the installed Jarvis-PLOT, thus it is always current.
 
-- `jplot cap methods`: the drawing methods and their coordinates. Jarvis-PLOT 2.1.13 has 30. See [Plot Methods](methods.md).
-- `jplot cap transforms`: the transform steps and their keys. Jarvis-PLOT 2.1.13 has 19. See [Transforms](transforms.md).
-- `jplot cap types`: the figure types. Jarvis-PLOT 2.1.13 has 4.
-- `jplot cap styles`: the style cards and the axes of each card. Jarvis-PLOT 2.1.13 has 17.
-- `jplot cap cmaps`: the colour maps of Jarvis-PLOT and of Matplotlib. Jarvis-PLOT 2.1.13 adds 10 maps of its own.
+- `jplot cap methods`: the drawing methods and their coordinates. Jarvis-PLOT 2.1.17 has 31. See [Plot Methods](methods.md).
+- `jplot cap transforms`: the transform steps and their keys. Jarvis-PLOT 2.1.17 has 19. See [Transforms](transforms.md).
+- `jplot cap types`: the figure types. Jarvis-PLOT 2.1.17 has 4.
+- `jplot cap styles`: the style cards and the axes of each card. Jarvis-PLOT 2.1.17 has 35.
+- `jplot cap cmaps`: the colour maps of Jarvis-PLOT and of Matplotlib. Jarvis-PLOT 2.1.17 adds 12 maps of its own.
 - `jplot cap funcs`: the functions of an expression. It shows a sample of the names.
-- `jplot cap datasets`: the `DataSet` types and the generated data. Jarvis-PLOT 2.1.13 has 5.
+- `jplot cap datasets`: the `DataSet` types and the generated data. Jarvis-PLOT 2.1.17 has 6 types.
 - `jplot cap cli`: the commands of this page.
 - `jplot cap all`: all of the above, in one JSON document.
 
@@ -127,7 +127,11 @@ The exit code is `0` when the structure is correct and `1` for a failure. Jarvis
     A scene with a figure type or a heavy transform gives the status `partial_renderable` and `JP-VIZ-010`. This is not an error. The check skips the heavy steps. Do not change a correct scene because of this status.
 
 !!! warning "CAUTION"
-    In Jarvis-PLOT 2.1.13, `doctor` does not find every problem. It gives `ok` for a layer on an axes that the style card does not have. It gives `failed` for a layer with literal coordinates, and for a filter that calls a function of `Functions`. Draw the figure to confirm.
+    In Jarvis-PLOT 2.1.17, `doctor` and the draw do not agree in these cases. Draw the figure to confirm.
+
+    - A scene with `project.workdir`: `doctor` starts a relative `DataSet.path` from the folder of the scene, not from the workdir. It gives `JP-DAT-004`, and the figure draws.
+    - A `profile_2d` figure with `credible_region`: `doctor` gives `JP-VIZ-001` for the contour layer and the status `failed`. The figure draws.
+    - A missing Fira Code font: `doctor` gives `ok`, and the draw fails. See [Style Cards and Fonts](style.md#fonts).
 
 ## The diagnostic codes
 
@@ -155,10 +159,11 @@ frame:
 | `JP-LAY` | The layers: no `axes` (`001`), expression coordinates and no `data` (`002`) |
 | `JP-OWN` | A key that Jarvis-PLOT accepts and ignores (`001`) |
 | `JP-LEG` | The legend: a wrong declaration (`001`), a card or template (`003`), the groups or the roles (`005`) |
-| `JP-VIZ` | The picture: an empty layer (`001`), data outside the axes (`002`), an empty table after a filter (`003`), a small colour range (`004`), a log scale with values ≤ 0 (`005`), one layer that covers another (`006`), heavy steps skipped (`010`) |
+| `JP-VIZ` | The picture: an axes that the style card does not have (`000`), an empty layer (`001`), data outside the axes (`002`), an empty table after a filter (`003`), a small colour range (`004`), a log scale with values ≤ 0 (`005`), one layer that covers another (`006`), heavy steps skipped (`010`) |
 | `JP-TPL` | The command `suggest`: a wrong file, kind or column |
 | `JP-AGT` | The digest for an agent |
-| `JP-FOR` | The forest |
+| `JP-FOR`, `JP-COR`, `JP-PIE` | The forest, the correlation matrix and the pie |
+| `JP-WEB` | The web cards |
 
 Each code has a level:
 
@@ -238,7 +243,7 @@ Policy: 5 GiB · 30 days · idle caches only
 - `--print`: Draws the final figures without the badge. After all figures are saved, removes the cache of this run.
 - `--report`: Writes `<scene>.render-report.json` next to the scene. It gives the points of each layer, the part of finite values, and the ranges of the data, the axes and the colours.
 - `--rebuild-cache`: Calculates the cache again. It fails if another run uses the cache.
-- `--debug`, `-d`: More messages in the log.
+- `--debug`, `-d`: More messages in the log. For a pie without the key `debug`, also the layout guides on the figure.
 - `--parse-data`: Reads the data sets and writes a scene with their metadata to `<stem>.parsed.yaml`. `--out` sets the path. `--inplace` writes the input scene.
 
 `--out` does not change the folder of the figures. The figures go to `output.dir`. See [The Plot Scene](yaml-schema.md#output).

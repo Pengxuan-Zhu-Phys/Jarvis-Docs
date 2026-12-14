@@ -147,6 +147,7 @@ nav:
           - jpfield: jarvisplot/methods/jpfield.md
           - pcolor: jarvisplot/methods/pcolor.md
           - pcolormesh: jarvisplot/methods/pcolormesh.md
+          - pie: jarvisplot/methods/pie.md
           - plot: jarvisplot/methods/plot.md
           - quiver: jarvisplot/methods/quiver.md
           - scatter: jarvisplot/methods/scatter.md

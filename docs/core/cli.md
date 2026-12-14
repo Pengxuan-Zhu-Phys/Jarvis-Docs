@@ -1,6 +1,6 @@
 ---
 page_type: operations
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 33-cli
   - cmd: Jarvis -h
@@ -36,7 +36,7 @@ Use the three commands in this order. Each one costs more and finds a different 
 
 `Jarvis run` options:
 
-- `--resume`: continues from the checkpoint without a question. Without a checkpoint, the scan starts from the first point.
+- `--resume`: continues from the checkpoint without a question. Without a checkpoint, the command stops with exit code `1`.
 - `--strict`: changes each validation warning to an error.
 - `--skip-library-installation`: builds nothing under `LibDeps`. Each declared library path must exist.
 - `--skip-draw-flowchart`: does not write `flowchart.json` and `flowchart.png`.
@@ -52,7 +52,7 @@ If a checkpoint exists and you do not give `--resume`, `Jarvis run` asks if you 
 
 `Jarvis run` refuses a card whose `Scan.name` belongs to one of your live scans. The exit code is `1`.
 
-To stop a scan, push **Ctrl+C**. Jarvis-HEP saves the checkpoint and stops all processes of the scan. Jarvis-HEP ignores **Ctrl+Z** during a scan.
+To stop a scan, push **Ctrl+C**. Jarvis-HEP stops all processes of the scan and keeps the last checkpoint. Jarvis-HEP ignores **Ctrl+Z** during a scan.
 
 At the end, the run prints one line to standard error:
 
@@ -74,7 +74,7 @@ These commands need no card. Use them from a second terminal. They do not change
 A reference is `R1`, `R2` and so on, the exact `Scan.name`, or the PID of the control process. Use `Scan.name` in a script. `ZP` names the processes that remain after their control process died.
 
 !!! warning "CAUTION"
-    Use **Ctrl+C** to stop a scan, not `Jarvis kill`. `Jarvis kill` does not save the checkpoint, so the work after the last checkpoint is lost.
+    Use **Ctrl+C** to stop a scan, not `Jarvis kill`. `Jarvis kill` does not let the scan write its last results and its run summary.
 
 [Monitoring](../running/monitoring.md) explains the live view.
 
@@ -117,11 +117,16 @@ These four commands send all their arguments to the other tool and return its ex
 
 The last group of `Jarvis -h` has short forms with the card first. Use the subcommands in scripts.
 
-- `Jarvis <card>.yaml` is `Jarvis run <card>.yaml`.
 - `Jarvis <card>.yaml --validate` is `Jarvis validate <card>.yaml`.
 - `Jarvis <card>.yaml --convert` is `Jarvis convert <card>.yaml`.
 - `Jarvis <scene>.yaml --plot` is `Jarvis plot <scene>.yaml`.
 - `Jarvis --monitor` is `Jarvis monitor`.
+
+A scan has no short form. Start it with `Jarvis run <card>.yaml`, and continue it with `Jarvis run <card>.yaml --resume`. `Jarvis <card>.yaml` stops with exit code `2`:
+
+```text
+Unknown command '<card>.yaml'. See Jarvis -h.
+```
 
 A subcommand and a short form for a different command in one call stop with `conflicting CLI intents`. `Jarvis` with no argument stops with exit code `2`.
 

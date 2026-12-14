@@ -1,6 +1,6 @@
 ---
 page_type: operations
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 32-check-modules
   - cmd: Jarvis check -h
@@ -54,7 +54,7 @@ EnvReqs:
 If the file in `data` exists, the check uses its points.
 
 !!! warning "CAUTION"
-    A check CSV holds u-space coordinates from 0 to 1, not physical values. The value `0.5` is the middle of the range of a variable. See [Core Concepts](../tutorial/concepts.md#u-space).
+    A check CSV holds u-space coordinates from 0 to 1, not physical values. The value `0.5` is the middle of the range of a variable. See [Core Concepts](../tutorial/concepts.md#u-space). The only exception is a card with `Method: CSV`.
 
 The header has one column for each variable in `Sampling.Variables`. A `uuid` column is optional. For two variables `x` and `y`, each with the range 0 to 5:
 
@@ -65,6 +65,8 @@ x,y
 ```
 
 In a live check, these rows became the points (2.5, 2.5) and (0.0, 5.0).
+
+For a card with `Method: CSV`, the check CSV holds physical values, as the source file of the scan does. Jarvis-HEP reads the parameter columns and the UUID column that the card sets. See [CSV](../samplers/csv.md).
 
 ## Use drawn points
 

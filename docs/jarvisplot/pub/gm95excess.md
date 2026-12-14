@@ -1,6 +1,6 @@
 ---
 page_type: example
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - code: Jarvis-Docs/docs/jarvisplot/pub/gm95excess/GM95excess-total.yaml
 ---
@@ -68,7 +68,7 @@ The data of the scan is not on this site. Each `DataSet[].path` is an absolute p
     ```
 
 !!! note "NOTE"
-    Jarvis-PLOT 2.1.13 can need changes to these scenes. Correct each key that `jplot doctor` reports. See [Plot Troubleshooting](../faq-troubleshooting.md).
+    Jarvis-PLOT 2.1.17 can need changes to these scenes. Correct each key that `jplot doctor` reports. See [Plot Troubleshooting](../faq-troubleshooting.md).
 
 ## Figure gallery
 
@@ -254,4 +254,4 @@ The gallery has 72 PNG images. Each observable has two rows of three groups. Cli
 ## Next steps
 
 - [Research Examples](../../examples/examples.md): the other examples.
-- [profile_2d](../figure-types/profile_2d.md): the profile figure of Jarvis-PLOT 2.1.13.
+- [profile_2d](../figure-types/profile_2d.md): the profile figure of Jarvis-PLOT 2.1.17.

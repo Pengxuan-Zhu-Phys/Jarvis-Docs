@@ -1,6 +1,6 @@
 ---
 page_type: operations
-applies_to: Jarvis-PLOT 2.1.13
+applies_to: Jarvis-PLOT 2.1.17
 sources:
   - tex: 50-plot-tools
   - tex: 46-plot-layers
@@ -39,9 +39,11 @@ See [jplot Commands](cli.md#the-diagnostic-codes) for the code families.
     jplot data describe <data file>
     ```
 
-4. For `JP-DAT-004`, correct the path. A relative path starts from the workdir, not from the shell. See [The Plot Scene](yaml-schema.md#project).
+4. For `JP-DAT-004`, correct the path. A relative path starts from the workdir, not from the shell. With `project.workdir`, `doctor` can give this code for a correct path. See [The Plot Scene](yaml-schema.md#project).
 5. For `asks for axes '<name>', which this style card does not provide`, use an axes name from `jplot cap styles`.
 6. Run `jplot doctor` again until it gives no `[error]` block.
+
+If each figure fails with `forest font 'Fira code' is unavailable`, install the font Fira Code. See [Style Cards and Fonts](style.md#fonts). To draw at once without the font, use `--print`.
 
 If `Jarvis plot <file>` stops with exit code 2 and names `gen-plot-yaml`, the file is a task card, not a scene. Run `Jarvis gen-plot-yaml <card>` and draw the scene that it writes.
 
@@ -59,7 +61,7 @@ If `Jarvis plot <file>` stops with exit code 2 and names `gen-plot-yaml`, the fi
 5. If a data block ends with `to_df`, the block draws nothing. Add `keep: true`, or draw the table in a later block.
 
 !!! note "NOTE"
-    In Jarvis-PLOT 2.1.13, `jplot doctor` gives `JP-VIZ-001 has zero points` for a layer with literal coordinates. It gives `JP-VIZ-003` for a filter that calls a function of `Functions`. In these two cases, the figure draws correctly.
+    In Jarvis-PLOT 2.1.17, `jplot doctor` gives `JP-VIZ-001 has zero points` for the contours of `profile_2d`, although the figure draws correctly. The check does not calculate the profile.
 
 ## The data is outside the figure
 
@@ -114,13 +116,16 @@ Draw the final figures with `--print`. Only `--print` removes the badge.
 
 ## The automatic plots of a scan fail
 
-After a scan, `Jarvis plot` draws `images/<scan>/samples.png` from `images/<scan>/plot.yaml`.
+At the end of a scan, Jarvis-HEP writes the scene `images/<scan>/plot.yaml` and draws its figures into the same folder.
 
-1. Open `plot.yaml` and run `jplot doctor` on it.
-2. Edit the scene as a normal scene, and draw it with `jplot images/<scan>/plot.yaml`.
+1. Draw the scene yourself, and read the error:
 
-!!! note "NOTE"
-    In Jarvis-PLOT 2.1.13, the run plot of a Dynesty scan stops with `could not find a column for 'logvol'`. The other figures draw.
+    ```bash
+    jplot images/<scan>/plot.yaml
+    ```
+
+2. If the message names the font Fira Code, install the font. See [Style Cards and Fonts](style.md#fonts).
+3. For a different error, run `jplot doctor` on `plot.yaml`. Then edit the scene as a normal scene.
 
 ## Next steps
 

@@ -1,6 +1,6 @@
 ---
 page_type: sampler
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 43-jarvis-hep-sampler
   - code: Jarvis-HEP-Sampler/examples/SliceMCMC.py
@@ -127,7 +127,7 @@ The SDK reserves three keys for each `generational` sampler. Jarvis-HEP reads th
 
 ## Checkpoint and resume
 
-Jarvis-HEP saves a checkpoint at the end of the first group of trials after each heartbeat, and at the end of the run. The checkpoint is written only after the evaluations and the chain rows are on disk. A resume runs the unfinished group again and removes chain rows that the checkpoint does not include. It uses the copy of the sampler file that the scan saved, also if you removed the sampler. The number of workers can change. Continue with:
+Jarvis-HEP saves a checkpoint at the end of the first group of trials after each heartbeat, and at the end of the run. The checkpoint is `checkpoints/<scan>/SliceMCMC/runtime.pickle`. It is written only after the chain rows are on disk. A resume runs the unfinished group again and removes chain rows that the checkpoint does not include. It uses the copy of the sampler file that the scan saved, also if you removed the sampler. The number of workers can change. The `Sampling` block cannot change. Continue with:
 
 ```bash
 Jarvis run examples/SliceMCMC.eggbox.task.yaml --resume
@@ -139,8 +139,8 @@ Jarvis run examples/SliceMCMC.eggbox.task.yaml --resume
 
 - A progress line `SliceMCMC proposals completed` gives the part of `max_evaluations` that is done, the retained moves and the group number.
 - Each minute, a table `SliceMCMC Progress ->` adds the rejects of `selection`, the failed evaluations, and the state of each chain: `warmup` or `retained`.
-- Each checkpoint line ends with the group, the proposals, the retained moves and the size of the chain file.
-- The last line names the chain file: `Posterior chain saved to .../DATABASE/chain.csv`.
+- The row `checkpoint sample index` in this table gives the position of the last checkpoint.
+- The last line names the chain file: `Chain saved to .../DATABASE/chain.csv`.
 
 The stop reason is `chains complete` when all chains have `burn_in` + `steps` moves. It is `evaluation budget reached` when `max_evaluations` stops the run.
 

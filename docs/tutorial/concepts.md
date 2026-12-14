@@ -1,6 +1,6 @@
 ---
 page_type: concept
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 01-introduction
   - tex: 04-core-concepts
@@ -140,7 +140,7 @@ LogL     = 57.2436     # the sum of all terms, written by the runtime
 - Jarvis-HEP evaluates each expression over the dictionary: opera inputs, input-file variables, `LogLikelihood` terms and `selection` cuts.
 - The Archiver writes the whole dictionary as one row.
 
-The sampler steers by `LogL`, the sum of all `LogLikelihood` terms. If two steps write the same name, the later step wins. Keep observable names unique.
+The sampler steers by `LogL`, the sum of all `LogLikelihood` terms. Keep observable names unique. If a module reads a name that two other modules write, Jarvis-HEP cannot select one, and the card does not load.
 
 An analogy: a form that moves from desk to desk. Each desk adds fields. No desk removes a field.
 

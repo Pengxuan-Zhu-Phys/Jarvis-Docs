@@ -1,6 +1,6 @@
 ---
 page_type: sampler
-applies_to: Jarvis-HEP 2.1.2
+applies_to: Jarvis-HEP 2.1.5
 sources:
   - tex: 23-mcmc
   - cmd: Jarvis man sampler.MCMC --json
@@ -75,7 +75,7 @@ A key that is missing or not valid gives `JV2-SCH-001` and also a code for the k
 
 ## Checkpoint and resume
 
-The checkpoint is `checkpoints/<scan>/MCMC/state.pkl`. The rules are the rules of [ToyMCMC](toymcmc.md#checkpoint-and-resume). A change to `Method` makes the checkpoint incompatible. A `ToyMCMC` checkpoint does not resume an `MCMC` scan.
+The checkpoint is `checkpoints/<scan>/MCMC/runtime.pickle`. The rules are the rules of [ToyMCMC](toymcmc.md#checkpoint-and-resume). A `ToyMCMC` checkpoint does not resume an `MCMC` scan.
 
 ## Reading the log
 
@@ -110,6 +110,6 @@ The diagnostic files are `DATABASE/sampler_summary.json` and `DATABASE/chain_his
 | Proposes | A Gaussian step from the current point of each chain, in u-space |
 | Uses feedback | Yes, the log L of each proposal |
 | Deterministic | Yes, for a given `seed`. Each chain has its own random stream |
-| Checkpoint | The position, counters and random state of each chain |
+| Checkpoint | The position, counters and random state of each chain, and the proposals in progress |
 | Budget keys | `Bounds.num_chains`, `Bounds.num_iters` |
 | Related pages | [ToyMCMC](toymcmc.md), [AMMCMC](ammcmc.md), [DRAM](dram.md) |

@@ -24,7 +24,7 @@ Jarvis <command> <card>.yaml [options]
 - `Jarvis -h` shows all commands in seven groups.
 - `Jarvis <command> -h` shows the arguments and options of one command.
 
-The same task card goes to each command. You do not keep a test copy of a card. All Jarvis command-line tools follow one design for help, versions, errors, exit codes and JSON output. The [Jarvis CLI design](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Ecosystem/JARVIS_CLI_DESIGN.md) gives the rules.
+The same task card goes to each command. You do not keep a test copy of a card. All Jarvis command-line tools follow one design for help, versions, errors, exit codes and JSON output.
 
 ## Check and run a card
 

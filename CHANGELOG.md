@@ -1,11 +1,15 @@
 # Changelog
 
-Changes to the Jarvis-Docs site. The writing standard and the task ledger are in
-[Jarvis-Books `Docs/Jarvis-Docs/`](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Docs/README.md).
+Changes to the Jarvis-Docs site.
 
 Each publication of the site gets one heading: `## YYYY-MM-DD — Jarvis-HEP X.Y.Z`.
 The version is the Jarvis-HEP release that the changed pages describe. Until then,
 changes collect under `## Unreleased`.
+
+## Unreleased
+
+- Links that opened "404 Not Found" are replaced or removed on the Command-Line Reference,
+  Write and Load Your Own Sampler and Units pages.
 
 ## 2026-12-13 — Jarvis-HEP 2.1.4
 

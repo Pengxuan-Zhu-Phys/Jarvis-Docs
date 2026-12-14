@@ -5,7 +5,7 @@ Pages with front matter (page_type, applies_to, sources) get every check.
 Pages without front matter are legacy pages: they are counted, and their
 language is checked only with --legacy (legacy findings never fail the run).
 
-Writing standard: https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Docs/WRITING_STANDARD.md
+Writing standard: Jarvis-Books Docs/Jarvis-Docs/WRITING_STANDARD.md
 
 Exit codes: 0 no errors, 1 errors (or warnings with --strict), 2 usage error.
 """

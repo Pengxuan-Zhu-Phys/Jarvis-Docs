@@ -153,4 +153,4 @@ The first time that a scan starts, Jarvis-HEP keeps a copy of the exact source w
 - [SliceMCMC](slicemcmc.md): a complete `generational` sampler.
 - [Choosing a Sampler](index.md): the built-in methods.
 - [Checkpoint and Resume](../running/checkpoint.md).
-- The authoring guide in Jarvis-Books: [PLUGIN_AUTHORING.md](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-HEP-Sampler/PLUGIN_AUTHORING.md).
+- The [examples](https://github.com/Pengxuan-Zhu-Phys/Jarvis-HEP-Sampler/tree/main/examples) of Jarvis-HEP-Sampler: complete sampler files with their task cards.

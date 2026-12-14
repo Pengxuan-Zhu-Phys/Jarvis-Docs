@@ -1,6 +1,6 @@
 """Shared helpers for the Jarvis-Docs tools: page discovery, front matter, read-only commands.
 
-Writing standard: https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Docs/WRITING_STANDARD.md
+Writing standard: Jarvis-Books Docs/Jarvis-Docs/WRITING_STANDARD.md
 """
 from __future__ import annotations
 

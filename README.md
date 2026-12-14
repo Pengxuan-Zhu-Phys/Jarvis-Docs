@@ -5,8 +5,6 @@ Jarvis-HEP, Jarvis-HEP-Sampler, Jarvis-Operas, Jarvis-PLOT and Jarvis-Portal.
 
 - Site: <https://pengxuan-zhu-phys.github.io/Jarvis-Docs/>
 - Pages: `docs/`. Navigation and Markdown extensions: `mkdocs.yml`.
-- Writing standard, task ledger and agent workflow:
-  [Jarvis-Books `Docs/Jarvis-Docs/`](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Docs/README.md).
 - PDF user manual: `Jarvis download-manual`, or the
   [Jarvis-HEP releases](https://github.com/Pengxuan-Zhu-Phys/Jarvis-HEP/releases).
 
@@ -16,10 +14,9 @@ The pages describe Jarvis-HEP 2.1.2 and Jarvis-PLOT 2.1.13. Each page starts wit
 matter (`page_type`, `applies_to`, `sources`) and follows the current writing standard.
 Its `applies_to` field gives the package version that the page was checked against. The
 research example pages keep their scenes and figures as they were made with
-Jarvis-PLOT 1.x. The old pages are in `archive/`. The task ledger in Jarvis-Books lists
-the open tasks.
+Jarvis-PLOT 1.x. The old pages are in `archive/`.
 
-## Writing rules in short
+## Writing rules
 
 The pages use Simplified Technical English (ASD-STE100), the language of aircraft
 maintenance manuals:
@@ -30,7 +27,7 @@ maintenance manuals:
   **CAUTION** (a failed run or lost compute time), **NOTE** (useful information).
 - Facts come from the installed command-line tools and the source code, not from memory.
 
-The full rules are in the writing standard.
+`python3 tools/check_docs.py --rules` lists the rules that the checker applies.
 
 ## Build the site on your computer
 
@@ -114,10 +111,6 @@ and the pages that cite that command.
 | `tools/` | Page checker and source collector |
 | `requirements.txt` | Build dependencies |
 | `CHANGELOG.md` | Changes that readers can see |
-
-## Publish
-
-The maintainer publishes the site to the `gh-pages` branch with `mkdocs gh-deploy`.
 
 ## License
 

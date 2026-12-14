@@ -12,7 +12,7 @@
 Only read-only commands run (tools/docmeta.py, is_read_only). The output can hold
 details of this machine, so .sources/ is ignored by Git.
 
-Writing standard: https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-Docs/WRITING_STANDARD.md
+Writing standard: Jarvis-Books Docs/Jarvis-Docs/WRITING_STANDARD.md
 """
 from __future__ import annotations
 

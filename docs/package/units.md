@@ -267,4 +267,4 @@ The code in brackets after the message comes from Jarvis-Operas. `jopera call` w
 
 - **The other keys of an opera module** are in [Operas in the Task Card](../core/operas.md).
 - **The unit of each shipped function** is in the [Function Catalog](functions.md).
-- **Unit calls from Python** (`call_units` and `prepare` on the registry) are in the Jarvis-Operas documentation in Jarvis-Books, `Docs/Jarvis-Operas/user-guide/`.
+- **Unit calls from Python** (`call_units` and `prepare` on the registry) are in the [Jarvis-Operas README](https://github.com/Pengxuan-Zhu-Phys/Jarvis-Operas/blob/main/README.md).

@@ -3071,6 +3071,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../methods/plot/" class="md-nav__link">
         
   
@@ -4246,6 +4274,10 @@
 <span class="w">    </span><span class="nt">z</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="nv">LogL</span><span class="p p-Indicator">}</span>
 <span class="w">    </span><span class="nt">credible_region</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">sigma</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">1</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">2</span><span class="p p-Indicator">],</span><span class="nt"> ndof</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="p p-Indicator">}</span>
 </code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">NOTE</p>
+<p>In Jarvis-PLOT 2.1.17, <code>jplot doctor</code> gives <code>JP-VIZ-001</code> for the layer <code>_credible_region</code>, and the status <code>failed</code>. The check does not calculate the profile. The figure draws correctly.</p>
+</div>
 <h2 id="what-the-type-writes">What the type writes<a class="headerlink" href="#what-the-type-writes" title="Permanent link">&para;</a></h2>
 <p><code>jplot config expand &lt;scene&gt; --figure eggbox_profile</code> shows three layers:</p>
 <ol>
@@ -4282,6 +4314,11 @@
 <td>Many white cells</td>
 <td><code>method: grid</code>, <code>interp: false</code> and too many <code>bins</code></td>
 <td>Decrease <code>bins</code>, or turn the interpolation on</td>
+</tr>
+<tr>
+<td><code>JP-VIZ-001</code> for <code>_credible_region</code></td>
+<td><code>doctor</code> does not calculate the profile</td>
+<td>Draw the figure, and look at it</td>
 </tr>
 <tr>
 <td>No contours</td>

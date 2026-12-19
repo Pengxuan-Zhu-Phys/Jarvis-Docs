@@ -3082,6 +3082,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4278,7 +4306,7 @@
 <p>Use at least 2<em>d</em> walkers, and more for a difficult posterior. With too few walkers, the differences cover only a part of the directions.</p>
 </div>
 <h2 id="checkpoint-and-resume">Checkpoint and resume<a class="headerlink" href="#checkpoint-and-resume" title="Permanent link">&para;</a></h2>
-<p>The checkpoint is <code>checkpoints/&lt;scan&gt;/DEMCMC/state.pkl</code>. The sampler saves it at a barrier. A resume continues at the same half. The rules are the rules of <a href="../toymcmc/#checkpoint-and-resume">ToyMCMC</a>.</p>
+<p>The checkpoint is <code>checkpoints/&lt;scan&gt;/DEMCMC/runtime.pickle</code>. The sampler saves it at the end of a round, when all walkers moved one time. A resume continues with the next round. The rules are the rules of <a href="../toymcmc/#checkpoint-and-resume">ToyMCMC</a>.</p>
 <h2 id="reading-the-log">Reading the log<a class="headerlink" href="#reading-the-log" title="Permanent link">&para;</a></h2>
 <p>The settings add three rows to the <a href="../toymcmc/#reading-the-log">ToyMCMC</a> settings:</p>
 <div class="highlight"><pre><span></span><code>DE gamma             | 0.0

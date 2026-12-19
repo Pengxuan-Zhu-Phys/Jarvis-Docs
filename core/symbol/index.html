@@ -3126,6 +3126,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4459,7 +4487,7 @@
 </div>
 <div class="admonition danger">
 <p class="admonition-title">WARNING</p>
-<p>A value outside the domain of a function does not stop the scan. <code>sqrt(-1)</code> gives <code>nan</code>, and <code>log(0)</code> gives −∞. In a <code>LogLikelihood</code> term, Jarvis-HEP changes each value that is not finite to −∞ and keeps the point with <code>LogL = -inf</code>. In other fields, the <code>nan</code> goes on as the value. Protect the argument, for example <code>sqrt(Max(x, 0))</code>.</p>
+<p>A value outside the domain of a function does not stop the scan. <code>sqrt(-1)</code> gives <code>nan</code>, and <code>log(0)</code> gives −∞. In a <code>LogLikelihood</code> term, a <code>nan</code> becomes −∞, or it makes the point fail. This depends on the method. See <a href="../likelihood/#points-without-a-value">LogLikelihood</a>. In other fields, the <code>nan</code> goes on as the value. Protect the argument, for example <code>sqrt(Max(x, 0))</code>.</p>
 </div>
 <h2 id="operas-functions">Operas functions<a class="headerlink" href="#operas-functions" title="Permanent link">&para;</a></h2>
 <p>Physics functions come from Jarvis-Operas. Write an Operas function as <code>namespace.function(...)</code> and an Operas constant as <code>namespace.constant</code>:</p>
@@ -4496,7 +4524,7 @@
 </tr>
 <tr>
 <td><code>${LibDeps:path}</code></td>
-<td>The base directory <code>LibDeps.path</code></td>
+<td>The base directory <code>LibDeps.path</code>. The default is <code>&lt;project-root&gt;/deps/build</code></td>
 </tr>
 <tr>
 <td><code>${LibDeps:make_parallel}</code></td>

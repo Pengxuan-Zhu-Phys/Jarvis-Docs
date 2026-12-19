@@ -3093,6 +3093,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4272,7 +4300,7 @@
 <td>list</td>
 <td><code>[]</code></td>
 <td>No</td>
-<td>Other operas that must run first</td>
+<td>Modules that must run first, in addition to the modules that Jarvis-HEP finds from <code>input</code> and <code>selection</code>. Operas, calculators and <code>LibDeps</code> modules are valid</td>
 </tr>
 <tr>
 <td><code>selection</code></td>
@@ -4321,6 +4349,10 @@
 <li>A <code>logger</code>.</li>
 </ul>
 <p>A function that names its parameters gets only those parameters. If a required parameter has no value, the point fails with <code>TypeError</code>. A function with <code>**kw</code> gets all values, and also <code>observables</code>, the full mapping.</p>
+<div class="admonition danger">
+<p class="admonition-title">WARNING</p>
+<p>List each calculator or opera output that the function reads in <code>input</code>. Jarvis-HEP finds the order of the modules from <code>input</code> and <code>selection</code>, not from the parameters of the Python function. If <code>input</code> names only <code>x</code> and the function also reads <code>chi2</code>, the opera can run before the module that writes <code>chi2</code>.</p>
+</div>
 <p>The <code>input</code> list does not limit the arguments. It only adds names. Each entry has one of two forms:</p>
 <ul>
 <li><code>{name, expression}</code>: a value from an expression. See <a href="../symbol/">Expressions and Tokens</a>.</li>
@@ -4385,16 +4417,17 @@
 </tr>
 </tbody>
 </table>
-<p>The operas always run after all calculator layers. Thus an opera can use each calculator output, but a calculator cannot use an opera output. See <a href="../workflow/#the-plan-of-each-point">Commands and the Workflow</a>.</p>
+<p>Operas and calculators share the same layers. An opera runs after the modules that write its inputs. A calculator can use an opera output in the same way. An opera without an <code>input</code> list runs after the calculators, unless a later module needs its output. See <a href="../workflow/#the-plan-of-each-point">Commands and the Workflow</a>.</p>
 <h2 id="failure-modes">Failure modes<a class="headerlink" href="#failure-modes" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>An unknown <code>call_mode</code>.</strong> <code>JV2-SCH-001</code> and <code>JV2-OPR-001</code>, for example <code>'acal' invalid; expected one of: call, acall</code>.</li>
 <li><strong><code>timeout</code> in place of <code>timeout_sec</code>.</strong> <code>JV2-SCH-001</code> with <code>'timeout' was unexpected</code>.</li>
 <li><strong>A plain string in <code>input</code>.</strong> <code>JV2-SCH-001</code> with <code>'x' is not of type 'object'</code>.</li>
+<li><strong>An unknown name in <code>required_modules</code>, a cycle, or one name from two modules.</strong> <code>JV2-MOD-010</code>. See <a href="../workflow/#from-modules-to-layers">Commands and the Workflow</a>.</li>
 <li><strong>The Worker does not find the function.</strong> The run stops with <code>Cannot resolve Operas operator</code>. Set <code>PYTHONPATH</code>, install the package, or load the file.</li>
 <li><strong>The function does not return a mapping.</strong> Each point fails with <code>requires dict output</code>.</li>
 <li><strong>No <code>output</code>, or a wrong <code>entry</code>.</strong> The value is missing. Each expression that needs it fails the point.</li>
-<li><strong>A required parameter has no value.</strong> The point fails with <code>TypeError</code>.</li>
+<li><strong>A required parameter has no value.</strong> The point fails with <code>TypeError</code>. If another module writes the value, add it to <code>input</code>.</li>
 </ul>
 <h2 id="not-in-this-block">Not in this block<a class="headerlink" href="#not-in-this-block" title="Permanent link">&para;</a></h2>
 <ul>

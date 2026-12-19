@@ -2973,6 +2973,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#notes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3007,6 +3018,34 @@
     
   
     pcolormesh
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
   
 
     
@@ -4027,6 +4066,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#notes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4062,13 +4112,36 @@
 <li>Required coordinates: <code>x</code>, <code>y</code>, <code>z</code>.</li>
 <li>Optional coordinates: none.</li>
 </ul>
-<div class="admonition warning">
-<p class="admonition-title">CAUTION</p>
-<p>In Jarvis-PLOT 2.1.13, a <code>pcolor</code> layer stops the figure with <code>pcolor() takes 1 or 3 positional arguments but 0 were given</code>. Use <a href="../pcolormesh/">pcolormesh</a> with the same coordinates.</p>
-</div>
+<h2 id="example">Example<a class="headerlink" href="#example" title="Permanent link">&para;</a></h2>
+<p>The example reads <code>data/points.csv</code> of the <a href="../../quickstart/">Plot Quick Start</a>. Add this data set and this figure to the scene:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">DataSet</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">samples</span><span class="p p-Indicator">,</span><span class="nt"> path</span><span class="p">:</span><span class="w"> </span><span class="nv">data/points.csv</span><span class="p p-Indicator">,</span><span class="nt"> type</span><span class="p">:</span><span class="w"> </span><span class="nv">csv</span><span class="p p-Indicator">}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="nt">Figures</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ex_pcolor</span>
+<span class="w">    </span><span class="nt">style</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">a4paper_2x1</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">rectcmap</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">frame</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">ax</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">xlim</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">5</span><span class="p p-Indicator">],</span><span class="nt"> ylim</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">5</span><span class="p p-Indicator">]}}</span>
+<span class="w">    </span><span class="nt">layers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prof</span>
+<span class="w">        </span><span class="nt">data</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">samples</span>
+<span class="w">            </span><span class="nt">transform</span><span class="p">:</span>
+<span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">profile</span><span class="p">:</span>
+<span class="w">                  </span><span class="nt">method</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">grid</span>
+<span class="w">                  </span><span class="nt">bin</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+<span class="w">                  </span><span class="nt">coordinates</span><span class="p">:</span>
+<span class="w">                    </span><span class="nt">x</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="nv">x</span><span class="p p-Indicator">,</span><span class="nt"> lim</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">5</span><span class="p p-Indicator">]}</span>
+<span class="w">                    </span><span class="nt">y</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="nv">y</span><span class="p p-Indicator">,</span><span class="nt"> lim</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">5</span><span class="p p-Indicator">]}</span>
+<span class="w">                    </span><span class="nt">z</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="nv">LogL</span><span class="p p-Indicator">}</span>
+<span class="w">        </span><span class="nt">axes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ax</span>
+<span class="w">        </span><span class="nt">method</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pcolor</span>
+<span class="w">        </span><span class="nt">coordinates</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">x</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="nv">x</span><span class="p p-Indicator">},</span><span class="nt"> y</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="nv">y</span><span class="p p-Indicator">},</span><span class="nt"> z</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="nv">z</span><span class="p p-Indicator">}}</span>
+<span class="w">        </span><span class="nt">style</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">rasterized</span><span class="p">:</span><span class="w"> </span><span class="nv">true</span><span class="p p-Indicator">}</span>
+</code></pre></div>
+<p><img alt="The example figure of pcolor" src="../../gallery/ex_pcolor.png" /></p>
 <h2 id="notes">Notes<a class="headerlink" href="#notes" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>pcolormesh</code> is faster for a large grid.</li>
+<li>For a large grid, use <a href="../pcolormesh/">pcolormesh</a> with the same coordinates. It is faster.</li>
 <li>Do not put <code>lim</code> or <code>scale</code> in <code>coordinates</code>. Set the range in <code>frame</code>.</li>
 </ul>
 <p>See <a href="../">Plot Methods</a> for the rules of all methods.</p>

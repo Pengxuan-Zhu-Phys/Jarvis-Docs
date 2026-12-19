@@ -3121,6 +3121,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4247,7 +4275,6 @@
 <p><code>LibDeps</code> gives three things: the path tokens <code>${LibDeps:&lt;name&gt;}</code>, a build step for each tool, and registered program names. Jarvis-HEP does all three one time at the start of <code>Jarvis run</code> and <code>Jarvis check</code>, before Redis and the Workers start.</p>
 <h2 id="keys">Keys<a class="headerlink" href="#keys" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">LibDeps</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="s">"&amp;J/External"</span>
 <span class="w">  </span><span class="nt">make_parallel</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 <span class="w">  </span><span class="nt">Modules</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SPheno</span>
@@ -4255,7 +4282,7 @@
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Tool</span>
 <span class="w">      </span><span class="nt">installation</span><span class="p">:</span>
 <span class="w">        </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="s">"&amp;J/calc/addone.py"</span>
-<span class="w">        </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="s">"&amp;J/External/Tool"</span>
+<span class="w">        </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="s">"${LibDeps:path}/Tool"</span>
 <span class="w">        </span><span class="nt">commands</span><span class="p">:</span>
 <span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mkdir Tool</span>
 <span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cp ${source} ${path}/addone.py</span>
@@ -4278,9 +4305,9 @@
 <tr>
 <td><code>path</code></td>
 <td>string</td>
-<td>the project root</td>
+<td><code>&amp;J/deps/build</code></td>
 <td>No</td>
-<td>The base directory of the tools</td>
+<td>The base directory of the builds and their logs</td>
 </tr>
 <tr>
 <td><code>make_parallel</code></td>
@@ -4362,24 +4389,18 @@
 </tbody>
 </table>
 <h2 id="path-tokens">Path tokens<a class="headerlink" href="#path-tokens" title="Permanent link">&para;</a></h2>
-<p>Each entry in <code>Modules</code> gives the token <code>${LibDeps:&lt;name&gt;}</code>. Jarvis-HEP finds its value in this order. The first key that is set gives the value:</p>
+<p>Each entry in <code>Modules</code> gives the token <code>${LibDeps:&lt;name&gt;}</code>. Its value is the installation directory. Jarvis-HEP finds it in this order. The first key that is set gives the value:</p>
 <ol>
 <li><code>installation.path</code></li>
-<li><code>installation.source</code></li>
 <li><code>path</code></li>
-<li><code>source</code></li>
 <li><code>&lt;LibDeps.path&gt;/&lt;name&gt;</code></li>
 </ol>
 <p>Two more tokens read the <code>LibDeps</code> block itself:</p>
 <ul>
-<li><code>${LibDeps:path}</code>: the base directory <code>LibDeps.path</code>, or the project root.</li>
+<li><code>${LibDeps:path}</code>: the base directory <code>LibDeps.path</code>, or <code>&lt;project-root&gt;/deps/build</code>. You can use it in the <code>path</code> and <code>installation.path</code> of a module.</li>
 <li><code>${LibDeps:make_parallel}</code>: the value of <code>LibDeps.make_parallel</code>.</li>
 </ul>
 <p>The tokens are Phase-1 tokens. They work in each string of the card. See <a href="../symbol/">Expressions and Tokens</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">CAUTION</p>
-<p>Do not use <code>${LibDeps:path}</code> in the <code>path</code> or <code>installation.path</code> of a module. The build uses the correct directory, but <code>${LibDeps:&lt;name&gt;}</code> keeps the token in its value. A registered program that uses it stops the run with <code>Unresolved static token remains after Phase 1</code>. Write the path with <code>&amp;J/</code>, for example <code>"&amp;J/External/Tool"</code>.</p>
-</div>
 <h2 id="build-a-tool">Build a tool<a class="headerlink" href="#build-a-tool" title="Permanent link">&para;</a></h2>
 <p>A module with <code>installation</code> builds the tool from the commands. The first run builds it. The next runs use the same build.</p>
 <p>The keys of <code>installation</code>:</p>
@@ -4413,16 +4434,22 @@
 <li>An item can also be a mapping with <code>cmd</code> and <code>cwd</code>.</li>
 <li>Jarvis-HEP makes the parent directory of <code>installation.path</code>, not the directory itself. Thus a command such as <code>mkdir Tool</code> works.</li>
 </ul>
-<p>The modules build in layers from their <code>required_modules</code>, in the same way as the calculators. See <a href="../workflow/#from-modules-to-layers">Commands and the Workflow</a>. The log of each module is <code>logs/&lt;scan&gt;/library-&lt;name&gt;.log</code>:</p>
-<div class="highlight"><pre><span></span><code>$ mkdir Tool
-[cwd] /home/you/project/External
-$ cp /home/you/project/calc/addone.py /home/you/project/External/Tool/addone.py
-[cwd] /home/you/project/External
+<p>The modules build in layers. Only <code>required_modules</code> sets their order. The log of each module is <code>&lt;LibDeps.path&gt;/logs/library-&lt;name&gt;.log</code>. For each command, it gives the command, the directory, the screen output, the exit code (<code>rc</code>) and the time (<code>dur</code>):</p>
+<div class="highlight"><pre><span></span><code>·•· Jarvis-HEP.LibDeps.Tool
+    -&gt; 12-14 13:00:28.838 - [INFO] &gt;&gt;&gt;
+ Run installation command -&gt;
+    cp /home/you/project/calc/addone.py /home/you/project/deps/build/Tool/addone.py
+ in path -&gt;
+    /home/you/project/deps/build
+ Screen output -&gt;
+
+ Command Summary -&gt; [install#00002]
+     rc -&gt; 0     dur -&gt; 0.006s  combined output -&gt; 0B
 </code></pre></div>
 <p>A command that fails stops the run, and the message names this log.</p>
 <h3 id="use-the-build-again">Use the build again<a class="headerlink" href="#use-the-build-again" title="Permanent link">&para;</a></h3>
 <p>After a successful build, Jarvis-HEP writes <code>.jarvis_install_stamp.json</code> into the installation directory. The stamp holds a fingerprint of the path, the source (with its size and time) and the commands. On the next run, a module with the same fingerprint is not built again. The log of the scan then gives:</p>
-<div class="highlight"><pre><span></span><code>LibDeps Tool: reusing installation from /home/you/project/External/Tool
+<div class="highlight"><pre><span></span><code>LibDeps Tool: reusing installation from /home/you/project/deps/build/Tool
 </code></pre></div>
 <p>If you change a command or the source, the module builds again.</p>
 <h3 id="build-all-tools-again">Build all tools again<a class="headerlink" href="#build-all-tools-again" title="Permanent link">&para;</a></h3>
@@ -4500,9 +4527,9 @@ $ cp /home/you/project/calc/addone.py /home/you/project/External/Tool/addone.py
 <ul>
 <li><strong>A module without <code>name</code>.</strong> <code>JV2-SCH-001</code>.</li>
 <li><strong>An unknown name in a token, for example <code>${LibDeps:SPHENO}</code>.</strong> <code>Jarvis validate</code> accepts it. The run stops at the start with <code>Unknown LibDeps reference '${LibDeps:SPHENO}'</code>. Run <code>Jarvis check</code> before a production run to find this error.</li>
-<li><strong><code>${LibDeps:path}</code> in a module path.</strong> The run stops with <code>Unresolved static token remains after Phase 1</code>. Write the path with <code>&amp;J/</code>.</li>
-<li><strong>An unknown name in <code>required_modules</code>, two modules with the same name, or a cycle.</strong> The run stops before the first build.</li>
-<li><strong>A build command fails.</strong> The run stops. Read <code>logs/&lt;scan&gt;/library-&lt;name&gt;.log</code>.</li>
+<li><strong>An unknown name in <code>required_modules</code>, or a cycle.</strong> <code>JV2-MOD-010</code> at <code>LibDeps.Modules</code>, for example <code>Module 'T1' requires unknown module(s): T9</code>.</li>
+<li><strong>Two modules with the same name.</strong> The run stops before the first build.</li>
+<li><strong>A build command fails.</strong> The run stops. Read <code>&lt;LibDeps.path&gt;/logs/library-&lt;name&gt;.log</code>.</li>
 <li><strong>The file of a registered name does not exist.</strong> The run stops with <code>FileNotFoundError</code> before a Worker starts.</li>
 <li><strong>An unquoted <code>&amp;J/</code> path.</strong> YAML reads <code>&amp;J</code> as an anchor, and <code>Jarvis run</code> stops. Quote each string that starts with <code>&amp;</code>.</li>
 </ul>

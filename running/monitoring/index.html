@@ -3138,6 +3138,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4284,8 +4312,8 @@
 <div class="highlight"><pre><span></span><code>Running Jarvis process groups (1)
 
   REF   SCAN    OWNER   CONTROL   PROCESSES   PIDS
-  R1    monck   you     94367             7   94367, 94393, 94396, 94397,
-                                              94398, 94402, 94403
+  R1    monck   you     94367             8   94367, 94393, 94396, 94397,
+                                              94398, 94402, 94403, 94405
 </code></pre></div>
 <ul>
 <li><code>REF</code> is a short reference. <code>R1</code> stays the same while the control process of the scan lives.</li>
@@ -4311,6 +4339,7 @@ OUTPUT /home/you/project/outputs/monck
   94398   Archiver        writes DATABASE and exports
   94402   FileOperation   Worker-owned SAMPLE save / copy / delete
   94403   FileOperation   Worker-owned SAMPLE save / copy / delete
+  94405   Checkpoint      writes sampler runtime.pickle snapshots
 </code></pre></div>
 <p>Jarvis-HEP reads <code>REDIS</code> and <code>OUTPUT</code> from the data that the scan wrote into Redis, not from your card. If these data do not agree with the process, the command stops with exit code 1 and <code>Refusing unverified runtime</code>.</p>
 <p>An unknown reference gives exit code 2 and the list again:</p>
@@ -4343,7 +4372,7 @@ worker 0: pid=94396 status=busy current_uuid=3dcb3402-... heartbeat_age_s=0.38 a
 </code></pre></div>
 <p>If the output goes to a pipe, or there is no terminal, <code>Jarvis monitor</code> acts as <code>--once</code>.</p>
 <p><code>--json</code> gives JSON. With a reference, it gives one object that starts with <code>{"ok": true, "reference": "R1", ...}</code>. An unknown reference gives <code>{"ok": false, ...}</code> and an exit code that is not 0. Without a reference, it gives a list:</p>
-<div class="highlight"><pre><span></span><code>[{"reference": "R1", "name": "monck", "control_pid": 94367, "process_count": 7, "pids": [94367, 94393, 94396, 94397, 94398, 94402, 94403]}]
+<div class="highlight"><pre><span></span><code>[{"reference": "R1", "name": "monck", "control_pid": 94367, "process_count": 8, "pids": [94367, 94393, 94396, 94397, 94398, 94402, 94403, 94405]}]
 </code></pre></div>
 <h2 id="read-the-overview">Read the overview<a class="headerlink" href="#read-the-overview" title="Permanent link">&para;</a></h2>
 <p>The overview of a scan has these panels, from the top:</p>
@@ -4418,7 +4447,8 @@ worker 0: pid=94396 status=busy current_uuid=3dcb3402-... heartbeat_age_s=0.38 a
 <ul>
 <li>A long task queue and all Workers busy: you have too few Workers.</li>
 <li>Idle Workers, and all slots of a pool busy: the pool is the limit. Increase it in <code>Calculators.Pools</code>.</li>
-<li>A red <code>ARCHIVE</code> row: the writing is slow, not the computing. The archiver writes all points before the run ends. No point is lost.</li>
+<li>A red <code>ARCHIVE</code> row: the writing is slow, not the computing. The archiver writes the database rows of all points before the run ends.</li>
+<li>Idle Workers, a long task queue and no full pool: the packing of <code>SAMPLE/</code> buckets is behind, and the Workers wait for it. <code>factory.log</code> shows <code>archive admission paused</code>. See <a href="../../core/environment/#worker-factory-and-monitor">EnvReqs</a>.</li>
 </ul>
 <p><strong>A part of the scan stops.</strong></p>
 <ul>
@@ -4427,23 +4457,23 @@ worker 0: pid=94396 status=busy current_uuid=3dcb3402-... heartbeat_age_s=0.38 a
 <li><code>FACTORY</code> becomes <code>DEGRADED</code> or <code>CRITICAL</code> when Workers stop fast. <code>factory.log</code> records each replacement.</li>
 </ul>
 <h2 id="stop-a-scan">Stop a scan<a class="headerlink" href="#stop-a-scan" title="Permanent link">&para;</a></h2>
-<p>To stop a scan, press Ctrl+C in its terminal. The scan stops cleanly and writes a checkpoint. See <a href="../checkpoint/#stop-a-scan-with-ctrlc">Checkpoint and Resume</a>.</p>
+<p>To stop a scan, press Ctrl+C in its terminal. The scan stops its processes and keeps the last checkpoint. <code>--resume</code> continues from it. See <a href="../checkpoint/#stop-a-scan-with-ctrlc">Checkpoint and Resume</a>.</p>
 <div class="admonition danger">
 <p class="admonition-title">WARNING</p>
-<p><code>Jarvis kill</code> is not the stop button. A scan that <code>kill</code> stops does not write a checkpoint, and the work after the last checkpoint is lost. Use <code>kill</code> only when no terminal is left to press Ctrl+C, or for the processes that remain after a crash.</p>
+<p><code>Jarvis kill</code> is not the stop button. A scan that <code>kill</code> stops does not write its last results to <code>DATABASE/</code>, and it makes no run summary. Use <code>kill</code> only when no terminal is left to press Ctrl+C, or for the processes that remain after a crash.</p>
 </div>
 <p>To stop the processes of one scan:</p>
 <div class="highlight"><pre><span></span><code>Jarvis<span class="w"> </span><span class="nb">kill</span><span class="w"> </span>monck
 </code></pre></div>
 <p>The command shows the processes and asks:</p>
-<div class="highlight"><pre><span></span><code>DANGER: Jarvis kill R1 will terminate all 7 processes above.
-Kill 7 Jarvis process(es)? [y/N] y
-kill: SIGTERM=7 SIGKILL=6 gone=0 failed=0
+<div class="highlight"><pre><span></span><code>DANGER: Jarvis kill R1 will terminate all 8 processes above.
+Kill 8 Jarvis process(es)? [y/N] y
+kill: SIGTERM=8 SIGKILL=6 gone=0 failed=0
 All matched Jarvis processes terminated.
 </code></pre></div>
 <ul>
 <li>Only the selected scan stops. Without a reference, <code>kill</code> only shows the list.</li>
-<li>The order is: the Workers, the file helpers, the archiver, the control process, then Redis.</li>
+<li>The order is: the Workers, the file helpers, the archiver and the checkpoint process, the control process, then Redis.</li>
 <li>Jarvis-HEP sends SIGTERM, waits two seconds, then sends SIGKILL. <code>--no-force</code> sends only SIGTERM.</li>
 <li>A process that does not stop is shown with its PID, and the exit code is 1.</li>
 </ul>
@@ -4463,7 +4493,7 @@ Aborted.
 <div class="highlight"><pre><span></span><code>[Scan Performance]
 Field                       | Value
 scan                        | EggBox_Long
-sampler                     | ToyMCMCSampler
+sampler                     | ToyMCMC
 workers (configured / peak) | 2 / 2
 samples submitted           | 101237
 samples finished            | 101236

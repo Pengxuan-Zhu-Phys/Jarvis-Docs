@@ -1122,17 +1122,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#hts-higgstools" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        HTs: HiggsTools
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#your-own-functions" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3132,6 +3121,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4226,17 +4243,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#hts-higgstools" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        HTs: HiggsTools
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#your-own-functions" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4265,7 +4271,7 @@
 
 
 <h1 id="function-catalog">Function Catalog<a class="headerlink" href="#function-catalog" title="Permanent link">&para;</a></h1>
-<p>These are the 90 functions that ship with Jarvis-Operas 1.5.1, in nine namespaces. You install and declare nothing to use them. Your installation is the authority: <code>jopera list</code> and <code>jopera info &lt;name&gt;</code> show what you have.</p>
+<p>These are the 70 functions that ship with Jarvis-Operas 1.6.1, in eight namespaces. You install and declare nothing to use them. Your installation is the authority: <code>jopera list</code> and <code>jopera info &lt;name&gt;</code> show what you have.</p>
 <h2 id="namespaces">Namespaces<a class="headerlink" href="#namespaces" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -4332,13 +4338,6 @@
 <td>4</td>
 <td>Placeholder curves for tests</td>
 <td>A number</td>
-<td>None</td>
-</tr>
-<tr>
-<td><code>HTs</code></td>
-<td>20</td>
-<td>The optional HiggsTools evaluator and its helpers</td>
-<td>A mapping</td>
 <td>None</td>
 </tr>
 </tbody>
@@ -4476,7 +4475,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>stat.chi2_cov</code> matches lists and arrays by position. A live call:</p>
+<p><code>stat.chi2_cov</code> matches lists and arrays by position. In Python, it matches a pandas covariance <code>DataFrame</code> to a <code>DataFrame</code> of residuals by name. A missing or duplicate name is an error. A live call:</p>
 <div class="highlight"><pre><span></span><code>jopera<span class="w"> </span>call<span class="w"> </span>stat.chi2_cov<span class="w"> </span>--arg<span class="w"> </span><span class="s1">'residual=[1.0,-0.5]'</span><span class="w"> </span>--arg<span class="w"> </span><span class="s1">'cov=[[2.0,0.1],[0.1,1.0]]'</span>
 </code></pre></div>
 <p>The output is <code>0.8040201005025125</code>.</p>
@@ -4501,7 +4500,7 @@ nan
 </code></pre></div>
 <div class="admonition danger">
 <p class="admonition-title">WARNING</p>
-<p>In a likelihood term, <code>nan</code> gives <code>LogL = -inf</code>. The point stays <code>Completed</code>, so no error shows. A scan whose mass range goes past the curve gives those points no weight. Use a curve whose range covers your parameter range.</p>
+<p>In a likelihood term, <code>nan</code> makes the point fail in an MCMC or a nested scan. With the other methods, it gives <code>LogL = -inf</code>, and the point stays <code>Completed</code>. Thus a scan whose mass range goes past the curve gives those points no weight. Use a curve whose range covers your parameter range.</p>
 </div>
 <p>Example of a hard cut. <code>sigma_SI</code> is in cm², <code>m_chi</code> is in GeV:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Sampling</span><span class="p">:</span>
@@ -4789,43 +4788,8 @@ nan
 <p>The seven inputs come from the <code>Variables</code> with the same names. The grid has 111 multipole bins and does not change. <code>cmb.loglike</code> accepts exactly 111 values.</p>
 <h2 id="interp1-placeholder-curves">interp1: placeholder curves<a class="headerlink" href="#interp1-placeholder-curves" title="Permanent link">&para;</a></h2>
 <p>The four <code>interp1</code> functions show the four interpolation modes: linear or logarithmic in x and in y. Each one uses four points for x from 1 to 4. Use them only to learn how a curve function works. Do not use them in a physics result.</p>
-<p><code>jopera interp list</code> and <code>jopera interp validate</code> show the manifest of the shipped curves. Jarvis-Operas compiles the curves into <code>~/.jarvis-operas/curve-cache/</code> at the first use. <code>jopera init</code> does this before the first use.</p>
-<h2 id="hts-higgstools">HTs: HiggsTools<a class="headerlink" href="#hts-higgstools" title="Permanent link">&para;</a></h2>
-<p><code>HTs.evaluate</code> runs the HiggsTools evaluator on a prediction that you give: HiggsBounds limits and HiggsSignals fits. The other 19 functions are helpers for Python code. Jarvis-Operas does not install HiggsTools or its datasets. You need the <code>higgstools</code> Python package and local HB and HS dataset directories.</p>
-<p><code>HTs.evaluate</code> returns a mapping, so use it as an <code>Operas.Modules</code> entry. The keys of the result:</p>
-<table>
-<thead>
-<tr>
-<th>Key</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>status</code></td>
-<td><code>ok</code>, <code>invalid_input</code>, <code>unavailable</code> or <code>evaluation_error</code>. An excluded point is also <code>ok</code></td>
-</tr>
-<tr>
-<td><code>direct_exclusion</code></td>
-<td><code>allowed</code>, and the selected limits</td>
-</tr>
-<tr>
-<td><code>signal_measurements</code></td>
-<td>The <code>chisq</code> and the <code>loglike</code> of HiggsSignals</td>
-</tr>
-<tr>
-<td><code>provenance</code>, <code>warnings</code>, <code>errors</code></td>
-<td>The evaluator and datasets that were used, and the messages</td>
-</tr>
-</tbody>
-</table>
-<p>The evaluator finds the datasets in this order:</p>
-<ol>
-<li>The arguments <code>hb_dataset_path</code> and <code>hs_dataset_path</code>.</li>
-<li>The fields of the observables.</li>
-<li>The environment variables <code>HIGGSTOOLS_HBDATASET</code> and <code>HIGGSTOOLS_HSDATASET</code>.</li>
-<li><code>dataset_defaults</code>.</li>
-</ol>
+<p><code>jopera interp list</code> and <code>jopera interp validate</code> show the manifest of the shipped curves. Jarvis-Operas compiles the curves into <code>~/.jarvis/operas/curve-cache/</code> at the first use. <code>jopera init</code> does this before the first use.</p>
+<p><span id="hts-higgstools"></span></p>
 <h2 id="your-own-functions">Your own functions<a class="headerlink" href="#your-own-functions" title="Permanent link">&para;</a></h2>
 <p>A namespace that you load yourself joins this list. See <a href="../jarvis-operas/#add-your-own-functions">Use the Jarvis-Operas Registry</a>.</p>
 

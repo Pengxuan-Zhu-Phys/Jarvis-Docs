@@ -2969,6 +2969,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4172,10 +4200,10 @@
 <p><strong>The result you want.</strong> The same card and the same seed give the same points, on each computer, with each number of Workers.</p>
 <p><strong>What Jarvis-HEP does.</strong> For a fixed task card and a fixed <code>Bounds.seed</code>:</p>
 <ul>
-<li><strong>The points are the same for the fixed-set and contour methods.</strong> These methods are <code>Random</code>, <code>Grid</code>, <code>CSV</code>, <code>Bridson</code> and <code>AdaptiveBridson</code>. Each UUID comes from the method, the seed and the index of the point. The random numbers of each point come from the seed, not from the Worker.</li>
-<li><strong>A resume is exact for these methods.</strong> The method proposes the same points again, and the Archiver writes each UUID one time. No point is missing and no point is written two times. See <a href="../../running/checkpoint/">Checkpoint and Resume</a>.</li>
-<li><strong>A replay is exact.</strong> A <code>CSV</code> card runs exported points again with their UUIDs. See <a href="../../samplers/csv/#run-the-best-points-again">CSV</a>.</li>
-<li><strong>A sampler that you wrote is tied to its file.</strong> Its points depend only on the seed and the index. A SHA-256 binds each scan to the file that drew its points. See <a href="../../samplers/external/#interrupt-and-resume">Write and Load Your Own Sampler</a>.</li>
+<li><strong>Repeat a draw.</strong> Keep the seed, the input files and the method settings fixed. For example, <code>Random</code> uses the seed and the point index to make each UUID.</li>
+<li><strong>Resume a scan.</strong> The checkpoint records sampler progress. A crash can leave missing or repeated rows in the database. <a href="../../running/checkpoint/#check-the-saved-results">Check the saved results</a> before you analyse them.</li>
+<li><strong>Replay a CSV file.</strong> Keep the original UUIDs and the input columns. Without a UUID, the sampler uses the file path and row number to make one. See <a href="../../samplers/csv/#run-the-best-points-again">CSV</a>.</li>
+<li><strong>A sampler that you wrote is tied to its file.</strong> A SHA-256 binds each scan to the file that drew its points. See <a href="../../samplers/external/#interrupt-and-resume">Write and Load Your Own Sampler</a>.</li>
 </ul>
 <p>A test ran one <code>Random</code> card with <code>seed: 7</code> and 50 points, one time with 1 Worker and one time with 3 Workers. The two <code>samples.csv</code> files had the same 50 UUIDs and the same values.</p>
 <p>The nested methods, <code>Dynesty</code> and <code>MultiNest</code>, are different. Each proposed point gets a new random UUID. A fixed seed gives the same sequence of points, but not the same UUIDs. In a test, two runs of one <code>Dynesty</code> card gave the same 8417 points and no common UUID. A nested scan resumes from the state of the engine, not from the UUIDs.</p>
@@ -4186,8 +4214,8 @@
 <h2 id="the-seed">The seed<a class="headerlink" href="#the-seed" title="Permanent link">&para;</a></h2>
 <p><strong>The problem.</strong> A card without a seed can give new points at each run, or the same points. You must know which.</p>
 <p><strong>The result you want.</strong> You know when two runs give the same points and when they give different points.</p>
-<p><strong>What Jarvis-HEP does.</strong> Each run has a seed. <code>Bounds.seed</code> has the default <code>0</code>, and <code>0</code> is a seed like each other value. Thus a card without a seed gives the same points at each run. In a test, two runs of one card without <code>seed</code> gave the same 20 UUIDs.</p>
-<p>Thus a seed does not give reproducibility. You have it already. A seed gives <em>independence</em>. To get two different sets of points from one card, give the two runs two different seeds. A run with <code>seed: 7</code> and a run without a seed had no common UUID.</p>
+<p><strong>What Jarvis-HEP does.</strong> For <code>Random</code>, <code>Bounds.seed</code> defaults to <code>0</code>. Two runs of the same card without a seed use the same random stream. Set a different seed for a different stream. For example, set <code>seed: 7</code> for a second run.</p>
+<p>For <code>CSV</code>, the file supplies the points. Its <code>Bounds</code> block does not accept <code>seed</code>.</p>
 <p>See <a href="../../core/samplers/#bounds">The Sampling Block</a>.</p>
 <h2 id="the-identity-of-a-run">The identity of a run<a class="headerlink" href="#the-identity-of-a-run" title="Permanent link">&para;</a></h2>
 <p><strong>The problem.</strong> A month later, you have three output directories and you do not know which run made which file.</p>
@@ -4205,7 +4233,7 @@
 <p><strong>What Jarvis-HEP does.</strong> The project holds what you need to run again, and the packer knows it:</p>
 <div class="highlight"><pre><span></span><code>Jarvis<span class="w"> </span>project<span class="w"> </span>pack<span class="w"> </span>.<span class="w"> </span>--repro
 </code></pre></div>
-<p>The archive holds each entry at the top level of the project that is not hidden. These are the cards with their seeds, the data, the <code>LibDeps</code> declarations, the outputs and the markers. It also holds the source of each sampler that you wrote. See <a href="../../running/project/#pack-a-project">Standalone Projects</a>.</p>
+<p>The archive holds each entry at the top level of the project that is not hidden. These are the cards with their seeds, the data, the <code>LibDeps</code> declarations, the outputs and the markers. It also holds the source of each sampler that you wrote. It does not hold <code>deps/build/</code>: Jarvis-HEP builds the libraries again from <code>LibDeps</code>. See <a href="../../running/project/#pack-a-project">Standalone Projects</a>.</p>
 <p>The archive cannot hold the external tools, their compilers or the operating system. Write these items in the <code>README.md</code> of the project:</p>
 <ul>
 <li>The names and the versions of the tools, for example SPheno 4.0.5, and how you built them. The <code>installation.commands</code> of <code>LibDeps</code> record the build steps. The compilers and the system libraries are yours to record. See <a href="../../core/library/">LibDeps</a>.</li>
@@ -4218,13 +4246,13 @@
 <span class="w">  </span><span class="nt">"ok"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"version"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Jarvis-HEP"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2.1.2"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2.1.5"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"ecosystem"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Jarvis-HEP"</span><span class="p">,</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2.1.2"</span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Jarvis-HEP-Sampler"</span><span class="p">,</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.2.0"</span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Jarvis-Operas"</span><span class="p">,</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.5.1"</span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Jarvis-PLOT"</span><span class="p">,</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2.1.13"</span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Jarvis-HEP-Portal"</span><span class="p">,</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.5.3"</span><span class="p">}</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Jarvis-HEP"</span><span class="p">,</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2.1.5"</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Jarvis-HEP-Sampler"</span><span class="p">,</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.2.2"</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Jarvis-Operas"</span><span class="p">,</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.6.1"</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Jarvis-PLOT"</span><span class="p">,</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2.2.1"</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Jarvis-HEP-Portal"</span><span class="p">,</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.5.6"</span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
 </code></pre></div>
@@ -4232,7 +4260,7 @@
 <p>Do these steps for each scan that goes into a paper:</p>
 <ol>
 <li>Put the card in version control. Set a <code>Bounds.seed</code> and a <code>Scan.name</code> that tells what the scan is. Write the versions of the tools in <code>README.md</code>.</li>
-<li>Run the scan. If it stops, resume it. An interruption costs nothing.</li>
+<li>Run the scan. If it stops, <a href="../../running/checkpoint/#resume-after-a-stop">back up the results before you resume</a>.</li>
 <li>Archive <code>outputs/&lt;scan&gt;/</code>, or pack the project with <code>Jarvis project pack . --repro</code>.</li>
 <li>Keep the plot scenes of the figures in the same project. See <a href="../../jarvisplot/recipes/">Plot Recipes</a>.</li>
 <li>To check again, unpack the archive. Run <code>Jarvis check</code> on known points. Then run the scan again, or replay the published points with a <code>CSV</code> card.</li>

@@ -3077,6 +3077,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../methods/plot/" class="md-nav__link">
         
   
@@ -4239,11 +4267,7 @@
 <span class="w">        </span><span class="nt">method</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">scatter</span>
 <span class="w">        </span><span class="nt">coordinates</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">x</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="nv">x</span><span class="p p-Indicator">},</span><span class="nt"> y</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="nv">y</span><span class="p p-Indicator">}}</span>
 </code></pre></div>
-<p>Jarvis-PLOT reads the file at the first call. Each <code>expr</code>, <code>filter</code> and <code>add_column</code> can call the function.</p>
-<div class="admonition note">
-<p class="admonition-title">NOTE</p>
-<p>In Jarvis-PLOT 2.1.13, <code>jplot doctor</code> does not load <code>Functions</code>. For the scene above, it gives <code>JP-VIZ-003 transform 'filter' emptied the table</code> and the status <code>failed</code>. The draw is correct: in a test, 236 of 500 points were below the line.</p>
-</div>
+<p>Jarvis-PLOT reads the file at the first call. Each <code>expr</code>, <code>filter</code> and <code>add_column</code> can call the function. <code>jplot doctor</code> also loads it. In a test with the scene above, 236 of 500 points were below the line.</p>
 <h2 id="a-map-from-scattered-points">A map from scattered points<a class="headerlink" href="#a-map-from-scattered-points" title="Permanent link">&para;</a></h2>
 <p>A scan gives points at positions that you did not select. The map functions of Matplotlib need values on a regular grid. Five methods read <code>style.interp</code>: <code>jpfield</code>, <code>jpcontour</code>, <code>jpcontourf</code>, <code>contour</code> and <code>contourf</code>. When the block exists, Jarvis-PLOT interpolates the points on a fine grid before it draws. Other methods ignore the block.</p>
 <p>An analogy: the scan points are the weather stations, called the <em>cores</em>. The pixels of the map are the <em>query grid</em>. A pixel takes its value from the stations around it.</p>

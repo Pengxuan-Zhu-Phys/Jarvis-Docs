@@ -3082,6 +3082,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../methods/plot/" class="md-nav__link">
         
   
@@ -4406,6 +4434,11 @@ x|good,"x, LogL &gt; -2",2.6,1.6,3.4
 <td>no</td>
 <td>The appearance: <code>axis</code>, <code>grid</code>, <code>box</code>, <code>overlays</code>, <code>geometry</code> and others</td>
 </tr>
+<tr>
+<td><code>web_rows</code></td>
+<td>no</td>
+<td><code>{width_px: 560, row_height_px: 32}</code>: also writes one SVG file for each row, and the shared axis in <code>header.svg</code>, into the folder <code>&lt;name&gt;.web/</code></td>
+</tr>
 </tbody>
 </table>
 <ul>
@@ -4437,10 +4470,7 @@ x|good,"x, LogL &gt; -2",2.6,1.6,3.4
 <li>Iterations: the iteration at which the sampler found each point.</li>
 </ol>
 <p>The method reads these columns: <code>log_PriorVolume</code>, <code>log_Like</code>, <code>log_weight</code>, <code>log_Evidence</code>, <code>log_Evidence_err</code>, <code>samples_nlive</code> and <code>samples_it</code>. The short names <code>logvol</code>, <code>logl</code>, <code>logwt</code>, <code>logz</code>, <code>logzerr</code>, <code>nlive</code> and <code>it</code> also work.</p>
-<div class="admonition note">
-<p class="admonition-title">NOTE</p>
-<p>In Jarvis-PLOT 2.1.13, the run plot that <code>Jarvis plot</code> makes after a Dynesty scan stops with <code>could not find a column for 'logvol'</code>, although the file has <code>log_PriorVolume</code>. See <a href="../jarvisplot/">Jarvis-PLOT Overview</a>.</p>
-</div>
+<p>After a <code>Dynesty</code> or a <code>MultiNest</code> scan, Jarvis-HEP writes this figure into the scene of the run. See <a href="../jarvisplot/#the-figures-of-each-run">Jarvis-PLOT Overview</a>.</p>
 <h2 id="failure-modes">Failure modes<a class="headerlink" href="#failure-modes" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

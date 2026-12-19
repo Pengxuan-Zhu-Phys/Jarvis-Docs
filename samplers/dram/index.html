@@ -3082,6 +3082,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4314,7 +4342,7 @@
 </table>
 <p>A key that is missing or not valid gives <code>JV2-SCH-001</code> and a code from <code>JV2-MTH-100</code> to <code>JV2-MTH-108</code>. A <code>dr_steps</code> of 3 or more stops the load: <code>DRAM</code> has only two stages.</p>
 <h2 id="checkpoint-and-resume">Checkpoint and resume<a class="headerlink" href="#checkpoint-and-resume" title="Permanent link">&para;</a></h2>
-<p>The checkpoint is <code>checkpoints/&lt;scan&gt;/DRAM/state.pkl</code>. It holds the state of each chain, its covariance and the stage of the proposal in the queue. A resume continues at the same stage. The rules are the rules of <a href="../toymcmc/#checkpoint-and-resume">ToyMCMC</a>.</p>
+<p>The checkpoint is <code>checkpoints/&lt;scan&gt;/DRAM/runtime.pickle</code>. It holds the state of each chain, its covariance and the stage of the proposal in the queue. A resume continues at the same stage. The rules are the rules of <a href="../toymcmc/#checkpoint-and-resume">ToyMCMC</a>.</p>
 <h2 id="reading-the-log">Reading the log<a class="headerlink" href="#reading-the-log" title="Permanent link">&para;</a></h2>
 <p>The settings add one row to the <a href="../ammcmc/#reading-the-log">AMMCMC</a> settings:</p>
 <div class="highlight"><pre><span></span><code>delayed-rejection stages  | 2

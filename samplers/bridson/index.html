@@ -3082,6 +3082,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4296,13 +4324,13 @@
 </tr>
 </tbody>
 </table>
-<p><code>Bridson</code> is practical for 2 to about 4 dimensions. For more dimensions, use <a href="../random/">Random</a>.</p>
+<p><code>Bridson</code> works with 2 to 4 variables. With each other number, the run stops with <code>Bridson supports 2d to 4d parameter spaces only</code>. For more dimensions, use <a href="../random/">Random</a>.</p>
 <div class="admonition tip">
 <p class="admonition-title">TIP</p>
 <p>Map in two steps. First, do a coarse <code>Bridson</code> scan with <code>radius</code> about 0.1. Then run the interesting points again with <a href="../csv/">CSV</a>, or do a finer <code>Bridson</code> scan in smaller limits.</p>
 </div>
 <h2 id="checkpoint-and-resume">Checkpoint and resume<a class="headerlink" href="#checkpoint-and-resume" title="Permanent link">&para;</a></h2>
-<p>The checkpoint directory is <code>checkpoints/&lt;scan&gt;/Bridson/</code>. It has <code>state.pkl</code> and <code>points.npy</code>, the packed point set. A resume reads <code>points.npy</code>, checks its fingerprint and sends only the points that are not complete. It does not pack again. If <code>points.npy</code> is missing or damaged, the scan starts again from the first point. See <a href="../../running/checkpoint/">Checkpoint and Resume</a>.</p>
+<p>The checkpoint directory is <code>checkpoints/&lt;scan&gt;/Bridson/</code>. <code>all.pickle</code> holds the packed points and their UUIDs. Jarvis-HEP writes it one time, at the start. <code>runtime.pickle</code> holds the position in the set and the unfinished points. A resume reads the points from <code>all.pickle</code> and does not pack again. If <code>all.pickle</code> is missing or belongs to a different scan, the scan starts again from the first point. See <a href="../../running/checkpoint/">Checkpoint and Resume</a>.</p>
 <h2 id="reading-the-log">Reading the log<a class="headerlink" href="#reading-the-log" title="Permanent link">&para;</a></h2>
 <p>The settings at the start of <code>logs/&lt;scan&gt;/sampler.log</code>:</p>
 <div class="highlight"><pre><span></span><code>Bridson Sampler Settings -&gt;
@@ -4320,10 +4348,9 @@ max attempts per point | 30
 <div class="highlight"><pre><span></span><code>Bridson Grid -&gt; points -&gt; 11 | radius -&gt; 0.3 | built in -&gt; 00:00:00.002
 </code></pre></div>
 <p>Read this line first. If the number is too large, stop the scan with <strong>Ctrl+C</strong> and increase <code>radius</code>.</p>
-<p>When the queue is full, the sampler waits:</p>
-<div class="highlight"><pre><span></span><code>backpressure wait: inflight=2/2 submitted=2 finished=0 queued=0
+<p>During the scan, it prints the progress in parts per thousand:</p>
+<div class="highlight"><pre><span></span><code>909‰ of 10/11 samples submitted in 00:00:00.934
 </code></pre></div>
-<p>This is normal. <code>inflight</code> is limited by <code>max_worker</code>.</p>
 <p>The summary at the end:</p>
 <div class="highlight"><pre><span></span><code>Bridson Sampler Summary -&gt;
 Field            | Value
@@ -4335,12 +4362,14 @@ failed           | 0
 elapsed          | 00:00:02.417
 radius           | 0.3
 grid points      | 11
-candidates drawn | 11
-points submitted | 11
+points generated | 11
+completed        | 11
+failed           | 0
+unfinished       | 0
 </code></pre></div>
-<p><code>grid points</code> is the size of the packed set. <code>points submitted</code> is the number that passed <code>selection</code>.</p>
+<p><code>grid points</code> is the size of the packed set. <code>points generated</code> is the number that passed <code>selection</code>.</p>
 <h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
-<p><code>Bridson</code> is the default method after the workflow works. It gives an even cover with no axis pattern. The cost is a point count that comes from <code>radius</code>, and a practical limit of about 4 dimensions.</p>
+<p><code>Bridson</code> is the default method after the workflow works. It gives an even cover with no axis pattern. The cost is a point count that comes from <code>radius</code>, and a limit of 4 dimensions.</p>
 <table>
 <thead>
 <tr>
@@ -4363,7 +4392,7 @@ points submitted | 11
 </tr>
 <tr>
 <td>Checkpoint</td>
-<td>The packed point set in <code>points.npy</code> and the position in it</td>
+<td>The packed point set in <code>all.pickle</code>, the position in it and the unfinished points</td>
 </tr>
 <tr>
 <td>Budget keys</td>

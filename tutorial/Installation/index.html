@@ -374,6 +374,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#install-the-font-for-the-figures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install the font for the figures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#check-the-installation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3082,6 +3093,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4115,6 +4154,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#install-the-font-for-the-figures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install the font for the figures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#check-the-installation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4227,6 +4277,24 @@
 <p class="admonition-title">CAUTION</p>
 <p>On Ubuntu and Debian, the Redis package also starts a system service on port 6379. A task card that sets no port then fails with <code>Redis port 127.0.0.1:6379 is already used by another program</code>. Stop the service with <code>sudo systemctl disable --now redis-server</code>, or set a free port in the card.</p>
 </div>
+<h2 id="install-the-font-for-the-figures">Install the font for the figures<a class="headerlink" href="#install-the-font-for-the-figures" title="Permanent link">&para;</a></h2>
+<p>The default badge uses Fira Code. A scan can finish even if a missing font stops the draw. With Jarvis-PLOT 2.2.1, check the fonts before the first scan.</p>
+<ol>
+<li>
+<p>Check the fonts available to Jarvis-PLOT.</p>
+<div class="highlight"><pre><span></span><code>jplot<span class="w"> </span>fonts<span class="w"> </span>check
+</code></pre></div>
+</li>
+<li>
+<p>If Fira Code or Liberation Sans is missing, install the standard set on a computer with internet access.</p>
+<div class="highlight"><pre><span></span><code>jplot<span class="w"> </span>fonts<span class="w"> </span>install<span class="w"> </span>standard
+</code></pre></div>
+</li>
+<li>
+<p>Run <code>jplot fonts check</code> again. Exit code <code>0</code> means the check passed.</p>
+</li>
+</ol>
+<p>If your version has no <code>fonts install</code> command, install Fira Code with your system package manager. See <a href="../../jarvisplot/style/#fonts">Style Cards and Fonts</a> for offline installation and other missing fonts.</p>
 <h2 id="check-the-installation">Check the installation<a class="headerlink" href="#check-the-installation" title="Permanent link">&para;</a></h2>
 <ol>
 <li>

@@ -3082,6 +3082,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4218,12 +4246,17 @@ Initializing the Random Sampling
 <tr>
 <td><code>factory.log</code></td>
 <td>The task factory</td>
-<td>Workers started and replaced, the watchdog mode</td>
+<td>Workers started and replaced, the watchdog mode, the pauses for the packing of buckets</td>
 </tr>
 <tr>
 <td><code>sampler.log</code></td>
 <td>The sampler</td>
-<td>The settings, the progress, the checkpoint saves</td>
+<td>The settings, the progress, the summary</td>
+</tr>
+<tr>
+<td><code>checkpoint.log</code></td>
+<td>The checkpoint process</td>
+<td>Each checkpoint save</td>
 </tr>
 <tr>
 <td><code>archiver.log</code></td>
@@ -4240,11 +4273,6 @@ Initializing the Random Sampling
 <td>One Worker each</td>
 <td>The start of the Worker, and a crash</td>
 </tr>
-<tr>
-<td><code>library-&lt;name&gt;.log</code></td>
-<td>One library build</td>
-<td>The build of a <code>LibDeps</code> library</td>
-</tr>
 </tbody>
 </table>
 <div class="admonition warning">
@@ -4252,6 +4280,7 @@ Initializing the Random Sampling
 <p>The sampler writes to <code>sampler.log</code>, not to <code>core.log</code>. This includes each progress line of <code>Dynesty</code> and <code>MultiNest</code>. If you watch <code>core.log</code>, a nested scan looks silent.</p>
 </div>
 <ul>
+<li>The log of a library build, <code>library-&lt;name&gt;.log</code>, is not in this directory. It is in <code>deps/build/logs/</code>, or in <code>logs/</code> under your <code>LibDeps.path</code>. See <a href="../../core/library/#build-a-tool">LibDeps</a>.</li>
 <li>A Worker file is short. What a Worker does for each point goes to the file of that point.</li>
 <li>A new run of the same <code>Scan.name</code> adds its entries to the same files.</li>
 <li>Each file rotates at 5 MiB. <code>core.log</code> becomes <code>core.log.1</code>, <code>core.log.1</code> becomes <code>core.log.2</code>, and so on. Jarvis-HEP keeps seven old files. Thus a long run loses its first lines. To keep the start of a long run, copy the file early.</li>

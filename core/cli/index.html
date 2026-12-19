@@ -3126,6 +3126,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4260,7 +4288,7 @@
 <li><code>Jarvis -h</code> shows all commands in seven groups.</li>
 <li><code>Jarvis &lt;command&gt; -h</code> shows the arguments and options of one command.</li>
 </ul>
-<p>The same task card goes to each command. You do not keep a test copy of a card. All Jarvis command-line tools follow one design for help, versions, errors, exit codes and JSON output. The <a href="https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Ecosystem/JARVIS_CLI_DESIGN.md">Jarvis CLI design</a> gives the rules.</p>
+<p>The same task card goes to each command. You do not keep a test copy of a card. All Jarvis command-line tools follow one design for help, versions, errors, exit codes and JSON output.</p>
 <h2 id="check-and-run-a-card">Check and run a card<a class="headerlink" href="#check-and-run-a-card" title="Permanent link">&para;</a></h2>
 <p>Use the three commands in this order. Each one costs more and finds a different type of problem.</p>
 <ul>
@@ -4270,7 +4298,7 @@
 </ul>
 <p><code>Jarvis run</code> options:</p>
 <ul>
-<li><code>--resume</code>: continues from the checkpoint without a question. Without a checkpoint, the scan starts from the first point.</li>
+<li><code>--resume</code>: requests a resume without a prompt. A missing checkpoint gives exit code <code>1</code>. <a href="../../running/checkpoint/#resume-after-a-stop">Back up the scan first</a>. A rejected sampler state can start a fresh scan.</li>
 <li><code>--strict</code>: changes each validation warning to an error.</li>
 <li><code>--skip-library-installation</code>: builds nothing under <code>LibDeps</code>. Each declared library path must exist.</li>
 <li><code>--skip-draw-flowchart</code>: does not write <code>flowchart.json</code> and <code>flowchart.png</code>.</li>
@@ -4282,7 +4310,7 @@
 <p><code>Jarvis check</code> takes <code>--skip-library-installation</code>, <code>--strict</code>, <code>--console-level</code> (default <code>DEBUG</code>) and <code>--silence</code>. It also takes <code>--timeout &lt;seconds&gt;</code>, the maximum wait for the points to reach the database.</p>
 <p>If a checkpoint exists and you do not give <code>--resume</code>, <code>Jarvis run</code> asks if you want to start again. With no answer in 30 seconds, or with no terminal, the scan resumes. See <a href="../../running/checkpoint/">Checkpoint and Resume</a>.</p>
 <p><code>Jarvis run</code> refuses a card whose <code>Scan.name</code> belongs to one of your live scans. The exit code is <code>1</code>.</p>
-<p>To stop a scan, push <strong>Ctrl+C</strong>. Jarvis-HEP saves the checkpoint and stops all processes of the scan. Jarvis-HEP ignores <strong>Ctrl+Z</strong> during a scan.</p>
+<p>To stop a scan, push <strong>Ctrl+C</strong>. Jarvis-HEP stops all processes of the scan and keeps the last checkpoint. Jarvis-HEP ignores <strong>Ctrl+Z</strong> during a scan.</p>
 <p>At the end, the run prints one line to standard error:</p>
 <div class="highlight"><pre><span></span><code>RunOutcome status=success submitted=20 completed=20 failed=0 archived=20 exit=0
 </code></pre></div>
@@ -4299,7 +4327,7 @@
 <p>A reference is <code>R1</code>, <code>R2</code> and so on, the exact <code>Scan.name</code>, or the PID of the control process. Use <code>Scan.name</code> in a script. <code>ZP</code> names the processes that remain after their control process died.</p>
 <div class="admonition warning">
 <p class="admonition-title">CAUTION</p>
-<p>Use <strong>Ctrl+C</strong> to stop a scan, not <code>Jarvis kill</code>. <code>Jarvis kill</code> does not save the checkpoint, so the work after the last checkpoint is lost.</p>
+<p>Use <strong>Ctrl+C</strong> to stop a scan, not <code>Jarvis kill</code>. <code>Jarvis kill</code> does not let the scan write its last results and its run summary.</p>
 </div>
 <p><a href="../../running/monitoring/">Monitoring</a> explains the live view.</p>
 <h2 id="export-and-plot-the-results">Export and plot the results<a class="headerlink" href="#export-and-plot-the-results" title="Permanent link">&para;</a></h2>
@@ -4338,12 +4366,14 @@
 <h2 id="short-forms">Short forms<a class="headerlink" href="#short-forms" title="Permanent link">&para;</a></h2>
 <p>The last group of <code>Jarvis -h</code> has short forms with the card first. Use the subcommands in scripts.</p>
 <ul>
-<li><code>Jarvis &lt;card&gt;.yaml</code> is <code>Jarvis run &lt;card&gt;.yaml</code>.</li>
 <li><code>Jarvis &lt;card&gt;.yaml --validate</code> is <code>Jarvis validate &lt;card&gt;.yaml</code>.</li>
 <li><code>Jarvis &lt;card&gt;.yaml --convert</code> is <code>Jarvis convert &lt;card&gt;.yaml</code>.</li>
 <li><code>Jarvis &lt;scene&gt;.yaml --plot</code> is <code>Jarvis plot &lt;scene&gt;.yaml</code>.</li>
 <li><code>Jarvis --monitor</code> is <code>Jarvis monitor</code>.</li>
 </ul>
+<p>A scan has no short form. Start it with <code>Jarvis run &lt;card&gt;.yaml</code>, and continue it with <code>Jarvis run &lt;card&gt;.yaml --resume</code>. <code>Jarvis &lt;card&gt;.yaml</code> stops with exit code <code>2</code>:</p>
+<div class="highlight"><pre><span></span><code>Unknown command '&lt;card&gt;.yaml'. See Jarvis -h.
+</code></pre></div>
 <p>A subcommand and a short form for a different command in one call stop with <code>conflicting CLI intents</code>. <code>Jarvis</code> with no argument stops with exit code <code>2</code>.</p>
 <h2 id="exit-codes">Exit codes<a class="headerlink" href="#exit-codes" title="Permanent link">&para;</a></h2>
 <ul>

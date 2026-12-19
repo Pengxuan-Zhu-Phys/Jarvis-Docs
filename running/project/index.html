@@ -3121,6 +3121,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4280,10 +4308,11 @@ Jarvis<span class="w"> </span>run<span class="w"> </span>bin/quickstart_bridson_
 <li><code>--repro</code>: each entry at the top level that is not hidden. This is sufficient to run the project on a different machine.</li>
 <li><code>--full</code>: all files under the project root.</li>
 </ul>
-<div class="admonition note">
-<p class="admonition-title">NOTE</p>
-<p><code>--share</code> also keeps the hidden folders <code>.jarvis2/</code> and <code>.redis/</code> of each scan in <code>outputs/</code>. To remove them, add a rule. See <a href="#add-your-own-rules">Add your own rules</a>.</p>
-</div>
+<p><code>--share</code> and <code>--repro</code> leave out two parts that each computer makes again:</p>
+<ul>
+<li><code>deps/build/</code>: the libraries that Jarvis-HEP built from <code>LibDeps</code>. See <a href="../../core/library/">LibDeps</a>.</li>
+<li><code>.jarvis2/</code> and <code>.redis/</code>: the runtime record and the Redis data of each scan.</li>
+</ul>
 <p>Each profile also removes common unwanted files: <code>.git/</code>, <code>__pycache__</code>, tool caches, <code>.DS_Store</code>, and files that end in <code>.pyc</code>, <code>.pyo</code>, <code>.tmp</code> or <code>.lock</code>.</p>
 <h3 id="what-the-archive-holds">What the archive holds<a class="headerlink" href="#what-the-archive-holds" title="Permanent link">&para;</a></h3>
 <p>Each file is under the project folder. The folder <code>.jarvis-pack/</code> records the pack:</p>
@@ -4297,7 +4326,7 @@ Jarvis<span class="w"> </span>run<span class="w"> </span>bin/quickstart_bridson_
 <h3 id="add-your-own-rules">Add your own rules<a class="headerlink" href="#add-your-own-rules" title="Permanent link">&para;</a></h3>
 <p>Add a <code>pack</code> block to <code>jarvis.project.yaml</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">pack</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">exclude</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">deps/build/</span><span class="p p-Indicator">]</span><span class="w">             </span><span class="c1"># each profile</span>
+<span class="w">  </span><span class="nt">exclude</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">data/raw/</span><span class="p p-Indicator">]</span><span class="w">               </span><span class="c1"># each profile</span>
 <span class="w">  </span><span class="nt">share</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">exclude</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">bin/</span><span class="p p-Indicator">]</span><span class="w">                  </span><span class="c1"># this profile only</span>
 <span class="w">    </span><span class="nt">include</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">bin/quickstart_random.yaml</span><span class="p p-Indicator">]</span>
@@ -4325,10 +4354,11 @@ Jarvis<span class="w"> </span>project<span class="w"> </span>pack<span class="w"
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deps/build/</span>
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">logs/a.log</span>
 </code></pre></div>
+<p>You cannot use <code>--man</code> together with <code>--encrypt</code>.</p>
 <p>Edit the manifest. Then give it to <code>pack</code> in place of the project:</p>
 <div class="highlight"><pre><span></span><code>Jarvis<span class="w"> </span>project<span class="w"> </span>pack<span class="w"> </span>MyScan/pack_20261031_001.yaml
 </code></pre></div>
-<p>The line <code>Archive</code> of the output gives the path of the archive. Keep the manifest as a record of what left the machine.</p>
+<p>The archive goes next to the manifest. The line <code>Archive</code> of the output gives its path. Keep the manifest as a record of what left the machine.</p>
 <h2 id="get-an-example-from-the-catalog">Get an example from the catalog<a class="headerlink" href="#get-an-example-from-the-catalog" title="Permanent link">&para;</a></h2>
 <p>The official catalog is one JSON file in the <code>Jarvis-Examples</code> repository.</p>
 <ul>
@@ -4336,12 +4366,15 @@ Jarvis<span class="w"> </span>project<span class="w"> </span>pack<span class="w"
 <li><code>Jarvis project info &lt;name&gt;</code>: one entry, with its entry card.</li>
 <li><code>Jarvis project fetch &lt;name&gt;</code>: download and unpack a project.</li>
 </ul>
-<p>The output of <code>Jarvis project info Eggbox</code>:</p>
-<div class="highlight"><pre><span></span><code>SUMMARY       Bridson + Jarvis-Operas standalone example (public share package).
+<p>The output of <code>Jarvis project info EggBox</code>:</p>
+<div class="highlight"><pre><span></span><code>SUMMARY       EggBox sampling examples with Calculator and Opera scan cards
+              and the DNN and SliceMCMC plugins.
 CATEGORY      sampling
 ACCESS        public
 KEY REQUIRED  no
-ENTRYPOINT    bin/Example_Bridson_Operas.yaml
+ENTRYPOINT    bin/Example_Bridson_Opera.yaml
+COMPATIBILITY Includes deps/DNN.py and deps/SliceMCMC.py. Only the DNN cards
+              require PyTorch (torch &gt;= 2.0).
 </code></pre></div>
 <p>Jarvis-HEP reads the catalog in this order:</p>
 <ol>
@@ -4369,7 +4402,8 @@ Jarvis<span class="w"> </span>project<span class="w"> </span>fetch<span class="w
 <p>Pack and encrypt in one step:</p>
 <div class="highlight"><pre><span></span><code>Jarvis<span class="w"> </span>project<span class="w"> </span>pack<span class="w"> </span>MyPrivate<span class="w"> </span>--repro<span class="w"> </span>--encrypt<span class="w"> </span>--key<span class="w"> </span><span class="s1">'YOUR_KEY'</span>
 </code></pre></div>
-<p>To encrypt an archive that exists, use <code>Jarvis project encrypt &lt;archive&gt;.tar.gz --key 'YOUR_KEY'</code>.</p>
+<p>The output is one file, <code>&lt;archive&gt;.tar.gz.jenc</code>. No archive without encryption stays on the disk.</p>
+<p>Always write <code>--encrypt</code>. With <code>--key</code> alone, <code>pack</code> stops and writes no archive. To encrypt an archive that exists, use <code>Jarvis project encrypt &lt;archive&gt;.tar.gz --key 'YOUR_KEY'</code>.</p>
 </li>
 <li>
 <p>Upload the <code>.jenc</code> file.</p>
@@ -4379,7 +4413,7 @@ Jarvis<span class="w"> </span>project<span class="w"> </span>fetch<span class="w
 </ol>
 <div class="admonition danger">
 <p class="admonition-title">WARNING</p>
-<p><code>pack --encrypt</code> keeps the archive without encryption next to the <code>.jenc</code> file. Do not upload the <code>.tar.gz</code>. Delete it after you examine the <code>.jenc</code> file.</p>
+<p><code>Jarvis project encrypt</code> keeps the archive that you give it. Do not upload the <code>.tar.gz</code>. Delete it after you examine the <code>.jenc</code> file.</p>
 </div>
 <p>The encryption is AES-256-CBC with PBKDF2, compatible with OpenSSL. It uses <code>openssl</code> if it is installed, and the Python package <code>cryptography</code> if not. The encryption protects only the content. The names, summaries and URLs of the catalog are public. All users share one key.</p>
 <div class="admonition warning">

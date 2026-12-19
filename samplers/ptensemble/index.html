@@ -3093,6 +3093,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4294,9 +4322,9 @@
 </table>
 <p>The ladder codes are the codes of <a href="../ptmcmc/#keys">PTMCMC</a>. A <code>stretch_a</code> of 1 or less gives <code>JV2-SCH-001</code> and <code>JV2-MTH-072</code>.</p>
 <h2 id="outputs">Outputs<a class="headerlink" href="#outputs" title="Permanent link">&para;</a></h2>
-<p>The outputs are the outputs of <a href="../ptmcmc/#outputs">PTMCMC</a>. For the posterior, use only the cold chain: <code>temperature</code> equal to <code>1.0</code> in <code>chain_history.csv</code>, or <code>chain_id</code> equal to <code>0</code> in <code>samples.csv</code>.</p>
+<p>The outputs are the outputs of <a href="../ptmcmc/#outputs">PTMCMC</a>. For the posterior, follow the cold chain at <code>temperature</code> equal to <code>1.0</code> in <code>chain_history.csv</code>. Filtering <code>samples.csv</code> by <code>chain_id</code> alone also keeps rejected proposals.</p>
 <h2 id="checkpoint-and-resume">Checkpoint and resume<a class="headerlink" href="#checkpoint-and-resume" title="Permanent link">&para;</a></h2>
-<p>The checkpoint is <code>checkpoints/&lt;scan&gt;/PTEnsemble/state.pkl</code>. The rules are the rules of <a href="../ptmcmc/#checkpoint-and-resume">PTMCMC</a>.</p>
+<p>The checkpoint is <code>checkpoints/&lt;scan&gt;/PTEnsemble/runtime.pickle</code>. The rules are the rules of <a href="../ptmcmc/#checkpoint-and-resume">PTMCMC</a>.</p>
 <h2 id="reading-the-log">Reading the log<a class="headerlink" href="#reading-the-log" title="Permanent link">&para;</a></h2>
 <p>The settings are the settings of <a href="../ptmcmc/#reading-the-log">PTMCMC</a>, with one more row:</p>
 <div class="highlight"><pre><span></span><code>stretch a            | 2.0

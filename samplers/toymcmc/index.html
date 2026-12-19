@@ -3093,6 +3093,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4198,7 +4226,7 @@
 <li>A rejected proposal keeps the chain at its current point. The step counts in <code>num_iters</code>.</li>
 </ol>
 <p>Each chain has one proposal in the queue at a time. A chain proposes again as soon as its own result returns. It does not wait for the other chains. Use at least as many chains as workers. With fewer chains, some workers have no work, and the log gives a warning.</p>
-<p>A failed evaluation gives no log L. With <code>on_failure: reject</code>, the chain rejects the proposal and continues. With <code>on_failure: halt</code>, the scan stops.</p>
+<p>An evaluation that gives log L = −∞ is valid, and the chain rejects the proposal. A failed evaluation gives no log L: for example, a calculator stops, or a likelihood term is <code>nan</code>. With <code>on_failure: reject</code>, the chain rejects the proposal and continues. With <code>on_failure: halt</code>, the scan stops.</p>
 <h2 id="minimal-card">Minimal card<a class="headerlink" href="#minimal-card" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">Scan</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">toy</span><span class="p p-Indicator">}</span>
 <span class="nt">EnvReqs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{}</span>
@@ -4292,10 +4320,15 @@
 <li><code>sampler_summary.json</code>: the totals, the acceptance rate, R-hat and ESS, and one record for each chain.</li>
 <li><code>chain_history.csv</code>: one row for each step, with the columns <code>chain_id</code>, <code>step</code>, <code>accepted</code>, <code>weight</code>, <code>logl</code>, <code>temperature</code> and <code>state</code>.</li>
 </ul>
-<p>To get the chain as a posterior sample, read <code>chain_history.csv</code>. Do not use the rows of <code>samples.csv</code> as a posterior: rejected proposals are also in it.</p>
+<div class="admonition danger">
+<p class="admonition-title">WARNING</p>
+<p>Do not use all evaluated proposals as posterior samples. A rejected proposal leaves the chain at its current position. Count that position again for the rejected step.</p>
+</div>
+<p>Use <code>chain_history.csv</code> to check the sequence of steps. The <code>state</code> column holds an event label. The parameter coordinates are in the database. In the history, <code>weight</code> is 1 for an acceptance and 0 for a rejection. It does not count how long the chain stayed at a position.</p>
 <h2 id="checkpoint-and-resume">Checkpoint and resume<a class="headerlink" href="#checkpoint-and-resume" title="Permanent link">&para;</a></h2>
-<p>The checkpoint is <code>checkpoints/&lt;scan&gt;/ToyMCMC/state.pkl</code>. The sampler saves it at each heartbeat and at the end. It holds the position, the counters and the random state of each chain. A stop with <strong>Ctrl+C</strong> exits with code 130. A resume continues each chain from its last step.</p>
-<p>A change to <code>Method</code>, <code>num_chains</code>, <code>num_iters</code>, <code>proposal_scale</code> or <code>seed</code> makes the checkpoint incompatible. Jarvis-HEP then refuses it. See <a href="../../running/checkpoint/">Checkpoint and Resume</a>.</p>
+<p>The checkpoint is <code>checkpoints/&lt;scan&gt;/ToyMCMC/runtime.pickle</code>. The sampler saves it at each heartbeat and at the end. It holds the position, the counters and the random state of each chain, and the proposals in progress. A stop with <strong>Ctrl+C</strong> exits with code 130 and keeps the last save. A resume continues each chain from the saved step. It evaluates the saved proposals again with the same UUIDs.</p>
+<p>The sampler appends rows to <code>chain_history.csv</code>. Steps after the last checkpoint can appear twice after a resume. Check each pair of <code>chain_id</code> and <code>step</code> before you analyse the chain. Keep repeated positions at different steps.</p>
+<p>A change to the <code>Sampling</code> block makes the checkpoint incompatible. Jarvis-HEP then stops and does not start a new chain. A change of the constants in Jarvis-Operas has the same effect. See <a href="../../running/checkpoint/">Checkpoint and Resume</a>.</p>
 <h2 id="reading-the-log">Reading the log<a class="headerlink" href="#reading-the-log" title="Permanent link">&para;</a></h2>
 <p>The settings at the start of <code>logs/&lt;scan&gt;/sampler.log</code>:</p>
 <div class="highlight"><pre><span></span><code>ToyMCMC Sampler Settings -&gt;
@@ -4337,10 +4370,14 @@ mean ESS (logL)             | 20.5
 </code></pre></div>
 <ul>
 <li><code>proposed</code> minus <code>rejected outside the prior</code> is <code>submitted</code>. These proposals did not go to a worker.</li>
-<li><code>R-hat (logL)</code> compares the chains. A value near 1.0 means that the chains agree. A value above about 1.1 means that the chains did not mix. In this example, the eggbox has many separate peaks and the chains are short, so R-hat is 3.2.</li>
-<li><code>mean ESS (logL)</code> is the mean number of independent steps in each chain.</li>
+<li><code>R-hat (logL)</code> compares the variation within and between chains.</li>
+<li><code>mean ESS (logL)</code> estimates the mean effective sample size of the log L series across chains.</li>
 </ul>
-<p>R-hat and ESS use the log L of the accepted steps. They are a check, not a proof of convergence.</p>
+<div class="admonition warning">
+<p class="admonition-title">CAUTION</p>
+<p>Both diagnostics use only accepted steps from the last 256 events of each chain. A long sequence of rejections can leave both numbers unchanged.
+Inspect the full history, including rejected steps. Check the parameters separately before you conclude that the chains agree.</p>
+</div>
 <h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
 <p><code>ToyMCMC</code> is the reference chain method: a Gaussian random walk in u-space, with independent chains and no adaptation. All MCMC methods use the same outputs, checkpoint and log fields.</p>
 <table>
@@ -4365,7 +4402,7 @@ mean ESS (logL)             | 20.5
 </tr>
 <tr>
 <td>Checkpoint</td>
-<td>The position, counters and random state of each chain</td>
+<td>The position, counters and random state of each chain, and the proposals in progress</td>
 </tr>
 <tr>
 <td>Budget keys</td>

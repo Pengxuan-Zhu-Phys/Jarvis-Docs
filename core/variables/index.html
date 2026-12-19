@@ -3104,6 +3104,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4347,10 +4375,7 @@
 <li><code>Beta</code> is for a fraction in [0, 1]. <code>Exponential</code> and <code>Gamma</code> are for a positive quantity.</li>
 <li><code>Binomial</code> and <code>Poisson</code> are for a whole-number parameter, such as a count.</li>
 </ul>
-<div class="admonition danger">
-<p class="admonition-title">WARNING</p>
-<p>For <code>Log</code>, <code>min</code> must be greater than 0. <code>Jarvis validate</code> checks only <code>min &lt; max</code>. With <code>min: 0</code>, the mapper gives <code>nan</code> for each point.</p>
-</div>
+<p>For <code>Log</code>, <code>min</code> must be greater than 0. Each other value stops the load with <code>JV2-VAR-033</code>.</p>
 <p>The type is a scientific statement. With <code>Log</code>, the sampler spends its budget evenly over the decades. With <code>Flat</code> over the same range, almost all points go into the top decade. Declare <code>Log</code> directly. Do not declare <code>Flat</code> and add <code>exp()</code> in a <code>Mapper</code>: the sampler geometry and the prior come from the declared type.</p>
 <h2 id="method-keys-in-parameters">Method keys in parameters<a class="headerlink" href="#method-keys-in-parameters" title="Permanent link">&para;</a></h2>
 <p>Two methods read an extra key from <code>distribution.parameters</code> of each variable:</p>
@@ -4444,7 +4469,7 @@
 <li><code>JV2-MAP-051</code>: a nonlinear <code>Mapper</code> expression. A flat prior on the variables is not flat on the derived parameters.</li>
 </ul>
 <p>If the derived parameters are your inference coordinates, add the logarithm of the absolute Jacobian of the transform as a term in <a href="../likelihood/">LogLikelihood</a>.</p>
-<p>A change to <code>Mapper</code> or to a distribution stops <code>--resume</code>. The checkpoint stores a fingerprint of both. With a changed mapping, the same UUID names a different point, so Jarvis-HEP refuses the resume and removes the old checkpoint. A new order of the <code>Mapper</code> list is not a change.</p>
+<p>A change to <code>Mapper</code> or to a distribution stops <code>--resume</code>. The checkpoint stores a fingerprint of the <code>Sampling</code> block. With a changed mapping, the same UUID names a different point, so Jarvis-HEP refuses the resume. A new order of the <code>Mapper</code> list is also a change. See <a href="../../running/checkpoint/#when-jarvis-hep-rejects-the-checkpoint">Checkpoint and Resume</a>.</p>
 <h2 id="failure-modes">Failure modes<a class="headerlink" href="#failure-modes" title="Permanent link">&para;</a></h2>
 <p>Each error stops the load and names the variable or the <code>Mapper</code> entry.</p>
 <ul>
@@ -4452,6 +4477,7 @@
 <li><strong><code>JV2-VAR-002</code></strong>: a variable has no <code>distribution.type</code>.</li>
 <li><strong><code>JV2-VAR-031</code></strong>: a required parameter of the type is missing.</li>
 <li><strong><code>JV2-VAR-032</code></strong>: a parameter that the type does not accept.</li>
+<li><strong><code>JV2-VAR-033</code></strong>: the <code>min</code> of a <code>Log</code> distribution is not greater than 0, for example <code>Log requires a finite minimum &gt; 0, got 0.0</code>.</li>
 <li><strong><code>JV2-VAR-034</code></strong>: <code>min</code> is not less than <code>max</code>.</li>
 <li><strong><code>JV2-MAP-001</code></strong>: <code>Mapper</code> is not a list of <code>name</code> and <code>expression</code> entries.</li>
 <li><strong><code>JV2-MAP-002</code></strong>: a <code>Mapper</code> expression uses an unknown name. The message lists the available names.</li>

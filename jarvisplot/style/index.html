@@ -2426,6 +2426,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Keys">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#publication-figures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Publication figures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#web-cards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Web cards
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3090,6 +3118,34 @@
     
   
     pcolormesh
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
   
 
     
@@ -4118,6 +4174,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Keys">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#publication-figures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Publication figures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#web-cards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Web cards
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4232,7 +4316,7 @@
 <p>A <code>style</code> has two tokens. The first token is the geometry, the size of the figure. The second token is the family, the set of axes and the look. Ask Jarvis-PLOT for the cards. Do not guess a token:</p>
 <div class="highlight"><pre><span></span><code>jplot<span class="w"> </span>cap<span class="w"> </span>styles
 </code></pre></div>
-<p>The cards of Jarvis-PLOT 2.1.13:</p>
+<p>The cards for a figure on paper:</p>
 <table>
 <thead>
 <tr>
@@ -4307,15 +4391,86 @@
 <td><code>ax</code></td>
 <td>The forest. See <a href="../figure-types/">Figure Types</a></td>
 </tr>
+<tr>
+<td><code>[pie, swiss_column]</code></td>
+<td><code>ax</code></td>
+<td>A pie or a donut. See <a href="../methods/pie/">pie</a></td>
+</tr>
 </tbody>
 </table>
-<p>All cards also have <code>axlogo</code>, the small badge in the corner.</p>
+<p>Each of these cards, except the pie, also has <code>axlogo</code>, the small badge in the corner. For a figure on a web page, see <a href="#web-cards">Web cards</a>.</p>
 <ul>
 <li>Without <code>style</code>, a figure with layers uses <code>[a4paper_2x1, rect]</code>. A figure type uses <code>[a4paper_2x1, rectcmap]</code>.</li>
-<li>A <code>2x1</code> card is 3.3 × 2.75 inches. Two figures fit side by side on an A4 page. A <code>4x1</code> card fits four. A <code>1x1</code> ternary card is 6.7 × 5.6 inches.</li>
-<li>The sizes are fixed. The position of each axes is fixed, as a part of the figure. The correlation matrix and the forest calculate their size from the data.</li>
+<li>The <code>[a4paper_2x1, rect]</code> card is 3.3 × 2.75 inches. Two figures fit side by side on an A4 page. A <code>4x1</code> card fits four. A <code>1x1</code> ternary card is 6.7 × 5.6 inches.</li>
+<li>The sizes are fixed. The position of each axes is fixed, as a part of the figure. The correlation matrix, the forest and the pie calculate their size from the data.</li>
 <li>The <code>a4paper</code> cards have a white plot area and black ticks. The <code>gambit</code> cards have a black plot area, white ticks that point inwards, the colour map <code>gambit_cmap</code> and a GAMBIT badge.</li>
-<li>Each card draws the Jarvis badge. Only the option <code>--print</code> removes it. Use <code>--print</code> for the final figures.</li>
+<li>On a linear axis of an <code>a4paper</code> card, Jarvis-PLOT selects four to six ticks with a label. Ticks that you write replace them.</li>
+<li>A card with <code>axlogo</code> draws the Jarvis badge. Only the option <code>--print</code> removes it. Use <code>--print</code> for the final figures.</li>
+</ul>
+<h3 id="publication-figures">Publication figures<a class="headerlink" href="#publication-figures" title="Permanent link">&para;</a></h3>
+<p>Use <code>publication_2x1</code> to align panels and labels on a 5 pt grid. For example, change the style in the <a href="../quickstart/">quick start</a> to <code>[publication_2x1, rectcmap]</code>. Keep <code>ax</code> for the scatter and <code>axc</code> for the colour bar.</p>
+<p>The eight layouts use the same axes names as the corresponding <code>a4paper_2x1</code> cards in the table. Run <code>jplot demo.yaml --design</code> to see the grid and component boundaries.</p>
+<h3 id="web-cards">Web cards<a class="headerlink" href="#web-cards" title="Permanent link">&para;</a></h3>
+<p>A web page has a width in pixels, not in inches. The web cards give a figure for one column of a page that is 1440 pixels wide:</p>
+<table>
+<thead>
+<tr>
+<th>First token</th>
+<th>Size in pixels</th>
+<th>Second token</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>web1x1</code></td>
+<td>1395 × 480</td>
+<td><code>rect</code>, <code>rectcmap</code>, <code>pie</code>, <code>half_pie</code></td>
+</tr>
+<tr>
+<td><code>web2x1</code></td>
+<td>687 × 360</td>
+<td><code>rect</code>, <code>rectcmap</code>, <code>pie</code>, <code>half_pie</code></td>
+</tr>
+<tr>
+<td><code>web3x1</code></td>
+<td>452 × 300</td>
+<td><code>rect</code>, <code>pie</code>, <code>half_pie</code></td>
+</tr>
+<tr>
+<td><code>web4x1</code></td>
+<td>334 × 260</td>
+<td><code>rect</code>, <code>pie</code>, <code>half_pie</code></td>
+</tr>
+<tr>
+<td><code>web6x1</code></td>
+<td>216 × 220</td>
+<td><code>rect</code>, <code>pie</code>, <code>half_pie</code></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="nt">Figures</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web_curves</span>
+<span class="w">    </span><span class="nt">style</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web2x1</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">rect</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">frame</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">ax</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="nv">Two curves</span><span class="p p-Indicator">,</span><span class="nt"> xlim</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">5</span><span class="p p-Indicator">],</span><span class="nt"> ylim</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">5</span><span class="p p-Indicator">]}</span>
+<span class="w">      </span><span class="nt">ax_right</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">ylim</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">1</span><span class="p p-Indicator">],</span><span class="nt"> labels</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">y</span><span class="p">:</span><span class="w"> </span><span class="nv">efficiency</span><span class="p p-Indicator">}}</span>
+<span class="w">    </span><span class="nt">layers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">left</span>
+<span class="w">        </span><span class="nt">axes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ax</span>
+<span class="w">        </span><span class="nt">method</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">plot</span>
+<span class="w">        </span><span class="nt">coordinates</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">x</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">1</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">2</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">5</span><span class="p p-Indicator">],</span><span class="nt"> y</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">1</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">2</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">4</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">3</span><span class="p p-Indicator">]}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">right</span>
+<span class="w">        </span><span class="nt">axes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ax_right</span>
+<span class="w">        </span><span class="nt">method</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">plot</span>
+<span class="w">        </span><span class="nt">coordinates</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">x</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">5</span><span class="p p-Indicator">],</span><span class="nt"> y</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">1</span><span class="p p-Indicator">]}</span>
+<span class="nt">output</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">dir</span><span class="p">:</span><span class="w"> </span><span class="nv">./web</span><span class="p p-Indicator">,</span><span class="nt"> formats</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">svg</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">png</span><span class="p p-Indicator">],</span><span class="nt"> dpi</span><span class="p">:</span><span class="w"> </span><span class="nv">96</span><span class="p p-Indicator">}</span>
+</code></pre></div>
+<ul>
+<li><code>rect</code> and the pie cards have the axes <code>ax</code>. <code>rectcmap</code> also has <code>axc</code>. A web card has no badge.</li>
+<li>With <code>dpi: 96</code>, the PNG has the size of the table. A label of the horizontal axis can increase the height.</li>
+<li><code>ax_right</code> adds a second vertical axis at the right of a <code>rect</code> card. The two axes share <code>x</code>. With <code>ax_right</code>, each layer must use the method <code>plot</code> or <code>bar</code>.</li>
+<li><code>web_grid</code> of a figure selects a different page grid: <code>legacy</code> (default), <code>beefcot</code> or <code>beefcot_report</code>. <code>jplot cap styles --json</code> gives the sizes of each grid.</li>
+<li><code>output.interaction: true</code> also writes <code>&lt;name&gt;.interaction.json</code> with the geometry of each mark, for the code of a web page. Each pie layer then needs <code>coordinates.id</code>.</li>
 </ul>
 <h2 id="the-frame">The frame<a class="headerlink" href="#the-frame" title="Permanent link">&para;</a></h2>
 <p>The block <code>frame</code> has one entry for each axes of the card, for example <code>ax</code> and <code>axc</code>. Jarvis-PLOT merges your entry into the entry of the card.</p>
@@ -4341,8 +4496,12 @@
 <td>The labels of the axes: <code>{x: $x$, y: $y$}</code>. Math goes between dollar signs</td>
 </tr>
 <tr>
-<td><code>title</code></td>
-<td>A title above the plot</td>
+<td><code>title</code>, <code>subtitle</code></td>
+<td>A title above the plot at the left, and a subtitle at the right</td>
+</tr>
+<tr>
+<td><code>title_params</code>, <code>subtitle_params</code></td>
+<td>The Matplotlib text options of the two texts, for example <code>{fontsize: 8}</code></td>
 </tr>
 <tr>
 <td><code>ticks</code></td>
@@ -4418,11 +4577,11 @@
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">CAUTION</p>
-<p>A layer on an axes that the card does not have stops the figure: <code>layer 'pts' asks for axes 'axc', which this style card does not provide</code>. The other figures of the scene draw. In Jarvis-PLOT 2.1.13, <code>jplot doctor</code> gives the status <code>ok</code> for this scene. Read the axes of the card with <code>jplot cap styles</code>.</p>
+<p>A layer on an axes that the card does not have stops the figure: <code>layer 'pts' asks for axes 'axc', which this style card does not provide</code>. The other figures of the scene draw. <code>jplot doctor</code> finds this error and gives <code>JP-VIZ-000</code>. Read the axes of the card with <code>jplot cap styles</code>.</p>
 </div>
 <h2 id="colour-maps-and-the-colour-bar">Colour maps and the colour bar<a class="headerlink" href="#colour-maps-and-the-colour-bar" title="Permanent link">&para;</a></h2>
-<p>A colour map changes a number into a colour. The wrong map hides the structure. Jarvis-PLOT has all colour maps of Matplotlib, and ten of its own:</p>
-<p><code>Jpurples</code>, <code>RdBuB</code>, <code>SpectralB</code>, <code>chrisB</code>, <code>gambit_cmap</code>, <code>jarvis_rainbow</code>, <code>jarvis_rainbow2</code>, <code>jdistri</code>, <code>qual22</code>, <code>tab5</code>.</p>
+<p>A colour map changes a number into a colour. The wrong map hides the structure. Jarvis-PLOT has all colour maps of Matplotlib, and twelve of its own:</p>
+<p><code>Jpurples</code>, <code>RdBuB</code>, <code>SpectralB</code>, <code>chrisB</code>, <code>gambit_cmap</code>, <code>jarvis_rainbow</code>, <code>jarvis_rainbow2</code>, <code>jdistri</code>, <code>qual22</code>, <code>tab5</code>, <code>web_balance</code>, <code>web_green</code>.</p>
 <p>Each map has a reverse with the suffix <code>_r</code>, for example <code>jarvis_rainbow2_r</code>. <code>jplot cap cmaps</code> lists all maps.</p>
 <p>Three places can set the colour map of a layer that feeds a colour bar. A later item in this list replaces an earlier item:</p>
 <ol>
@@ -4462,49 +4621,50 @@
 <li><code>legend.prop.math_fontfamily</code> selects the math font of the legend: <code>stix</code> (default, serif) or <code>dejavusans</code>. <code>prop.family</code> and <code>prop.size</code> set the ordinary text.</li>
 </ul>
 <h2 id="fonts">Fonts<a class="headerlink" href="#fonts" title="Permanent link">&para;</a></h2>
-<p>Jarvis-PLOT uses one typography card for all figures. The card contains seven roles: <code>title</code>, <code>axis_label</code>, <code>tick</code>, <code>legend</code>, <code>text</code>, <code>annotation</code> and <code>caption</code>. Each role has a family, a size, a weight and a style.</p>
-<ul>
-<li>The words use Helvetica (sans serif) or STIXGeneral (serif).</li>
-<li>A formula between dollar signs uses the math mode of Matplotlib, with the font set <code>stix</code>. This is not LaTeX.</li>
-<li>If Helvetica is not installed, Jarvis-PLOT uses the first of Arial, Liberation Sans, Nimbus Sans and DejaVu Sans, and tells you. Each other missing family is an error.</li>
-<li>A value in the scene replaces the value of your font card. Your font card replaces the recommended card. The recommended card replaces the style card.</li>
-</ul>
-<p><code>jplot fonts</code> shows and changes the card:</p>
+<p>Figures, reports and flowcharts share a font library. Each component keeps its own size, weight and style. Put quotes around an alias in YAML, for example <code>"@sans"</code>.</p>
 <table>
 <thead>
 <tr>
-<th>Command</th>
-<th>What it does</th>
+<th>Alias</th>
+<th>Default</th>
+<th>Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>jplot fonts show [ROLE]</code></td>
-<td>The card in use, or one role. <code>--recommended</code> shows the bundled card</td>
+<td><code>@sans</code></td>
+<td>Helvetica</td>
+<td>Sans serif text</td>
 </tr>
 <tr>
-<td><code>jplot fonts list</code></td>
-<td>The fonts that Matplotlib knows, with their paths. <code>--filter TEXT</code> limits the list</td>
+<td><code>@serif</code></td>
+<td>STIXGeneral</td>
+<td>Serif text</td>
 </tr>
 <tr>
-<td><code>jplot fonts resolve FAMILY</code></td>
-<td>The font file that a family gives</td>
+<td><code>@mono</code></td>
+<td>Fira Code</td>
+<td>Monospaced text and the badge</td>
 </tr>
 <tr>
-<td><code>jplot fonts check</code></td>
-<td>Checks the fonts of the card and tells each Helvetica replacement</td>
+<td><code>@body</code></td>
+<td>Arial</td>
+<td>Report text</td>
 </tr>
 <tr>
-<td><code>jplot fonts set PATH VALUE</code></td>
-<td>Changes one value of your card</td>
-</tr>
-<tr>
-<td><code>jplot fonts reset [PATH]</code></td>
-<td>Restores one value, or the full card, to the recommended card</td>
+<td><code>@math</code></td>
+<td><code>stix</code></td>
+<td>Matplotlib MathText</td>
 </tr>
 </tbody>
 </table>
-<p>Your changes go into <code>~/.jarvis/plot-fonts.json</code>. They apply to all scenes on this computer.</p>
+<p>Run <code>jplot fonts check</code> before you draw. A family can be present but lack the requested weight or style. Check the selected file with <code>jplot fonts resolve @mono --weight 600</code>.</p>
+<ol>
+<li>To get Fira Code and Liberation Sans, run <code>jplot fonts install standard</code>. This command needs internet access. Drawing a figure does not download fonts.</li>
+<li>For an offline installation, copy a local font file to the computer. Run <code>jplot fonts install ./FiraCode-Regular.ttf</code> for that file. Install each weight that the figure needs.</li>
+<li>Run <code>jplot fonts check</code> again. The default check accepts declared substitutions. Add <code>--strict</code> to reject them.</li>
+</ol>
+<p>The font settings are in <code>plot-fonts.json</code> under <code>JARVIS_HOME</code>, which defaults to <code>~/.jarvis</code>. To inspect or change a setting, see <a href="../cli/#fonts">Font commands</a>.</p>
 <h2 id="the-design-overlay">The design overlay<a class="headerlink" href="#the-design-overlay" title="Permanent link">&para;</a></h2>
 <p>A figure for a journal must fit a column. The key <code>debug</code> of a figure draws dimension lines and a panel with the size and the position of each axes on the finished figure:</p>
 <div class="highlight"><pre><span></span><code><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">layout_reference</span>
@@ -4515,12 +4675,12 @@
 <p>A figure with <code>layers: []</code> has no data. It is a layout reference. For <code>[a4paper_2x1, rectcmap]</code>, the panel shows 8.38 × 6.99 cm.</p>
 <ul>
 <li>A mapping in place of <code>true</code> changes the overlay for one figure. <code>show: false</code> on a group removes that group. For example, <code>debug: {panel: {show: false}}</code> keeps the dimension lines and removes the panel.</li>
-<li>The groups are <code>primary_order</code>, <code>units</code>, <code>overlay</code>, <code>figure</code>, <code>axes</code>, <code>dimension</code>, <code>margins</code>, <code>colorbar_gap</code>, <code>colorbar_preview</code>, <code>numbered_axes</code>, <code>panel</code> and <code>ternary</code>.</li>
+<li>The groups are <code>primary_order</code>, <code>units</code>, <code>overlay</code>, <code>figure</code>, <code>axes</code>, <code>dimension</code>, <code>margins</code>, <code>colorbar_gap</code>, <code>colorbar_preview</code>, <code>numbered_axes</code>, <code>panel</code>, <code>ternary</code>, <code>forest_grid</code> and <code>pie_grid</code>.</li>
 <li>The block <code>Debug</code> of the style card sets how the overlay looks.</li>
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">CAUTION</p>
-<p>The option <code>--debug</code> of the command does not draw the overlay. It only adds messages to the log. The overlay is the key <code>debug</code> in the scene.</p>
+<p>The option <code>--debug</code> of the command adds messages to the log. It does not draw the overlay, except for a pie without the key <code>debug</code>. Use <code>debug: true</code> for the dimension lines. Use <code>--design</code> for the grid.</p>
 </div>
 <h2 id="failure-modes">Failure modes<a class="headerlink" href="#failure-modes" title="Permanent link">&para;</a></h2>
 <table>
@@ -4533,7 +4693,7 @@
 </thead>
 <tbody>
 <tr>
-<td><code>asks for axes 'axc', which this style card does not provide</code></td>
+<td><code>JP-VIZ-000</code>, or <code>asks for axes 'axc', which this style card does not provide</code></td>
 <td>The layer names an axes that the card does not have</td>
 <td>Use a name from <code>jplot cap styles</code>, or a card with that axes</td>
 </tr>
@@ -4564,8 +4724,13 @@
 </tr>
 <tr>
 <td>No dimension lines with <code>--debug</code></td>
-<td><code>--debug</code> changes only the log</td>
+<td>Except for a pie, <code>--debug</code> changes only the log</td>
 <td>Add <code>debug: true</code> to the figure</td>
+</tr>
+<tr>
+<td>A weight or style of Fira Code is missing</td>
+<td>The selected file lacks that face</td>
+<td>Run <code>jplot fonts install standard</code> and <a href="#fonts">check the fonts</a></td>
 </tr>
 <tr>
 <td>A message about a missing font</td>

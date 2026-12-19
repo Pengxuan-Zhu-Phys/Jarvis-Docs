@@ -3115,6 +3115,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4478,11 +4506,7 @@
 <li><code>halt</code>: the method stops the scan at the first such point.</li>
 </ul>
 <p>Use <code>halt</code> while you test a new workflow. In this phase, a failure almost always shows a setup error. Use <code>reject</code> for production runs.</p>
-<p>Only the methods that use feedback read <code>on_failure</code>: <code>AdaptiveBridson</code>, the MCMC methods and the nested methods. A fixed-set method ignores it. <code>Bounds.on_failure</code> overrides <code>Sampling.on_failure</code>.</p>
-<div class="admonition warning">
-<p class="admonition-title">CAUTION</p>
-<p><code>Jarvis validate</code> does not check the value of <code>Sampling.on_failure</code>. Each value other than <code>halt</code> acts as <code>reject</code>. Write <code>halt</code> exactly when you want the scan to stop.</p>
-</div>
+<p>Only the MCMC methods read <code>on_failure</code>. The other built-in methods always act as <code>reject</code>. <code>Bounds.on_failure</code> overrides <code>Sampling.on_failure</code>. Each other value stops the load with <code>JV2-SCH-001</code>.</p>
 <h2 id="nuisance">Nuisance<a class="headerlink" href="#nuisance" title="Permanent link">&para;</a></h2>
 <p><code>Nuisance</code> finds the best value of one extra parameter for each point. Use it for a parameter that you do not want to scan, such as a luminosity scale or a theory error. The parameter gets no dimension in u-space.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Sampling</span><span class="p">:</span>
@@ -4497,7 +4521,7 @@
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">nuis_pull</span><span class="p p-Indicator">,</span><span class="nt"> expression</span><span class="p">:</span><span class="w"> </span><span class="s">"-0.5*z**2"</span><span class="p p-Indicator">}</span>
 <span class="w">    </span><span class="nt">target_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">max</span>
 <span class="w">    </span><span class="nt">max_attempt</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50</span>
-<span class="w">    </span><span class="nt">rerun_physics</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">rerun_physics</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <table>
 <thead>
@@ -4536,21 +4560,21 @@
 <td>list</td>
 <td>none</td>
 <td>No</td>
-<td>Named true or false expressions. The result is in the observable <code>nuisance_pass</code>. They do not change the best value</td>
+<td>Named true or false expressions. The result is in the observable <code>nuisance_pass</code>. They break ties between equal scores. A point that does not pass becomes a failed point</td>
 </tr>
 <tr>
 <td><code>target_mode</code></td>
-<td>string</td>
+<td><code>min</code> or <code>max</code></td>
 <td><code>min</code></td>
 <td>No</td>
-<td><code>min</code> or <code>max</code>: the search direction. Use <code>max</code> for log-likelihood terms</td>
+<td>The search direction. Use <code>max</code> for log-likelihood terms</td>
 </tr>
 <tr>
 <td><code>max_attempt</code></td>
 <td>integer</td>
 <td><code>50</code></td>
 <td>No</td>
-<td>The number of trial values for each point</td>
+<td>The trial budget. Version 2.1.5 tries at least two values</td>
 </tr>
 <tr>
 <td><code>rerun_physics</code></td>
@@ -4561,9 +4585,9 @@
 </tr>
 </tbody>
 </table>
-<div class="admonition warning">
-<p class="admonition-title">CAUTION</p>
-<p>With <code>rerun_physics: true</code>, each point runs its complete workflow one time for each trial value. A scan of N points with <code>max_attempt: 50</code> can start 50 × N calculator runs. Set <code>rerun_physics: false</code> when no calculator reads the nuisance parameter.</p>
+<div class="admonition danger">
+<p class="admonition-title">WARNING</p>
+<p>If only the expressions use the nuisance parameter, set <code>rerun_physics: false</code>. With <code>true</code>, version 2.1.5 can pair the best parameter with outputs from the last trial.</p>
 </div>
 <p><a href="../../samplers/nuisance/">Nuisance Parameters</a> gives the search, the outputs and the failure modes.</p>
 <h2 id="feedbackreturn">FeedbackReturn<a class="headerlink" href="#feedbackreturn" title="Permanent link">&para;</a></h2>
@@ -4598,16 +4622,17 @@
 <td>boolean</td>
 <td><code>true</code></td>
 <td>No</td>
-<td>Sends the total log-likelihood</td>
+<td>Sends the total log-likelihood. The MCMC methods, the nested methods and generational loaded samplers need <code>true</code></td>
 </tr>
 </tbody>
 </table>
-<p>A point without a likelihood value goes back with log-likelihood −∞. <code>AdaptiveBridson</code> asks for the observables of its <code>target_expression</code> without this block. An external sampler of the <code>generational</code> type needs <code>include_logl: true</code>.</p>
+<p><code>AdaptiveBridson</code> asks for the observables of its <code>target_expression</code> without this block.</p>
 <h2 id="failure-modes">Failure modes<a class="headerlink" href="#failure-modes" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>No <code>Method</code>.</strong> <code>JV2-SCH-001</code> at <code>$.Sampling</code> and <code>JV2-MTH-002</code> at <code>Sampling.Method</code>. The message lists the valid names.</li>
 <li><strong>An unknown method.</strong> <code>JV2-MTH-003</code> with the message <code>'&lt;name&gt;' is not implemented in Jarvis-HEP V2</code>. The message lists the available methods and tells you how to load your own sampler.</li>
 <li><strong>A method setting outside <code>Bounds</code>.</strong> <code>JV2-SCH-001</code> and <code>JV2-MTH-001</code>, for example <code>Sampling.seed is not a V2 setting; place it under Sampling.Bounds.seed</code>.</li>
+<li><strong><code>include_logl: false</code> with a method that needs the log-likelihood.</strong> <code>JV2-MTH-004</code> at <code>Sampling.FeedbackReturn.include_logl</code>.</li>
 <li><strong>No <code>Bounds</code> for a method that needs it.</strong> <code>JV2-SCH-001</code> at <code>$.Sampling</code> and a code of the method, for example <code>JV2-MTH-020</code> for <code>Random</code>.</li>
 <li><strong>A required <code>Bounds</code> key is missing or has the wrong type.</strong> Each method has its own codes:<ul>
 <li><code>Bridson</code>: <code>JV2-MTH-010</code> to <code>JV2-MTH-013</code>.</li>

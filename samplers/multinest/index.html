@@ -3121,6 +3121,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4257,7 +4285,7 @@
 <li>The engine stops when the evidence that is still missing is less than <code>dlogz</code>, in log <em>Z</em>. The remaining live points then go into the evidence and the posterior.</li>
 </ol>
 <p>The engine runs in the control process. It decides which point to remove and where to draw next. Only the likelihood evaluations go to the workers. The engine waits for each group of results before its next decision. More workers make each group faster, but the number of decisions stays the same.</p>
-<p>A point with no likelihood value gets log <em>L</em> = −∞. The engine treats it as a rejected proposal, not as a failure of the scan.</p>
+<p>A point with no likelihood value is a failed point: the database records it as <code>Failed</code>. The engine uses log <em>L</em> = −10³⁰⁰ for it, and the scan continues.</p>
 <h2 id="minimal-card">Minimal card<a class="headerlink" href="#minimal-card" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">Scan</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">mn</span><span class="p p-Indicator">}</span>
 <span class="nt">EnvReqs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{}</span>
@@ -4424,13 +4452,13 @@
 <h2 id="checkpoint-and-resume">Checkpoint and resume<a class="headerlink" href="#checkpoint-and-resume" title="Permanent link">&para;</a></h2>
 <p>The checkpoint directory is <code>checkpoints/&lt;scan&gt;/MultiNest/</code>. It holds two files:</p>
 <ul>
-<li><code>nested_engine.pkl</code>: the state of the engine. Jarvis-HEP saves it at each <code>EnvReqs.V2.checkpoint.heartbeat</code>, by default each 30 seconds.</li>
-<li><code>state.pkl</code>: the state of the Jarvis-HEP sampler. Jarvis-HEP saves it with each engine save, at an interrupt and at the end.</li>
+<li><code>runtime.pickle</code>: the state of the engine and of the Jarvis-HEP sampler. A resume reads this file. Jarvis-HEP saves it at each <code>EnvReqs.V2.checkpoint.heartbeat</code>, by default each 30 seconds, and at the end.</li>
+<li><code>nested_engine.pkl</code>: a copy of the engine for other programs. A resume does not read it.</li>
 </ul>
-<p>A stop with <strong>Ctrl+C</strong> writes a last checkpoint. The summary gives <code>stop reason | interrupted (continue with --resume)</code>, and the command exits with code 130. Continue with:</p>
+<p>A stop with <strong>Ctrl+C</strong> keeps the last save. The summary gives <code>stop reason | interrupted (continue with --resume)</code>, and the command exits with code 130. Continue with:</p>
 <div class="highlight"><pre><span></span><code>Jarvis<span class="w"> </span>run<span class="w"> </span>scan.yaml<span class="w"> </span>--resume
 </code></pre></div>
-<p>The resume reads <code>DATABASE/</code> and does not evaluate the completed points again. The engine continues with the same live points, bound and random stream. See <a href="../../running/checkpoint/">Checkpoint and Resume</a>.</p>
+<p>The engine continues from the last save with the same live points, bound and random stream. The points after that save run again with the same UUIDs. See <a href="../../running/checkpoint/">Checkpoint and Resume</a>.</p>
 <h2 id="reading-the-log">Reading the log<a class="headerlink" href="#reading-the-log" title="Permanent link">&para;</a></h2>
 <p>At the start, <code>logs/&lt;scan&gt;/sampler.log</code> gives the settings and the engine:</p>
 <div class="highlight"><pre><span></span><code>MultiNest Sampler Settings -&gt;
@@ -4507,7 +4535,7 @@ logZ                        | -3.0743 ± 0.2633
 </tr>
 <tr>
 <td>Checkpoint</td>
-<td>The engine state in <code>nested_engine.pkl</code> and the sampler state in <code>state.pkl</code></td>
+<td>The engine state and the sampler state in <code>runtime.pickle</code></td>
 </tr>
 <tr>
 <td>Budget keys</td>

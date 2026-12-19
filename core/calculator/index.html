@@ -3137,6 +3137,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4330,7 +4358,7 @@
 <td>list</td>
 <td><code>[]</code></td>
 <td>No</td>
-<td>The modules that must run first. See <a href="../workflow/#from-modules-to-layers">Commands and the Workflow</a></td>
+<td>Modules that must run first, in addition to the modules that Jarvis-HEP finds from the inputs and outputs. See <a href="../workflow/#from-modules-to-layers">Commands and the Workflow</a></td>
 </tr>
 <tr>
 <td><code>path</code></td>
@@ -4441,7 +4469,7 @@
 <p>Give each expensive calculator a pool. Set the size to the number of runs that the machine supports: licenses, memory and disk speed. Then you can run more Workers than one tool supports.</p>
 <div class="admonition note">
 <p class="admonition-title">NOTE</p>
-<p>A key of <code>Pools</code> that is not a module name gives <code>JV2-MOD-008</code>. The example <code>susy: 4</code> in <code>Jarvis man calculator.pools</code> is not a module name, so it fails in a real card.</p>
+<p>A key of <code>Pools</code> that is not a module name gives <code>JV2-MOD-008</code>.</p>
 </div>
 <h2 id="execution">execution<a class="headerlink" href="#execution" title="Permanent link">&para;</a></h2>
 <p>This is a complete calculator from a live run. <code>addone.py</code> reads <code>v</code> from a JSON file and writes <code>v + 1</code> to <code>res.v</code> in another JSON file:</p>
@@ -4620,7 +4648,7 @@
 <li><strong>A pool key that is not a module name.</strong> <code>JV2-MOD-008</code> with the nearest name. A mode name as a pool key gives <code>JV2-MOD-007</code>.</li>
 <li><strong>An unknown file <code>type</code>.</strong> <code>JV2-SCH-002</code>, for example <code>unsupported input format 'Json'; Portal supports: CSV, DAT, JSON, SLHA, TSV, Text, Wolfram</code>. The names are case-sensitive.</li>
 <li><strong><code>timeout: 0</code>.</strong> <code>JV2-SCH-001</code>. The value must be more than 0.</li>
-<li><strong>An unknown name in <code>required_modules</code>.</strong> No message. See <a href="../workflow/#from-modules-to-layers">Commands and the Workflow</a>.</li>
+<li><strong>An unknown name in <code>required_modules</code>, a cycle, or one name from two modules.</strong> <code>JV2-MOD-010</code>, for example <code>Module 'HiggsTools' requires unknown module 'Spheno'</code>. See <a href="../workflow/#from-modules-to-layers">Commands and the Workflow</a>.</li>
 <li><strong>A missing <code>env_setup</code> script.</strong> The scan stops with <code>Run failed: Worker 0 initialization failed: FileNotFoundError: env_setup source script does not exist</code>.</li>
 <li><strong>All points fail.</strong> <code>Jarvis run</code> exits with code 1, and the summary gives <code>samples failed</code>. Find the cause in the log of one point.</li>
 </ul>

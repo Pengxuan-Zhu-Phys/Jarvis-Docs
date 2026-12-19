@@ -3093,6 +3093,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4333,7 +4361,7 @@ LogL     = 57.2436     # the sum of all terms, written by the runtime
 <li>Jarvis-HEP evaluates each expression over the dictionary: opera inputs, input-file variables, <code>LogLikelihood</code> terms and <code>selection</code> cuts.</li>
 <li>The Archiver writes the whole dictionary as one row.</li>
 </ul>
-<p>The sampler steers by <code>LogL</code>, the sum of all <code>LogLikelihood</code> terms. If two steps write the same name, the later step wins. Keep observable names unique.</p>
+<p>The sampler steers by <code>LogL</code>, the sum of all <code>LogLikelihood</code> terms. Keep observable names unique. If a module reads a name that two other modules write, Jarvis-HEP cannot select one, and the card does not load.</p>
 <p>An analogy: a form that moves from desk to desk. Each desk adds fields. No desk removes a field.</p>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
 <ul>

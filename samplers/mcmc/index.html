@@ -3082,6 +3082,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4263,7 +4291,7 @@
 <li>A negative <code>seed</code>: <code>JV2-MTH-086</code>.</li>
 </ul>
 <h2 id="checkpoint-and-resume">Checkpoint and resume<a class="headerlink" href="#checkpoint-and-resume" title="Permanent link">&para;</a></h2>
-<p>The checkpoint is <code>checkpoints/&lt;scan&gt;/MCMC/state.pkl</code>. The rules are the rules of <a href="../toymcmc/#checkpoint-and-resume">ToyMCMC</a>. A change to <code>Method</code> makes the checkpoint incompatible. A <code>ToyMCMC</code> checkpoint does not resume an <code>MCMC</code> scan.</p>
+<p>The checkpoint is <code>checkpoints/&lt;scan&gt;/MCMC/runtime.pickle</code>. The rules are the rules of <a href="../toymcmc/#checkpoint-and-resume">ToyMCMC</a>. A <code>ToyMCMC</code> checkpoint does not resume an <code>MCMC</code> scan.</p>
 <h2 id="reading-the-log">Reading the log<a class="headerlink" href="#reading-the-log" title="Permanent link">&para;</a></h2>
 <p>The log fields are the fields of <a href="../toymcmc/#reading-the-log">ToyMCMC</a>, with the label <code>MCMC</code>. The minimal card gives this summary:</p>
 <div class="highlight"><pre><span></span><code>MCMC Sampler Summary -&gt;
@@ -4282,7 +4310,7 @@ failed evaluations          | 0
 R-hat (logL)                | 3.1653
 mean ESS (logL)             | 20.5
 </code></pre></div>
-<p>The diagnostic files are <code>DATABASE/sampler_summary.json</code> and <code>DATABASE/chain_history.csv</code>, as for <code>ToyMCMC</code>.</p>
+<p>The diagnostic files are <code>DATABASE/sampler_summary.json</code> and <code>DATABASE/chain_history.csv</code>, as for <a href="../toymcmc/#outputs">ToyMCMC</a>. See <a href="../toymcmc/#reading-the-log">Reading the log</a> for the 256-event limit on R-hat and ESS.</p>
 <h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
 <p><code>MCMC</code> is <code>ToyMCMC</code> with a production name. For a posterior with correlated parameters, use <a href="../ammcmc/">AMMCMC</a> or <a href="../ensemblemcmc/">EnsembleMCMC</a>. For a posterior with separate peaks, use <a href="../ptmcmc/">PTMCMC</a> or a nested sampler.</p>
 <table>
@@ -4307,7 +4335,7 @@ mean ESS (logL)             | 20.5
 </tr>
 <tr>
 <td>Checkpoint</td>
-<td>The position, counters and random state of each chain</td>
+<td>The position, counters and random state of each chain, and the proposals in progress</td>
 </tr>
 <tr>
 <td>Budget keys</td>

@@ -3093,6 +3093,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4196,6 +4224,11 @@
 <li>It sends the values of the row as the parameters of the point, without a change.</li>
 </ol>
 <p><code>CSV</code> has no u-space. It does not read <code>Sampling.Variables</code>: the columns of the file are the parameters. A <code>Sampling.Mapper</code> on a <code>CSV</code> card stops the load with <code>JV2-MAP-010</code>. Put derived values in extra columns of the file.</p>
+<div class="admonition danger">
+<p class="admonition-title">WARNING</p>
+<p>When you replay a scan, select only the input columns in <code>Bounds.variables</code>. Keep <code>uuid</code> in the file.
+By default, the sampler also reads <code>status</code> and <code>sample_index</code> if they exist. The Archiver can then write the old values for the new evaluation.</p>
+</div>
 <h2 id="minimal-card">Minimal card<a class="headerlink" href="#minimal-card" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">Scan</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">csvr</span><span class="p p-Indicator">}</span>
 <span class="nt">EnvReqs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{}</span>
@@ -4203,6 +4236,7 @@
 <span class="w">  </span><span class="nt">Method</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CSV</span>
 <span class="w">  </span><span class="nt">Bounds</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data/pts.csv</span>
+<span class="w">    </span><span class="nt">variables</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">x</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">y</span><span class="p p-Indicator">]</span>
 <span class="w">  </span><span class="nt">LogLikelihood</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">LogL_Z</span><span class="p p-Indicator">,</span><span class="nt"> expression</span><span class="p">:</span><span class="w"> </span><span class="nv">z</span><span class="p p-Indicator">}</span>
 <span class="nt">Operas</span><span class="p">:</span>
@@ -4268,36 +4302,50 @@ bfea45d2-2fe2-c5bc-97ae-cd8cc3472497,1.1e-15,2.5
 </tbody>
 </table>
 <p><code>CSV</code> accepts only these five keys in <code>Bounds</code>. A missing <code>Bounds</code> gives <code>JV2-MTH-030</code>. A missing <code>path</code> gives <code>JV2-MTH-031</code>.</p>
+<p>Remove blank lines before you start. A blank line can produce a point with empty parameter values. Remove spaces around the header names. Spaces around <code>uuid</code> can prevent the duplicate check.</p>
 <p>The UUID rules:</p>
 <ul>
 <li>If the UUID column has a value, the point gets that UUID.</li>
-<li>If the column is missing, or the cell is empty, the point gets a new random UUID.</li>
+<li>If the column is missing, or the cell is empty, Jarvis-HEP makes the UUID from the path of the file and the row number.</li>
 <li>The same UUID in two rows stops the scan with an error that names the row.</li>
 <li>A name in <code>variables</code> that is not in the header row stops the scan.</li>
 </ul>
 <h2 id="run-the-best-points-again">Run the best points again<a class="headerlink" href="#run-the-best-points-again" title="Permanent link">&para;</a></h2>
 <ol>
 <li>
-<p>Select the rows from the <code>samples.csv</code> of the first scan. Keep the <code>uuid</code> column:</p>
-<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'PY'</span>
+<p>Select completed points from the first scan. This example uses a single CSV file and the directory <code>data/</code>.</p>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>data
+python3<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'PY'</span>
 <span class="s">import pandas as pd</span>
 <span class="s">df = pd.read_csv("outputs/broad/DATABASE/samples.csv")</span>
-<span class="s">df[df.LogL &gt; -3.0][["uuid", "m0", "m12", "tanb"]].to_csv("data/survivors.csv", index=False)</span>
+<span class="s">keep = (df["status"] == "Completed") &amp; (df["LogL"] &gt; -3.0)</span>
+<span class="s">points = df.loc[keep, ["uuid", "m0", "m12", "tanb"]]</span>
+<span class="s">if points["uuid"].isna().any() or not points["uuid"].is_unique:</span>
+<span class="s">    raise ValueError("Check missing or repeated UUIDs before replay")</span>
+<span class="s">points.to_csv("data/survivors.csv", index=False)</span>
 <span class="s">PY</span>
 </code></pre></div>
 </li>
 <li>
-<p>Write a new card with <code>Method: CSV</code> and <code>path: data/survivors.csv</code>.</p>
+<p>Give the new scan a different name. Use this fragment in its task card.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Sampling</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">Method</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CSV</span>
+<span class="w">  </span><span class="nt">Bounds</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data/survivors.csv</span>
+<span class="w">    </span><span class="nt">variables</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">m0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">m12</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">tanb</span><span class="p p-Indicator">]</span>
+</code></pre></div>
 </li>
-<li>Add the expensive calculators to the new card.</li>
+<li>
+<p>Add the expensive calculators to the new card.</p>
+</li>
 <li>Run the new card. Each point runs again with its UUID from the first scan.</li>
 <li>Join the two <code>samples.csv</code> files on the <code>uuid</code> column.</li>
 </ol>
 <h2 id="checkpoint-and-resume">Checkpoint and resume<a class="headerlink" href="#checkpoint-and-resume" title="Permanent link">&para;</a></h2>
-<p>The checkpoint is <code>checkpoints/&lt;scan&gt;/CSV/state.pkl</code>. It holds the row index and a fingerprint of the file: its size and its SHA-256. On resume, Jarvis-HEP reads <code>DATABASE/</code> to find the rows that are complete, so no row runs two times.</p>
-<div class="admonition warning">
-<p class="admonition-title">CAUTION</p>
-<p>Do not edit the file between a stop and a resume. A changed file does not match the fingerprint. Jarvis-HEP refuses the checkpoint, and the replay starts again from the first row.</p>
+<p>The checkpoint is <code>checkpoints/&lt;scan&gt;/CSV/runtime.pickle</code>. It holds the row index, the unfinished points and a fingerprint of the file: its size and its SHA-256. A resume runs the unfinished points again and then continues with the next row.</p>
+<div class="admonition danger">
+<p class="admonition-title">WARNING</p>
+<p>Do not edit the file between a stop and a resume. A changed file does not match the fingerprint. Jarvis-HEP deletes the checkpoint, and the replay starts again from the first row. The log gives <code>Checkpoint sampler state rejected (starting fresh) -&gt; CSV source file changed</code>.</p>
 </div>
 <h2 id="reading-the-log">Reading the log<a class="headerlink" href="#reading-the-log" title="Permanent link">&para;</a></h2>
 <p>The settings at the start of <code>logs/&lt;scan&gt;/sampler.log</code>:</p>
@@ -4305,7 +4353,7 @@ bfea45d2-2fe2-c5bc-97ae-cd8cc3472497,1.1e-15,2.5
 Field       | Value
 ----------- | ---------------------------
 method      | CSV
-seed        | —
+seed        | 0
 variables   | 0
 workers     | 2
 resume      | no
@@ -4353,7 +4401,7 @@ rows skipped by selection | 0
 </tr>
 <tr>
 <td>Checkpoint</td>
-<td>The row index and a fingerprint of the file</td>
+<td>The row index, the unfinished points and a fingerprint of the file</td>
 </tr>
 <tr>
 <td>Budget keys</td>

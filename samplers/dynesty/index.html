@@ -3093,6 +3093,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4317,7 +4345,7 @@
 <h2 id="outputs">Outputs<a class="headerlink" href="#outputs" title="Permanent link">&para;</a></h2>
 <p>The outputs are the outputs of <a href="../multinest/#outputs">MultiNest</a>. The result file is <code>DATABASE/dynesty_result.csv</code>, with the same columns as <code>multinest_result.csv</code>.</p>
 <h2 id="checkpoint-and-resume">Checkpoint and resume<a class="headerlink" href="#checkpoint-and-resume" title="Permanent link">&para;</a></h2>
-<p>The checkpoint directory is <code>checkpoints/&lt;scan&gt;/Dynesty/</code>, with <code>nested_engine.pkl</code> and <code>state.pkl</code>. A resume continues in the same phase and batch. The rules are the rules of <a href="../multinest/#checkpoint-and-resume">MultiNest</a>.</p>
+<p>The checkpoint directory is <code>checkpoints/&lt;scan&gt;/Dynesty/</code>, with <code>runtime.pickle</code> and <code>nested_engine.pkl</code>. A resume continues in the same phase and batch. The rules are the rules of <a href="../multinest/#checkpoint-and-resume">MultiNest</a>.</p>
 <h2 id="reading-the-log">Reading the log<a class="headerlink" href="#reading-the-log" title="Permanent link">&para;</a></h2>
 <p>The log is the log of <a href="../multinest/#reading-the-log">MultiNest</a>, with <code>Dynesty</code> in place of <code>MultiNest</code>. The settings give <code>dynamic | yes</code>, and the engine line names the dynamic engine:</p>
 <div class="highlight"><pre><span></span><code>Dynesty engine started fresh -&gt; DynamicNestedSampler | nlive -&gt; 100 | ndim -&gt; 2 | bound -&gt; multi | sample -&gt; auto
@@ -4367,7 +4395,7 @@ logZ                        | -3.0573 ± 0.1890
 </tr>
 <tr>
 <td>Checkpoint</td>
-<td>The engine state in <code>nested_engine.pkl</code> and the sampler state in <code>state.pkl</code></td>
+<td>The engine state and the sampler state in <code>runtime.pickle</code></td>
 </tr>
 <tr>
 <td>Budget keys</td>

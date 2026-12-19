@@ -3148,6 +3148,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4298,7 +4326,7 @@
 
 <h1 id="the-ai-agent-interface">The AI Agent Interface<a class="headerlink" href="#the-ai-agent-interface" title="Permanent link">&para;</a></h1>
 <p>An AI coding agent can write a task card for you. But an agent that writes from memory can use a key that does not exist, or a key from an older release. <code>Jarvis agent</code> gives the agent the facts of the Jarvis-HEP that you installed, and the rules that it must obey.</p>
-<p>Nothing on this page starts a scan. Each answer gives the installed version, for example <code>2.1.2</code>.</p>
+<p>Nothing on this page starts a scan. Each answer gives the installed version, for example <code>2.1.5</code>.</p>
 <h2 id="start-an-agent-session">Start an agent session<a class="headerlink" href="#start-an-agent-session" title="Permanent link">&para;</a></h2>
 <p>Give the agent one instruction:</p>
 <div class="highlight"><pre><span></span><code>Run `Jarvis agent --brief --json` first and follow it.
@@ -4311,7 +4339,7 @@
 <p>The start of the output:</p>
 <div class="highlight"><pre><span></span><code># Jarvis-HEP agent contract v1
 
-Installed version: 2.1.2
+Installed version: 2.1.5
 
 Start with `Jarvis agent --brief --json` (alias: `Jarvis man agent-readme --brief --json`); omit --brief for the full contract.
 </code></pre></div>
@@ -4361,7 +4389,7 @@ Start with `Jarvis agent --brief --json` (alias: `Jarvis man agent-readme --brie
 <p>The most important rules:</p>
 <ul>
 <li><strong>Evidence, not memory.</strong> The installed contract, <code>man</code>, schema and <code>--help</code> are the evidence. The agent does not invent keys, operators or sampler options.</li>
-<li><strong>Explicit subcommands.</strong> The agent writes <code>Jarvis validate card.yaml</code>. A bare <code>Jarvis card.yaml</code> starts the scan.</li>
+<li><strong>Explicit subcommands.</strong> The agent writes <code>Jarvis validate card.yaml</code> to examine a card. Only <code>Jarvis run card.yaml</code> starts the scan.</li>
 <li><strong>Permission by effect.</strong> Permission to edit a card is not permission to run it. Scans, code, library builds, plugins, downloads, process stops and email each need your permission.</li>
 <li><strong>Your physics.</strong> The agent changes ranges, priors, likelihoods, budgets and data only with your permission.</li>
 <li><strong>Validation is not proof.</strong> A valid card ran no calculator. It shows nothing about physics.</li>
@@ -4449,7 +4477,7 @@ heartbeat (field): Write interval in seconds (sec). Minimum 30. Default 30.
 </div>
 <p><code>--json</code> adds the status, the path, the YAML body and the prerequisites. An unknown name stops with exit code 2.</p>
 <h2 id="get-the-exact-rule-of-a-key">Get the exact rule of a key<a class="headerlink" href="#get-the-exact-rule-of-a-key" title="Permanent link">&para;</a></h2>
-<p>The <code>man</code> pages give a summary. The schema gives the exact rule. The schemas are in the installation, and no network is used.</p>
+<p>The <code>man</code> pages give a summary. The schema gives the exact rule. The schemas are in the installation: the task card in Jarvis-HEP, and the file formats in Jarvis-Portal. No network is used.</p>
 <ul>
 <li><code>Jarvis agent schema --list</code>: the index of all schemas.</li>
 <li><code>Jarvis agent schema --id &lt;id&gt;</code>: one schema. A <code>#/...</code> pointer after the id selects one part.</li>
@@ -4493,7 +4521,7 @@ heartbeat (field): Write interval in seconds (sec). Minimum 30. Default 30.
 <div class="highlight"><pre><span></span><code>To: Jarvis.HEP.AI@mail.grokbot.com
 Subject: Resquest@Jarvis-HEP: Support a second prior
 
-Jarvis-HEP version: 2.1.2
+Jarvis-HEP version: 2.1.5
 Environment:
   OS: Darwin 27.2.0
   Python: 3.13.13

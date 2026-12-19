@@ -3082,6 +3082,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4244,8 +4272,17 @@
 <p><code>Jarvis operas list</code> shows the installed functions. <code>Jarvis operas info &lt;name&gt;</code> shows the arguments and the units of one function. A task card does not convert units: in this example, <code>sigma_SI</code> must be in cm², because the curve gives cm². <a href="../../package/functions/">Function Catalog</a> lists the functions.</p>
 <p>To fit a theory error, not to fix it, use <code>Sampling.Nuisance</code>. See <a href="../samplers/#nuisance">The Sampling Block</a>.</p>
 <h2 id="points-without-a-value">Points without a value<a class="headerlink" href="#points-without-a-value" title="Permanent link">&para;</a></h2>
-<p>A term can give a value that is not a finite number. The expression can return <code>nan</code>, +∞ or <code>None</code>, or it can use an input that is not a number. In each of these cases, the term is −∞. Jarvis-HEP keeps the point and records <code>LogL = -inf</code>. The point does not fail.</p>
-<p>To make a term optional, make the module that produces its input write an explicit default value. A missing output entry becomes a null value, and a null value gives −∞.</p>
+<p>A term can give a value that is not a finite number. The expression can return <code>nan</code> or +∞, or it can use an input that is null or not a number. The result depends on the method:</p>
+<ul>
+<li><strong><code>Random</code>, <code>Grid</code>, <code>Bridson</code>, <code>CSV</code>, <code>AdaptiveBridson</code> and independent loaded samplers.</strong> The term becomes −∞. Jarvis-HEP keeps the point and records <code>LogL = -inf</code>. The point does not fail.</li>
+<li><strong>The MCMC methods, the nested methods and generational loaded samplers.</strong> The point fails with <code>invalid log density: nan; expected a real number or -inf</code>. The output row has the terms that Jarvis-HEP evaluated before the error.</li>
+</ul>
+<p>An expression that gives −∞ is a valid result for all methods. It means that the point has zero likelihood. The point does not fail.</p>
+<div class="admonition tip">
+<p class="admonition-title">TIP</p>
+<p>To exclude a region in an MCMC or a nested scan, write a large negative value, for example <code>-1e6 * Heaviside(...)</code>. Do not use an expression that gives <code>nan</code> there. A scan with failed points ends with exit code 1.</p>
+</div>
+<p>To make a term optional, make the module that produces its input write an explicit default value. A missing output entry becomes a null value, and a null value has the same effect as <code>nan</code>.</p>
 <p>The samplers use <code>LogL</code> in different ways:</p>
 <ul>
 <li><code>Random</code>, <code>Grid</code>, <code>Bridson</code> and <code>CSV</code> only record it.</li>
@@ -4257,6 +4294,7 @@
 <ul>
 <li><strong>An expression does not compile.</strong> <code>JV2-EXP-001</code> at <code>Sampling.LogLikelihood[&lt;n&gt;].expression</code>. See <a href="../symbol/#failure-modes">Expressions and Tokens</a>.</li>
 <li><strong>A term uses an observable that does not exist.</strong> <code>Jarvis validate</code> cannot find this error. Each point fails with <code>LogLikelihood expression '&lt;name&gt;' misses observables: ['&lt;symbol&gt;']</code> in the Worker log <code>logs/&lt;scan&gt;/worker-NN.log</code>. The output row has <code>status</code> <code>Failed</code> and <code>LogL</code> <code>-inf</code>. The run ends with <code>RunOutcome status=failed</code> and exit code 1. Check the spelling of the name and the <code>output</code> list of the module that produces it.</li>
+<li><strong>A method needs <code>LogL</code>, but the card turns it off.</strong> <code>JV2-MTH-004</code> at <code>Sampling.FeedbackReturn.include_logl</code>, for example <code>ToyMCMC needs the total LogL in Worker feedback.</code> Remove <code>include_logl: false</code>.</li>
 <li><strong>All points have <code>LogL = -inf</code>.</strong> A term gets a value that is not a number at each point. Look at the term columns in <code>samples.csv</code> to find the term. Then look at the <code>Evaluating</code> lines in the Sample log <code>Sample_running.log</code> of one point. They show the expression, its inputs and its result.</li>
 </ul>
 <h2 id="not-in-this-block">Not in this block<a class="headerlink" href="#not-in-this-block" title="Permanent link">&para;</a></h2>

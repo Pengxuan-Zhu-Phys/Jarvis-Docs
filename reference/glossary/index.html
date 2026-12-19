@@ -2969,6 +2969,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4176,7 +4204,7 @@
 <dt>highest posterior density (HPD)</dt>
 <dd>The smallest region of the parameters that holds a given part of the posterior mass, for example 68%. A <code>posterior_2d</code> figure draws its border. See <a href="../../jarvisplot/figure-types/posterior_2d/">posterior_2d</a>.</dd>
 <dt>layer</dt>
-<dd>In a task card: a group of calculators that do not depend on each other. They can run at the same time inside one point. Each Opera has its own layer. See <a href="../../core/workflow/#from-modules-to-layers">Commands and the Workflow</a>. In Jarvis-PLOT: one drawing in a figure. See <a href="../../jarvisplot/figures-layers/">Figures and Layers</a>.</dd>
+<dd>In a task card: a group of calculators that do not depend on each other. They can run at the same time inside one point. An opera goes into the first layer after the modules that make its inputs. See <a href="../../core/workflow/#from-modules-to-layers">Commands and the Workflow</a>. In Jarvis-PLOT: one drawing in a figure. See <a href="../../jarvisplot/figures-layers/">Figures and Layers</a>.</dd>
 <dt>LibDeps</dt>
 <dd>The block of a task card that declares external libraries: where they are, how Jarvis-HEP builds them, and their executables. See <a href="../../core/library/">LibDeps</a>.</dd>
 <dt>live point</dt>
@@ -4216,7 +4244,7 @@
 <dt>registered executable</dt>
 <dd>A tool name that you declare under <code>LibDeps.registered_executables</code>. Jarvis-HEP replaces it with the full path in a command. See <a href="../../core/library/#registered_executables">LibDeps</a>.</dd>
 <dt>safe point</dt>
-<dd>The time at which Jarvis-HEP writes a checkpoint: between two groups or generations of the sampler, when its state and <code>DATABASE/</code> agree. See <a href="../../running/checkpoint/#when-jarvis-hep-saves">Checkpoint and Resume</a>.</dd>
+<dd>The time at which the sampler can give a full copy of its state: between two batches, steps or generations. See <a href="../../running/checkpoint/#when-jarvis-hep-saves">Checkpoint and Resume</a>.</dd>
 <dt>Sample</dt>
 <dd>The unit of work: one parameter point with its UUID, its directory, its log and its result. See <a href="../../tutorial/concepts/#the-sample-lifecycle">Core Concepts</a>.</dd>
 <dt>scan</dt>

@@ -3110,6 +3110,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../methods/plot/" class="md-nav__link">
         
   
@@ -4260,8 +4288,13 @@
 <td>See <a href="#triangle-axes">Triangle axes</a></td>
 </tr>
 <tr>
+<td><code>ax_right</code></td>
+<td><code>rect</code> of a web card</td>
+<td>A second vertical axis. See <a href="../style/#web-cards">Web cards</a></td>
+</tr>
+<tr>
 <td><code>axlogo</code></td>
-<td>All</td>
+<td>All cards with a badge</td>
 <td>A mapping of settings for the badge. Not <code>true</code> or <code>false</code></td>
 </tr>
 </tbody>
@@ -4295,7 +4328,17 @@
 <tr>
 <td><code>title</code></td>
 <td><code>"Eggbox"</code></td>
-<td>A title above the plot</td>
+<td>A title above the plot, at the left</td>
+</tr>
+<tr>
+<td><code>subtitle</code></td>
+<td><code>"500 points"</code></td>
+<td>A smaller text above the plot, at the right</td>
+</tr>
+<tr>
+<td><code>title_params</code>, <code>subtitle_params</code></td>
+<td><code>{fontsize: 8}</code></td>
+<td>The Matplotlib text options of the title and the subtitle</td>
 </tr>
 <tr>
 <td><code>ticks</code></td>
@@ -4326,6 +4369,7 @@
 <li><code>ticks.x</code> and <code>ticks.y</code> take <code>positions</code> and <code>labels</code>.</li>
 <li><code>ticks.both</code>, <code>ticks.major</code> and <code>ticks.minor</code> take the options of the Matplotlib function <code>tick_params</code>, for example <code>direction</code> (<code>in</code> or <code>out</code>), <code>length</code>, <code>width</code>, <code>labelsize</code>.</li>
 <li>A list replaces the list of the card fully. Write each tick that you want.</li>
+<li>Without <code>positions</code>, Jarvis-PLOT selects the ticks. A linear axis of an <code>a4paper</code> card gets four to six ticks with a label.</li>
 </ul>
 <h3 id="text">Text<a class="headerlink" href="#text" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="nt">ax</span><span class="p">:</span>
@@ -4460,7 +4504,7 @@
 <td>Give <code>left</code>, <code>bottom</code> and <code>right</code></td>
 </tr>
 <tr>
-<td><code>asks for axes '&lt;name&gt;', which this style card does not provide</code></td>
+<td><code>JP-VIZ-000</code>, or <code>asks for axes '&lt;name&gt;', which this style card does not provide</code></td>
 <td>The layer names an axes that the card does not have</td>
 <td>Use a name from <code>jplot cap styles</code></td>
 </tr>

@@ -3082,6 +3082,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4232,8 +4260,8 @@
 <p>Two cards with the same seed draw the same u-space points, also when their <code>selection</code> or workflow is different. Use this to compare two likelihoods on the same points.</p>
 </div>
 <h2 id="checkpoint-and-resume">Checkpoint and resume<a class="headerlink" href="#checkpoint-and-resume" title="Permanent link">&para;</a></h2>
-<p>The checkpoint is <code>checkpoints/&lt;scan&gt;/Random/state.pkl</code>. It holds the draw counters and the state of the random generator. A resumed run continues the same stream. The points after a resume are the same points that a run without a stop gives.</p>
-<p>The UUID of each point comes from the seed and the point index. With <code>--resume</code> and no checkpoint, <code>Random</code> gives a warning and starts from the first point. See <a href="../../running/checkpoint/">Checkpoint and Resume</a>.</p>
+<p>The checkpoint is <code>checkpoints/&lt;scan&gt;/Random/runtime.pickle</code>. It holds the number of draws, the state of the random generator and the unfinished points. A resumed run continues the same stream. The points after a resume are the same points that a run without a stop gives.</p>
+<p>The UUID of each point comes from the seed and the point index. See <a href="../../running/checkpoint/">Checkpoint and Resume</a>.</p>
 <h2 id="reading-the-log">Reading the log<a class="headerlink" href="#reading-the-log" title="Permanent link">&para;</a></h2>
 <p>The sampler writes to <code>logs/&lt;scan&gt;/sampler.log</code>. At the start, it prints its settings:</p>
 <div class="highlight"><pre><span></span><code>Random Sampler Settings -&gt;
@@ -4258,13 +4286,15 @@ submitted        | 20
 completed        | 20
 failed           | 0
 elapsed          | 00:00:02.157
-candidates drawn | 20
-points submitted | 20
+points generated | 20
+completed        | 20
+failed           | 0
+unfinished       | 0
 </code></pre></div>
 <ul>
-<li><code>candidates drawn</code> is the number of draws. It is equal to <code>point_number</code>.</li>
-<li><code>points submitted</code> is the number of points that passed <code>selection</code>.</li>
-<li><code>completed</code> and <code>failed</code> count the points after the workflow.</li>
+<li><code>points generated</code> is the number of points that passed <code>selection</code>. Without <code>selection</code>, it is equal to <code>point_number</code>.</li>
+<li>The first <code>completed</code> and <code>failed</code> rows count the points after the workflow. The second pair comes from the sampler and has the same meaning.</li>
+<li><code>unfinished</code> is the number of points that did not complete. It is not 0 only after a stop.</li>
 </ul>
 <h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
 <p><code>Random</code> is the baseline method. It has one budget key and no geometry to set. A resume continues its random stream exactly.</p>
@@ -4290,7 +4320,7 @@ points submitted | 20
 </tr>
 <tr>
 <td>Checkpoint</td>
-<td>Draw counters and the random generator state</td>
+<td>The number of draws, the random generator state and the unfinished points</td>
 </tr>
 <tr>
 <td>Budget keys</td>

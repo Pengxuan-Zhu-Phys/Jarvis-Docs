@@ -2969,6 +2969,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plot/" class="md-nav__link">
         
   
@@ -4086,7 +4114,7 @@
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">CAUTION</p>
-<p>In Jarvis-PLOT 2.1.13, the method also fills the inside of the region with the first colour of the colour cycle. <code>style</code> changes only the cells at the edge.</p>
+<p>If <code>style</code> has <code>edgecolor</code>, the method also fills the inside of the region with this colour. To fill only the cells at the edge, write <code>facecolor</code> and no <code>edgecolor</code>.</p>
 </div>
 <h2 id="example">Example<a class="headerlink" href="#example" title="Permanent link">&para;</a></h2>
 <p>The example reads <code>data/points.csv</code> of the <a href="../../quickstart/">Plot Quick Start</a>. Add this data set and this figure to the scene:</p>
@@ -4103,7 +4131,7 @@
 <span class="w">        </span><span class="nt">axes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ax</span>
 <span class="w">        </span><span class="nt">method</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">voronoif</span>
 <span class="w">        </span><span class="nt">coordinates</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">x</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="nv">x</span><span class="p p-Indicator">},</span><span class="nt"> y</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="nv">y</span><span class="p p-Indicator">},</span><span class="nt"> where</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="s">"LogL</span><span class="nv"> </span><span class="s">&gt;</span><span class="nv"> </span><span class="s">-2"</span><span class="p p-Indicator">}}</span>
-<span class="w">        </span><span class="nt">style</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">hatch</span><span class="p">:</span><span class="w"> </span><span class="s">"////"</span><span class="p p-Indicator">,</span><span class="nt"> facecolor</span><span class="p">:</span><span class="w"> </span><span class="nv">none</span><span class="p p-Indicator">,</span><span class="nt"> edgecolor</span><span class="p">:</span><span class="w"> </span><span class="s">"#cc3311"</span><span class="p p-Indicator">,</span><span class="nt"> linewidth</span><span class="p">:</span><span class="w"> </span><span class="nv">0</span><span class="p p-Indicator">}</span>
+<span class="w">        </span><span class="nt">style</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">facecolor</span><span class="p">:</span><span class="w"> </span><span class="s">"#cc3311"</span><span class="p p-Indicator">,</span><span class="nt"> alpha</span><span class="p">:</span><span class="w"> </span><span class="nv">0.6</span><span class="p p-Indicator">}</span>
 </code></pre></div>
 <p><img alt="The example figure of voronoif" src="../../gallery/ex_voronoif.png" /></p>
 <h2 id="notes">Notes<a class="headerlink" href="#notes" title="Permanent link">&para;</a></h2>

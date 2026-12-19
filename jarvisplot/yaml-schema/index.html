@@ -3071,6 +3071,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../methods/plot/" class="md-nav__link">
         
   
@@ -4234,6 +4262,10 @@
 <li>Without <code>project.workdir</code>, the workdir is the folder of the scene file.</li>
 <li>The current directory of the shell has no effect. <code>jplot scenes/s.yaml</code> from a different folder gives the same result.</li>
 </ul>
+<div class="admonition warning">
+<p class="admonition-title">CAUTION</p>
+<p>In Jarvis-PLOT 2.1.17, <code>jplot doctor</code> and <code>jplot dryrun</code> ignore <code>project.workdir</code> for the path of a data set. They start from the folder of the scene. If the workdir is a different folder, they give <code>JP-DAT-004</code>, and the figure draws correctly.</p>
+</div>
 <h2 id="output">output<a class="headerlink" href="#output" title="Permanent link">&para;</a></h2>
 <p>All keys are optional.</p>
 <table>
@@ -4265,6 +4297,11 @@
 <td>none</td>
 <td>A mapping that goes into the metadata of the file</td>
 </tr>
+<tr>
+<td><code>interaction</code></td>
+<td><code>false</code></td>
+<td><code>true</code> also writes <code>&lt;name&gt;.interaction.json</code> for a pie or a web card. See <a href="../style/#web-cards">Web cards</a></td>
+</tr>
 </tbody>
 </table>
 <p>Each figure gives one file for each format. The name of the file is the name of the figure, for example <code>plots/eggbox_scatter.png</code>.</p>
@@ -4273,7 +4310,7 @@
 <ul>
 <li><code>--print</code>: the figure is final. Jarvis-PLOT removes the logo. When all figures are saved, it deletes the cache entries of this run. If a figure fails, the cache stays.</li>
 <li><code>--report</code>: write a render report next to the scene, for example <code>scatter.render-report.json</code>. It gives the points of each layer, the part of finite values, the range of the data and each warning. Delete it when the figure is final.</li>
-<li><code>--debug</code> or <code>-d</code>: more messages in the log. It does not draw the layout overlay. See <a href="../style/">Style Cards and Fonts</a>.</li>
+<li><code>--debug</code> or <code>-d</code>: more messages in the log. Only for a pie, it also draws the layout guides. See <a href="../style/#the-design-overlay">Style Cards and Fonts</a>.</li>
 </ul>
 <p><code>--out</code> does not change the folder of the figures. It applies only to <code>--parse-data</code> and <code>flowchart</code>.</p>
 <div class="admonition tip">
@@ -4298,7 +4335,7 @@
 <tr>
 <td><code>JP-DAT-004</code></td>
 <td>A data path that does not exist</td>
-<td>Correct the path. A relative path starts from the workdir, not from the shell</td>
+<td>Correct the path. A relative path starts from the workdir, not from the shell. With <code>project.workdir</code>, draw the figure to confirm</td>
 </tr>
 <tr>
 <td>The figure is not in the current directory</td>

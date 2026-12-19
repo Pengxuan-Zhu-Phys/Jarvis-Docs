@@ -1869,6 +1869,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Resume after a stop">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#check-the-saved-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check the saved results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#resume-a-completed-scan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resume a completed scan
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1887,17 +1915,6 @@
     <span class="md-ellipsis">
       
         When Jarvis-HEP rejects the checkpoint
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#start-a-new-scan-with-resume" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Start a new scan with --resume
       
     </span>
   </a>
@@ -3132,6 +3149,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4151,6 +4196,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Resume after a stop">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#check-the-saved-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check the saved results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#resume-a-completed-scan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resume a completed scan
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4169,17 +4242,6 @@
     <span class="md-ellipsis">
       
         When Jarvis-HEP rejects the checkpoint
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#start-a-new-scan-with-resume" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Start a new scan with --resume
       
     </span>
   </a>
@@ -4265,8 +4327,7 @@
 
 
 <h1 id="checkpoint-and-resume">Checkpoint and Resume<a class="headerlink" href="#checkpoint-and-resume" title="Permanent link">&para;</a></h1>
-<p>A power cut, a quota, a cluster preemption or Ctrl+C can stop a scan. Jarvis-HEP saves the state of the sampler at regular intervals. A resume continues from the last saved state. It loses no point and computes no point two times.</p>
-<p>In a live test, a <code>Random</code> scan of 300 points was stopped with Ctrl+C after 223 points. The resume computed the other 77. The database then held 300 rows with 300 different UUIDs.</p>
+<p>Jarvis-HEP saves the sampler state at regular intervals. A resume starts from the last usable checkpoint. The Archiver writes results to <code>DATABASE/</code> separately. After a crash, check the saved rows before you use them.</p>
 <h2 id="set-the-checkpoint">Set the checkpoint<a class="headerlink" href="#set-the-checkpoint" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">EnvReqs</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">V2</span><span class="p">:</span>
@@ -4296,15 +4357,21 @@
 </tbody>
 </table>
 <p>The checkpoint file:</p>
-<div class="highlight"><pre><span></span><code>&lt;project-root&gt;/checkpoints/&lt;scan&gt;/&lt;Method&gt;/state.pkl
+<div class="highlight"><pre><span></span><code>&lt;project-root&gt;/checkpoints/&lt;scan&gt;/&lt;Method&gt;/runtime.pickle
 </code></pre></div>
 <ul>
 <li>There is one file for each scan and method. Each save replaces it.</li>
-<li><code>MultiNest</code> and <code>Dynesty</code> also keep <code>nested_engine.pkl</code> in the same directory.</li>
-<li><code>Bridson</code> writes its point set one time to <code>points.npy</code>. A resume reads it again.</li>
+<li><code>Grid</code> and <code>Bridson</code> write their point set one time to <code>all.pickle</code> in the same directory. A resume reads the points and their UUIDs from this file.</li>
+<li><code>MultiNest</code> and <code>Dynesty</code> also write <code>nested_engine.pkl</code>. It is a copy of the engine for other programs. A resume does not read it.</li>
 <li>A sampler that you load keeps the source that it started with in <code>plugin/</code>.</li>
 </ul>
 <h2 id="resume-after-a-stop">Resume after a stop<a class="headerlink" href="#resume-after-a-stop" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">WARNING</p>
+<p>Back up <code>checkpoints/&lt;scan&gt;/</code> and <code>outputs/&lt;scan&gt;/</code> while the scan is stopped. Keep the original task card and input files.
+Even with <code>--resume</code>, Jarvis-HEP can delete a rejected checkpoint and start at the first point. The old database rows remain.</p>
+</div>
+<p>Check that the files belong to the same scan. For <code>Grid</code> and <code>Bridson</code>, keep <code>all.pickle</code> with <code>runtime.pickle</code>. For <code>CSV</code>, keep the source file unchanged.</p>
 <p>Run the same card again:</p>
 <div class="highlight"><pre><span></span><code>Jarvis<span class="w"> </span>run<span class="w"> </span>scan.yaml<span class="w"> </span>--resume
 </code></pre></div>
@@ -4316,98 +4383,122 @@
 <li>Each other answer resumes. No answer in 30 seconds also resumes.</li>
 <li>A run without a terminal, for example a batch job, resumes.</li>
 </ul>
-<p>When the run resumes, the log gives:</p>
-<div class="highlight"><pre><span></span><code>Resume DATABASE reconciliation found prefix=223, completed=223 failed=0, 0 legacy UUID(s)
+<p>When the run resumes, the log gives the restored state. This example is from a <code>Random</code> scan:</p>
+<div class="highlight"><pre><span></span><code>Checkpoint loaded from .../checkpoints/ck/Random/runtime.pickle
+Restored sampler completions: completed=207 failed=0 unfinished=16
 </code></pre></div>
-<p>For <code>Random</code>, <code>Grid</code>, <code>Bridson</code> and <code>CSV</code>, the UUID and the random numbers of each point come from the seed and the point index. Thus a resume can use a different number of Workers, or a different machine, and get the same points.</p>
-<div class="admonition tip">
-<p class="admonition-title">TIP</p>
-<p>For long scans on shared machines, always start with <code>Jarvis run scan.yaml --resume</code>. The first call starts a new scan, because no checkpoint exists. Each later call continues. Then the retry command of your batch system is one line.</p>
-</div>
+<p>The sampler first sends the unfinished points again, with their UUIDs and coordinates. Then it continues with new points. A failed point is complete, so a resume does not evaluate it again.</p>
+<p>A resume can use a different number of Workers, or a different machine. The sampler proposes the same points.</p>
+<p>The new points go to new buckets in <code>SAMPLE/</code>. Their numbers start after the last bucket of the earlier run.</p>
+<h3 id="check-the-saved-results">Check the saved results<a class="headerlink" href="#check-the-saved-results" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Look for <code>Checkpoint loaded</code> and <code>Restored sampler completions</code> in the log.</li>
+<li>Check for <code>Checkpoint sampler state rejected (starting fresh)</code>. If it appears, stop the run and examine the cause below.</li>
+<li>Compare the saved UUIDs with the expected points across <a href="../outputs/#large-scans-shards">all database shards</a>.</li>
+</ol>
+<p>A point that ran after the last save can run again with the same UUID. A crash can also leave a gap. The sampler can mark a point complete before the Archiver writes its row. A resume clears the old Redis queues and skips that completed point.</p>
+<p>For a fixed set of points, check for missing UUIDs and duplicates before you count results. If you cannot verify the set, repeat the scan with a new <code>Scan.name</code>. For chains, also check the <a href="../../samplers/toymcmc/#checkpoint-and-resume">step history</a>.</p>
+<h3 id="resume-a-completed-scan">Resume a completed scan<a class="headerlink" href="#resume-a-completed-scan" title="Permanent link">&para;</a></h3>
+<p>A resume of a scan that has no points left calculates nothing. It keeps the <code>run_summary</code> files of the earlier run, and the log gives:</p>
+<div class="highlight"><pre><span></span><code>This resume calculated no new points. Keeping the existing run summary: .../outputs/ck/run_summary.json
+</code></pre></div>
+<p>For <code>Dynesty</code> and <code>MultiNest</code>, a resume after the engine finished does not run the engine again. It writes the results and stops with exit code 0.</p>
 <h2 id="stop-a-scan-with-ctrlc">Stop a scan with Ctrl+C<a class="headerlink" href="#stop-a-scan-with-ctrlc" title="Permanent link">&para;</a></h2>
-<p>Ctrl+C writes one last checkpoint. The run stops with exit code 130:</p>
-<div class="highlight"><pre><span></span><code>interrupt checkpoint written → .../checkpoints/ck/Random/state.pkl
-stop reason      | interrupted (continue with --resume)
+<p>Ctrl+C stops the scan with exit code 130. It writes no new checkpoint. The last regular save stays, and a resume continues from it. The summary of the sampler gives:</p>
+<div class="highlight"><pre><span></span><code>stop reason      | interrupted (continue with --resume)
 </code></pre></div>
+<p><span id="start-a-new-scan-with-resume"></span></p>
 <h2 id="when-jarvis-hep-rejects-the-checkpoint">When Jarvis-HEP rejects the checkpoint<a class="headerlink" href="#when-jarvis-hep-rejects-the-checkpoint" title="Permanent link">&para;</a></h2>
-<p>Before a resume, Jarvis-HEP examines the checkpoint. If it rejects the checkpoint, the scan starts again from the first point, with the same scan name and in the same output directory.</p>
+<p>Jarvis-HEP checks the file and the configuration before it restores the sampler. The errors in this table stop the run with exit code 1. A failure during the next step can start a fresh scan.</p>
 <table>
 <thead>
 <tr>
-<th>What changed</th>
-<th>Log line</th>
+<th>Message</th>
+<th>Cause</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>The file cannot be read, or it has an old format</td>
-<td><code>WARNING</code> <code>Checkpoint rejected -&gt; &lt;reason&gt;</code></td>
+<td><code>sampler checkpoint missing: &lt;path&gt;</code></td>
+<td><code>--resume</code>, but the scan has no checkpoint for this <code>Method</code></td>
 </tr>
 <tr>
-<td><code>Variables</code>, <code>Sampling.Mapper</code> or the Operas constants</td>
-<td><code>ERROR</code> <code>Checkpoint rejected (starting fresh) -&gt; &lt;reason&gt;</code></td>
+<td><code>cannot resume with checkpoint.enabled=false</code></td>
+<td><code>--resume</code>, but the card sets <code>enabled: false</code></td>
 </tr>
 <tr>
-<td>The <code>Sampling</code> block (<code>Random</code>, <code>Grid</code>, <code>Bridson</code>, <code>CSV</code> only)</td>
-<td><code>ERROR</code> <code>Checkpoint rejected (starting fresh) -&gt; Sampling card (Bounds, Variables or selection) changed or checkpoint lacks its fingerprint</code></td>
+<td><code>sampler checkpoint configuration differs from the current scan</code></td>
+<td>The <code>Sampling</code> block changed</td>
 </tr>
 <tr>
-<td>The <code>Grid</code> points</td>
-<td><code>Grid point set changed or checkpoint lacks point fingerprint</code></td>
+<td><code>unsupported sampler checkpoint format; use a fresh scan</code></td>
+<td>The file does not have the format of this version</td>
 </tr>
 <tr>
-<td>The <code>CSV</code> source file</td>
-<td><code>CSV source file changed or checkpoint lacks source fingerprint</code></td>
-</tr>
-<tr>
-<td>The <code>Bridson</code> point file</td>
-<td><code>Bridson points.npy missing, damaged or mismatched</code></td>
+<td><code>Jarvis-Operas constant values changed since the checkpoint was written</code></td>
+<td>The constants of Jarvis-Operas changed. Only the MCMC methods examine them</td>
 </tr>
 </tbody>
 </table>
-<p>A change outside the <code>Sampling</code> block, for example the number of Workers, does not reject the checkpoint.</p>
+<p>For the messages about a changed or unreadable checkpoint, the last line of a Python error report shows the cause.</p>
+<p>Each change in <code>Sampling</code> counts: a distribution, <code>Mapper</code>, <code>selection</code>, <code>LogLikelihood</code> or a key of <code>Bounds</code>. The one exception is <code>Bounds.max_worker</code>. You can change the number of Workers. Cards with unit modules have additional checks.</p>
+<p>To continue after a rejection, do one of these:</p>
+<ul>
+<li>Restore the earlier card and resume.</li>
+<li>Give the changed card a new <code>Scan.name</code>. This is the best solution, because the results stay separate.</li>
+<li>Run without <code>--resume</code> in a terminal and answer <code>y</code>. The scan starts again from the first point, over the same <code>DATABASE/</code>.</li>
+</ul>
+<p>If the sampler rejects its saved state in the cases below, Jarvis-HEP deletes <code>runtime.pickle</code> and starts again. The log gives an <code>ERROR</code> line:</p>
+<div class="highlight"><pre><span></span><code>Checkpoint sampler state rejected (starting fresh) -&gt; CSV source file changed
+</code></pre></div>
+<ul>
+<li><code>No such file or directory</code> for <code>all.pickle</code> in a <code>Grid</code> or <code>Bridson</code> scan. Restore the matching pair of files from your backup.</li>
+<li><code>sampler completion counters do not partition the generated points</code> in a <code>Random</code> scan. The saved counts disagree.</li>
+<li><code>CSV source file changed</code>: the file of a <code>CSV</code> scan has different content.</li>
+<li><code>all.pickle does not belong to this runtime/configuration</code>: the point file of <code>Grid</code> or <code>Bridson</code> comes from a different scan.</li>
+</ul>
 <div class="admonition danger">
 <p class="admonition-title">WARNING</p>
-<p>The MCMC methods, <code>AdaptiveBridson</code> and the nested methods do not examine their card. If you change <code>Bounds</code> or the likelihood, they resume from the saved state with no message. For each method, Jarvis-HEP does not see a change to a calculator or an opera. To change the plan of a scan, give it a new <code>Scan.name</code>.</p>
+<p>Jarvis-HEP does not see a change to a calculator or to an opera without units. It resumes the scan with no message, and <code>DATABASE/</code> then holds the results of two different workflows. To change the workflow of a scan, give it a new <code>Scan.name</code>.</p>
 </div>
 <p>A card with a unit module is different. Each change to its <code>Operas</code> block stops the run with <code>JV2-UNIT-004</code>. See <a href="../../package/units/#resume-a-scan-with-units">Units</a>.</p>
-<h2 id="start-a-new-scan-with-resume">Start a new scan with --resume<a class="headerlink" href="#start-a-new-scan-with-resume" title="Permanent link">&para;</a></h2>
-<p><code>--resume</code> on a scan without a checkpoint is not an error, for <code>Random</code>, <code>Grid</code>, <code>Bridson</code> and <code>CSV</code>. The log gives one of these warnings, and the scan starts from the first point:</p>
-<div class="highlight"><pre><span></span><code>Resume requested without state.pkl; starting fresh
-Resume requested with checkpoint.enabled: false; starting fresh
-</code></pre></div>
 <h2 id="run-a-completed-scan-again">Run a completed scan again<a class="headerlink" href="#run-a-completed-scan-again" title="Permanent link">&para;</a></h2>
-<p>For <code>Random</code>, <code>Grid</code>, <code>Bridson</code> and <code>CSV</code>, a new run of a card whose <code>Scan.name</code> already has a <code>DATABASE/</code> computes each point again:</p>
+<p><code>DATABASE/</code> only grows. If you start a scan again from the first point with the same <code>Scan.name</code>, the new rows go after the old rows. With the same card and seed, a fixed-set method then writes each <code>uuid</code> two times.</p>
+<p>To keep the results separate, do one of these before you start again:</p>
 <ul>
-<li>Each new record replaces the record with the same sample index.</li>
-<li>At the end, Jarvis-HEP removes the rows after the new last index. In a live test, a scan of 300 points run again with 20 points left 20 rows.</li>
-<li>If this run stops, <code>--resume</code> continues it. The old rows do not count as completed.</li>
+<li>Use a new <code>Scan.name</code>.</li>
+<li>Move <code>outputs/&lt;scan&gt;/DATABASE/</code> to a different location.</li>
 </ul>
-<p>A sampler that you load does not start again over an existing scan without <code>--resume</code>.</p>
-<p>To keep the old results and start a new scan, use a new <code>Scan.name</code>.</p>
+<p>A sampler that you load does not start again over an existing scan. It stops and tells you to use a new scan name.</p>
 <h2 id="what-a-checkpoint-holds">What a checkpoint holds<a class="headerlink" href="#what-a-checkpoint-holds" title="Permanent link">&para;</a></h2>
-<p>The checkpoint holds:</p>
+<p>The checkpoint holds only the state of the sampler:</p>
 <ul>
-<li>The state of the sampler: the random streams, the position in a point set or a CSV, and the chains of an MCMC method.</li>
-<li>How far the results are in <code>DATABASE/</code>.</li>
-<li>A run specification: the card, the signature of <code>Variables</code>, and fingerprints of <code>Sampling.Mapper</code> and of the Operas constants.</li>
-<li>For <code>Random</code>, <code>Grid</code>, <code>Bridson</code> and <code>CSV</code>: fingerprints of the <code>Sampling</code> block and of the point set or the CSV file.</li>
+<li><code>Random</code>, <code>Grid</code>, <code>Bridson</code> and <code>CSV</code>: the position in the point set or in the file, the random stream, and the unfinished points.</li>
+<li>The MCMC methods: the position, the counters and the random stream of each chain, and the proposals in progress.</li>
+<li><code>AdaptiveBridson</code>: the evaluated points, the spacing and the generation.</li>
+<li><code>MultiNest</code> and <code>Dynesty</code>: the full engine, with its live points and its random stream.</li>
+<li>A fingerprint of the <code>Sampling</code> block and of the units.</li>
 </ul>
-<p>The checkpoint does not hold the points that are in progress. On a resume, Jarvis-HEP clears the old Redis queues and makes the calculator pools again. The sampler proposes each point that did not get to <code>DATABASE/</code> again.</p>
+<p>It does not hold the results. They are in <code>DATABASE/</code>. On a resume, Jarvis-HEP clears the old Redis queues and makes the calculator pools again.</p>
 <h3 id="when-jarvis-hep-saves">When Jarvis-HEP saves<a class="headerlink" href="#when-jarvis-hep-saves" title="Permanent link">&para;</a></h3>
-<p>Each heartbeat asks the sampler for a save. The sampler saves at its next safe point, where its state and <code>DATABASE/</code> agree:</p>
+<p>The first save is at the start of the scan and the last save is at its end. Between them, each heartbeat asks the sampler for a save. The sampler saves at its next safe point:</p>
 <ul>
-<li><code>Random</code>, <code>Grid</code>, <code>Bridson</code>, <code>CSV</code> and independent loaded samplers: at the end of a batch.</li>
-<li>The MCMC family, <code>AdaptiveBridson</code> and generational loaded samplers: at the end of a generation. MCMC methods with independent chains can also save with points in progress.</li>
-<li><code>MultiNest</code> and <code>Dynesty</code>: at each heartbeat.</li>
+<li><code>Random</code>, <code>Grid</code>, <code>Bridson</code>, <code>CSV</code> and independent loaded samplers: between two batches. Points can be in progress.</li>
+<li>The MCMC methods with independent chains: between two steps. Points can be in progress.</li>
+<li>The MCMC methods with coupled chains: when all chains finished their step.</li>
+<li><code>AdaptiveBridson</code> and generational loaded samplers: at the end of a generation.</li>
+<li><code>MultiNest</code> and <code>Dynesty</code>: between two iterations of the engine.</li>
 </ul>
-<p>Jarvis-HEP writes a temporary file and then renames it. Thus a crash during a save does not damage the previous checkpoint.</p>
+<p>A separate process, <code>Jarvis-Checkpoint:&lt;scan&gt;</code>, writes the file, so the scan does not wait for the disk. Its log is <code>logs/&lt;scan&gt;/checkpoint.log</code>:</p>
+<div class="highlight"><pre><span></span><code>Checkpoint saved to .../checkpoints/ck/Random/runtime.pickle (next sample index=223)
+</code></pre></div>
+<p>The process writes a temporary file and then renames it. Thus a crash during a save does not damage the previous checkpoint.</p>
 <h2 id="failures-during-a-run">Failures during a run<a class="headerlink" href="#failures-during-a-run" title="Permanent link">&para;</a></h2>
-<p>Jarvis-HEP also recovers from these failures without a resume:</p>
+<p>During a scan, the runtime handles these failures as follows.</p>
 <ul>
-<li><strong>A Worker stops</strong>, for example out of memory. The factory starts it again. Its point goes back to the queue.</li>
+<li><strong>A Worker stops</strong>, for example out of memory. The factory starts a replacement. The watchdog retries the point up to the <a href="../../advanced/distributed/#when-a-process-fails">retry limit</a>.</li>
 <li><strong>A point fails.</strong> Jarvis-HEP keeps it as a failed record with its log. The scan continues.</li>
-<li><strong>The archiver is slow.</strong> The results wait in Redis. The Workers continue.</li>
+<li><strong>The archiver is slow.</strong> The results wait in Redis. If the packing of <code>SAMPLE/</code> is too far behind, the Workers take no new point until it catches up. See <a href="../../core/environment/#worker-factory-and-monitor">EnvReqs</a>.</li>
 </ul>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
 <ul>

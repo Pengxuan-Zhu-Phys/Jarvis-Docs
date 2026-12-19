@@ -3110,6 +3110,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4236,6 +4264,7 @@
 │   ├── sampler_summary.json    # MCMC and nested methods
 │   ├── sampler_identity.json   # loaded samplers
 │   ├── chain.csv               # generational loaded samplers
+│   ├── best_fit.json           # loaded samplers that report a best fit
 │   └── unit_execution.json     # opera modules with units
 ├── SAMPLE/                     # only with store_samples: true
 │   ├── 000001/                 # one bucket of points
@@ -4262,8 +4291,13 @@
 <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"outputs/scan-01/DATABASE/samples.csv"</span><span class="p">)</span>
 <span class="n">ok</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Completed"</span><span class="p">]</span>
 </code></pre></div>
-<p>The CSV has a row for each point, also for a failed point. The columns <code>uuid</code>, <code>sample_index</code> and <code>status</code> are always there. <code>LogL</code> is there when at least one point completed. <code>status</code> is <code>Completed</code> or <code>Failed</code>.</p>
-<p>You can also give <code>samples.csv</code> to the <code>CSV</code> sampler to run the points again. See <a href="../../samplers/csv/">CSV</a>.</p>
+<p>The CSV contains the archived points, including failed evaluations. Check the columns <code>uuid</code>, <code>sample_index</code>, <code>status</code> and <code>LogL</code>. <code>LogL</code> is empty for a point without a value. <code>status</code> is <code>Completed</code> or <code>Failed</code>.</p>
+<p>After a crash or a resume, <a href="../checkpoint/#check-the-saved-results">check for missing and repeated points</a>. For a single CSV file, inspect all rows with a repeated UUID.</p>
+<div class="highlight"><pre><span></span><code><span class="n">repeated</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s2">"uuid"</span><span class="p">]</span><span class="o">.</span><span class="n">duplicated</span><span class="p">(</span><span class="n">keep</span><span class="o">=</span><span class="kc">False</span><span class="p">)]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">repeated</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"uuid"</span><span class="p">))</span>
+</code></pre></div>
+<p>If two rows disagree, check the inputs and the logs before you select a result. For multiple shards, combine the tables before this check.</p>
+<p>To <a href="../../samplers/csv/#run-the-best-points-again">replay the points</a>, keep the UUID and select only the input parameters. Exclude <code>status</code> and <code>sample_index</code> from the inputs.</p>
 <h2 id="read-the-hdf5-record">Read the HDF5 record<a class="headerlink" href="#read-the-hdf5-record" title="Permanent link">&para;</a></h2>
 <p><code>DATABASE/samples.hdf5</code> is the main record. The dataset <code>records</code> holds one JSON document for each point:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">h5py</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
@@ -4273,7 +4307,7 @@
 <span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span> <span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"LogL"</span><span class="p">])</span>
 </code></pre></div>
 <p>Each document holds the variables, each kept output, the likelihood terms, <code>LogL</code>, <code>uuid</code>, <code>sample_index</code> and <code>status</code>. <code>product_list</code>, <code>bucket_dir</code> and <code>bucket_id</code> give the place of the files of the point.</p>
-<p>The archiver adds records in batches. During a scan, the file is behind the scan by one batch or less.</p>
+<p>The archiver adds records in batches. Pending batches can still be in Redis when you read the file.</p>
 <h3 id="large-scans-shards">Large scans: shards<a class="headerlink" href="#large-scans-shards" title="Permanent link">&para;</a></h3>
 <p>When <code>samples.hdf5</code> becomes larger than <code>archiver.max_hdf5_bytes</code> (1 GiB by default), the archiver closes it:</p>
 <ol>
@@ -4295,6 +4329,11 @@
   to    →  .../outputs/ck/DATABASE/samples.csv
 </code></pre></div>
 <p><code>Jarvis convert</code> reads each <code>DATABASE/*.hdf5</code>. It does not use Redis. <code>samples.csv.md5</code> tells it if the HDF5 changed after the last export.</p>
+<div class="admonition danger">
+<p class="admonition-title">WARNING</p>
+<p>Check the conversion status of each shard. If a shard is <code>empty</code>, an older CSV with the same name can still enter the plot.
+Move that CSV out of <code>DATABASE/</code> before you make the plot.</p>
+</div>
 <h2 id="find-the-files-of-one-point">Find the files of one point<a class="headerlink" href="#find-the-files-of-one-point" title="Permanent link">&para;</a></h2>
 <p>With <code>store_samples: true</code>, the files of each point are in <code>SAMPLE/&lt;bucket&gt;/&lt;uuid&gt;/</code>: the saved input and output files, and the log of the point.</p>
 <ol>
@@ -4303,6 +4342,7 @@
 <li>If <code>SAMPLE/000001/</code> exists, open <code>SAMPLE/000001/&lt;uuid&gt;/</code>.</li>
 <li>If not, the bucket is packed. Unpack <code>SAMPLE/000001.tar.gz</code>.</li>
 </ol>
+<p>At the end of a run, the packing has 10 seconds to complete. A bucket that is not ready stays as a directory. Its files are complete.</p>
 <p><code>DATABASE/archive_manifest.jsonl</code> has one line for each packed bucket:</p>
 <div class="highlight"><pre><span></span><code>{"bucket": "000001", "source_path": ".../SAMPLE/000001", "archive_path": ".../SAMPLE/000001.tar.gz", "timestamp_utc": "2026-10-30T17:05:00Z", "mode": "tar_gz_prune"}
 </code></pre></div>
@@ -4344,7 +4384,7 @@
 </tbody>
 </table>
 <ul>
-<li><code>sampler_name</code> is the internal class name, for example <code>MCMCSampler</code>, <code>Grid</code> or <code>RandomS</code>.</li>
+<li><code>sampler_name</code> is the name of the method, for example <code>MCMC</code>, <code>Grid</code> or <code>Random</code>.</li>
 <li><code>avg_sample_sec</code> is the wall time divided by the completed points. The two other time fields give the same value.</li>
 <li>Jarvis-HEP does not fill <code>mean_active_workers</code> and the reserved fields. They are <code>null</code> in JSON, empty in CSV and <code>None</code> in text.</li>
 </ul>

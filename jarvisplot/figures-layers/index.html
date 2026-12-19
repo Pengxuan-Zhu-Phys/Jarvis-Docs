@@ -3071,6 +3071,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../methods/plot/" class="md-nav__link">
         
   
@@ -4191,6 +4219,11 @@
 <td><code>true</code> draws the design overlay. See <a href="../style/#the-design-overlay">Style Cards and Fonts</a></td>
 </tr>
 <tr>
+<td><code>web_grid</code>, <code>web_layout</code>, <code>web_vertical_fit</code>, <code>web_preset</code></td>
+<td>no</td>
+<td>Settings of the web cards. <code>jplot cap styles --json</code> gives the values for each card. See <a href="../style/#web-cards">Web cards</a></td>
+</tr>
+<tr>
 <td><code>agent_output</code></td>
 <td>no</td>
 <td>Writes a short JSON digest of the figure for a program. See <a href="../cli/#a-digest-for-an-agent">jplot Commands</a></td>
@@ -4257,6 +4290,16 @@
 <td>no</td>
 <td>Keyword arguments for the Matplotlib function, for example <code>s</code>, <code>color</code>, <code>alpha</code>, <code>zorder</code></td>
 </tr>
+<tr>
+<td><code>enable</code></td>
+<td>no</td>
+<td>Only on a web card: <code>false</code> hides the layer</td>
+</tr>
+<tr>
+<td><code>interaction</code></td>
+<td>no</td>
+<td>Only on a web card: the units and the accessible titles for <code>output.interaction</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="stack-layers">Stack layers<a class="headerlink" href="#stack-layers" title="Permanent link">&para;</a></h2>
@@ -4301,10 +4344,6 @@
 <li>The style card sets the names of the axes. <code>rect</code> has <code>ax</code>. <code>rectcmap</code> has <code>ax</code> and the colour bar <code>axc</code>. <code>jplot cap styles</code> lists the axes of each card. A layer on an axes that the card does not have stops the draw.</li>
 <li><code>style</code> goes to the Matplotlib function with no change. Jarvis-PLOT does not examine these keys.</li>
 </ul>
-<div class="admonition note">
-<p class="admonition-title">NOTE</p>
-<p><code>jplot doctor</code> gives <code>JP-VIZ-001 has zero points</code> for a layer with literal coordinates, such as <code>guide</code> above, and the status <code>failed</code>. The figure draws correctly. This occurs in Jarvis-PLOT 2.1.13.</p>
-</div>
 <h2 id="more-than-one-table-in-a-layer">More than one table in a layer<a class="headerlink" href="#more-than-one-table-in-a-layer" title="Permanent link">&para;</a></h2>
 <p><code>data</code> is a list of data blocks:</p>
 <table>
@@ -4499,7 +4538,7 @@
 <td>Add <code>method</code></td>
 </tr>
 <tr>
-<td>The draw stops and lists the axes of the card</td>
+<td><code>JP-VIZ-000</code>, or the draw stops and lists the axes of the card</td>
 <td><code>axes</code> names an axes that the style card does not have</td>
 <td>Use a name from <code>jplot cap styles</code></td>
 </tr>

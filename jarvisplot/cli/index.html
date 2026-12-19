@@ -2969,6 +2969,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../methods/plot/" class="md-nav__link">
         
   
@@ -3460,6 +3488,17 @@
     <span class="md-ellipsis">
       
         Fonts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a4-reports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A4 reports
       
     </span>
   </a>
@@ -4192,6 +4231,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a4-reports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A4 reports
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-cache" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4277,6 +4327,7 @@
 <p>Render:</p>
 <ul>
 <li><code>jplot &lt;scene&gt;.yaml</code>: draws the figures.</li>
+<li><code>jplot report</code>: checks a JSON card or builds an A4 report. See <a href="#a4-reports">A4 reports</a>.</li>
 </ul>
 <p>Maintain:</p>
 <ul>
@@ -4294,13 +4345,13 @@
 <h2 id="find-the-correct-words">Find the correct words<a class="headerlink" href="#find-the-correct-words" title="Permanent link">&para;</a></h2>
 <p><code>jplot cap</code> lists each closed vocabulary. The list comes from the installed Jarvis-PLOT, thus it is always current.</p>
 <ul>
-<li><code>jplot cap methods</code>: the drawing methods and their coordinates. Jarvis-PLOT 2.1.13 has 30. See <a href="../methods/">Plot Methods</a>.</li>
-<li><code>jplot cap transforms</code>: the transform steps and their keys. Jarvis-PLOT 2.1.13 has 19. See <a href="../transforms/">Transforms</a>.</li>
-<li><code>jplot cap types</code>: the figure types. Jarvis-PLOT 2.1.13 has 4.</li>
-<li><code>jplot cap styles</code>: the style cards and the axes of each card. Jarvis-PLOT 2.1.13 has 17.</li>
-<li><code>jplot cap cmaps</code>: the colour maps of Jarvis-PLOT and of Matplotlib. Jarvis-PLOT 2.1.13 adds 10 maps of its own.</li>
+<li><code>jplot cap methods</code>: the drawing methods and their coordinates. Jarvis-PLOT 2.2.1 has 31. See <a href="../methods/">Plot Methods</a>.</li>
+<li><code>jplot cap transforms</code>: the transform steps and their keys. Jarvis-PLOT 2.2.1 has 19. See <a href="../transforms/">Transforms</a>.</li>
+<li><code>jplot cap types</code>: the figure types. Jarvis-PLOT 2.2.1 has 4.</li>
+<li><code>jplot cap styles</code>: the style cards and the axes of each card. Jarvis-PLOT 2.2.1 has 43.</li>
+<li><code>jplot cap cmaps</code>: the colour maps of Jarvis-PLOT and of Matplotlib. Jarvis-PLOT 2.2.1 adds 12 maps of its own.</li>
 <li><code>jplot cap funcs</code>: the functions of an expression. It shows a sample of the names.</li>
-<li><code>jplot cap datasets</code>: the <code>DataSet</code> types and the generated data. Jarvis-PLOT 2.1.13 has 5.</li>
+<li><code>jplot cap datasets</code>: the <code>DataSet</code> types and the generated data. Jarvis-PLOT 2.2.1 has 6 types.</li>
 <li><code>jplot cap cli</code>: the commands of this page.</li>
 <li><code>jplot cap all</code>: all of the above, in one JSON document.</li>
 </ul>
@@ -4356,7 +4407,12 @@ JP-OWN-001 [warning] $.Figures[0].layers[0].coordinates.x.lim
 </div>
 <div class="admonition warning">
 <p class="admonition-title">CAUTION</p>
-<p>In Jarvis-PLOT 2.1.13, <code>doctor</code> does not find every problem. It gives <code>ok</code> for a layer on an axes that the style card does not have. It gives <code>failed</code> for a layer with literal coordinates, and for a filter that calls a function of <code>Functions</code>. Draw the figure to confirm.</p>
+<p>Check the rendered figure as well as the output of <code>doctor</code>.</p>
+<ul>
+<li>A scene with <code>project.workdir</code>: <code>doctor</code> starts a relative <code>DataSet.path</code> from the folder of the scene, not from the workdir. It gives <code>JP-DAT-004</code>, and the figure draws.</li>
+<li>A <code>profile_2d</code> figure with <code>credible_region</code>: <code>doctor</code> gives <code>JP-VIZ-001</code> for the contour layer and the status <code>failed</code>. The figure draws.</li>
+<li>For a missing font or weight, run <code>jplot fonts check</code>. See <a href="../style/#fonts">Style Cards and Fonts</a>.</li>
+</ul>
 </div>
 <h2 id="the-diagnostic-codes">The diagnostic codes<a class="headerlink" href="#the-diagnostic-codes" title="Permanent link">&para;</a></h2>
 <p>Each problem has a code of the form <code>JP-&lt;FAMILY&gt;-&lt;number&gt;</code>. Get the remedy and an example for one code:</p>
@@ -4410,7 +4466,7 @@ frame:
 </tr>
 <tr>
 <td><code>JP-VIZ</code></td>
-<td>The picture: an empty layer (<code>001</code>), data outside the axes (<code>002</code>), an empty table after a filter (<code>003</code>), a small colour range (<code>004</code>), a log scale with values ≤ 0 (<code>005</code>), one layer that covers another (<code>006</code>), heavy steps skipped (<code>010</code>)</td>
+<td>The picture: an axes that the style card does not have (<code>000</code>), an empty layer (<code>001</code>), data outside the axes (<code>002</code>), an empty table after a filter (<code>003</code>), a small colour range (<code>004</code>), a log scale with values ≤ 0 (<code>005</code>), one layer that covers another (<code>006</code>), heavy steps skipped (<code>010</code>)</td>
 </tr>
 <tr>
 <td><code>JP-TPL</code></td>
@@ -4421,8 +4477,12 @@ frame:
 <td>The digest for an agent</td>
 </tr>
 <tr>
-<td><code>JP-FOR</code></td>
-<td>The forest</td>
+<td><code>JP-FOR</code>, <code>JP-COR</code>, <code>JP-PIE</code></td>
+<td>The forest, the correlation matrix and the pie</td>
+</tr>
+<tr>
+<td><code>JP-WEB</code></td>
+<td>The web cards</td>
 </tr>
 </tbody>
 </table>
@@ -4458,22 +4518,25 @@ frame:
 <p><code>config set --write</code>, <code>config rm --write</code> and <code>config expand --write</code> write the file again with a standard layout. The comments of the file can be lost. Read the difference first. It is the default output.</p>
 </div>
 <h2 id="fonts">Fonts<a class="headerlink" href="#fonts" title="Permanent link">&para;</a></h2>
-<p><code>jplot fonts</code> shows and changes the typography card:</p>
 <ul>
-<li><code>jplot fonts show [ROLE]</code>: The family, size, weight and style of each role, and the source of each value. <code>--recommended</code> ignores your changes.</li>
-<li><code>jplot fonts list [--filter TEXT]</code>: The fonts that Matplotlib finds, with their files. <code>--refresh</code> searches again.</li>
-<li><code>jplot fonts resolve FAMILY</code>: The font file that Jarvis-PLOT uses for a family. For Helvetica, also the replacement.</li>
-<li><code>jplot fonts check</code>: Checks each font of the card. A missing font gives exit code <code>1</code>. Helvetica has replacements.</li>
-<li><code>jplot fonts set PATH VALUE</code>: Changes one value for all later runs, for example <code>jplot fonts set roles.title.size_pt 14</code>.</li>
-<li>
-<p><code>jplot fonts reset [PATH]</code>: Removes one change, or all changes.</p>
-</li>
-<li>
-<p><code>set</code> writes <code>plot-fonts.json</code> in <code>JARVIS_HOME</code> (default <code>~/.jarvis</code>). The change applies to all figures on this computer.</p>
-</li>
-<li>You can change <code>families.sans</code>, <code>families.serif</code>, <code>math.fontset</code> (<code>stix</code> or <code>dejavusans</code>), and the family, <code>size_pt</code>, weight and style of each role. <code>size_pt: null</code> keeps the size of the style card.</li>
-<li>For one figure only, write the font in the scene.</li>
+<li><code>jplot fonts list</code> shows the shared aliases in the terminal. Use <code>--all</code> for the inventory or <code>--filter Fira</code> for one family.</li>
+<li><code>jplot fonts show [ROLE]</code> shows the current settings. Add <code>--recommended</code> for the defaults.</li>
+<li><code>jplot fonts resolve @mono --weight 600</code> finds the file for a particular weight.</li>
+<li><code>jplot fonts check [CARD]</code> checks the shared settings or a document. A missing face gives exit code <code>1</code>. Use <code>--strict</code> to reject substitutions.</li>
+<li><code>jplot fonts install standard</code> installs Fira Code and Liberation Sans. Give a local file path in place of <code>standard</code> to install one file.</li>
+<li><code>jplot fonts remove FACE_ID --dry-run</code> previews removal of a managed font. System fonts stay in place.</li>
+<li><code>jplot fonts set roles.title.size_pt 14</code> sets the title size for later runs.</li>
+<li><code>jplot fonts reset [PATH]</code> restores one setting or all settings.</li>
 </ul>
+<p>See <a href="../style/#fonts">Style Cards and Fonts</a> for the aliases and the default families.</p>
+<h2 id="a4-reports">A4 reports<a class="headerlink" href="#a4-reports" title="Permanent link">&para;</a></h2>
+<p>Use a JSON report card for a multi-page document. For a card named <code>report.json</code>, follow these steps.</p>
+<ol>
+<li>Run <code>jplot report validate report.json</code> to check the layout.</li>
+<li>Run <code>jplot report inspect report.json</code> to see where each component goes.</li>
+<li>Run <code>jplot report build report.json --out report --both</code> to write print and design PDFs.</li>
+</ol>
+<p>The separate option <code>jplot demo.yaml --report</code> writes diagnostics for a plot scene.</p>
 <h2 id="the-cache">The cache<a class="headerlink" href="#the-cache" title="Permanent link">&para;</a></h2>
 <p>Jarvis-PLOT keeps the tables and the heavy results in <code>.cache/</code> in the workdir. See <a href="../transforms/#the-cache">Transforms</a>. A central file, <code>plot.json</code> in <code>JARVIS_HOME</code>, lists all caches.</p>
 <p>Jarvis-PLOT cleans at the start and the end of each run. It keeps the total under 5 GiB, and removes the caches that no run used for 30 days. To change the limits, set <code>max_size_gib</code> and <code>max_age_days</code> in <code>plot-cache.json</code>, or the environment variables <code>JP_CACHE_MAX_GIB</code> and <code>JP_CACHE_MAX_AGE_DAYS</code>.</p>
@@ -4491,10 +4554,11 @@ Policy: 5 GiB · 30 days · idle caches only
 <p><code>cache clean</code> skips a cache that a run uses. Your data, your figures and the other files in <code>.cache/</code> stay.</p>
 <h2 id="options-of-a-draw">Options of a draw<a class="headerlink" href="#options-of-a-draw" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>--design</code> adds a design grid to each figure. See <a href="../style/#publication-figures">Publication figures</a>.</li>
 <li><code>--print</code>: Draws the final figures without the badge. After all figures are saved, removes the cache of this run.</li>
 <li><code>--report</code>: Writes <code>&lt;scene&gt;.render-report.json</code> next to the scene. It gives the points of each layer, the part of finite values, and the ranges of the data, the axes and the colours.</li>
 <li><code>--rebuild-cache</code>: Calculates the cache again. It fails if another run uses the cache.</li>
-<li><code>--debug</code>, <code>-d</code>: More messages in the log.</li>
+<li><code>--debug</code>, <code>-d</code>: More messages in the log. For a pie without the key <code>debug</code>, also the layout guides on the figure.</li>
 <li><code>--parse-data</code>: Reads the data sets and writes a scene with their metadata to <code>&lt;stem&gt;.parsed.yaml</code>. <code>--out</code> sets the path. <code>--inplace</code> writes the input scene.</li>
 </ul>
 <p><code>--out</code> does not change the folder of the figures. The figures go to <code>output.dir</code>. See <a href="../yaml-schema/#output">The Plot Scene</a>.</p>

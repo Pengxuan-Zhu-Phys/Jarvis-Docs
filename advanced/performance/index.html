@@ -2969,6 +2969,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4215,6 +4243,7 @@ Jarvis run     workers (configured / peak) | 2 / 2    avg sample (sec) | 0.7294
 <li><strong>Watch the archive queue</strong> in <code>Jarvis monitor</code>. A queue that grows all the time shows that the Archiver is slower than the Workers.</li>
 <li><strong><code>archiver.batch_size</code></strong> (default <code>200</code>) sets the number of points in each database write. A larger group helps a slow file system and uses more memory. See <a href="../../core/environment/#archiver">EnvReqs</a>.</li>
 <li><strong>Buckets</strong> (default <code>200</code> points in each directory, packed) are for network file systems. Do not set <code>pack: false</code> on a network disk for a scan that saves files. See <a href="../../core/environment/#sample_directory">EnvReqs</a>.</li>
+<li><strong><code>factory.archive_backpressure</code></strong> stops the Workers from taking new points while the packing of full buckets is behind. The lines <code>archive admission paused</code> in <code>factory.log</code> show that the disk is the limit. See <a href="../../core/environment/#worker-factory-and-monitor">EnvReqs</a>.</li>
 <li><strong>Put the outputs on a fast disk.</strong> A Worker writes the files of each point directly to their final place under <code>SAMPLE/</code>. A slow output disk is on the critical path, and no setting moves it. Run on a local disk, and copy the output directory after the scan.</li>
 <li><strong>Save less.</strong> A file that you do not save costs no time. See <a href="../../core/calculator/#save">Calculators</a>.</li>
 </ul>

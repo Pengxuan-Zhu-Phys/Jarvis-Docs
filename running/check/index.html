@@ -3104,6 +3104,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4263,7 +4291,7 @@
 <p>If the file in <code>data</code> exists, the check uses its points.</p>
 <div class="admonition warning">
 <p class="admonition-title">CAUTION</p>
-<p>A check CSV holds u-space coordinates from 0 to 1, not physical values. The value <code>0.5</code> is the middle of the range of a variable. See <a href="../../tutorial/concepts/#u-space">Core Concepts</a>.</p>
+<p>A check CSV holds u-space coordinates from 0 to 1, not physical values. The value <code>0.5</code> is the middle of the range of a variable. See <a href="../../tutorial/concepts/#u-space">Core Concepts</a>. The only exception is a card with <code>Method: CSV</code>.</p>
 </div>
 <p>The header has one column for each variable in <code>Sampling.Variables</code>. A <code>uuid</code> column is optional. For two variables <code>x</code> and <code>y</code>, each with the range 0 to 5:</p>
 <div class="highlight"><pre><span></span><code>x,y
@@ -4271,14 +4299,19 @@
 0.0,1.0
 </code></pre></div>
 <p>In a live check, these rows became the points (2.5, 2.5) and (0.0, 5.0).</p>
+<p>For a card with <code>Method: CSV</code>, the check CSV holds physical values, as the source file of the scan does. Jarvis-HEP reads the parameter columns and the UUID column that the card sets. See <a href="../../samplers/csv/">CSV</a>.</p>
 <h2 id="use-drawn-points">Use drawn points<a class="headerlink" href="#use-drawn-points" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">CAUTION</p>
+<p>With <code>Method: CSV</code>, use a fixed check file if the scan has fewer rows than <code>n_samples</code>. Otherwise the check can add points with empty parameter sets.</p>
+</div>
 <p>If the file in <code>data</code> does not exist, Jarvis-HEP draws <code>n_samples</code> points. The screen shows:</p>
 <div class="highlight"><pre><span></span><code>Jarvis check: CSV not found (configured as '&amp;J/data/check_modules_points.csv'); drawing 3 smoke point(s) from Sampling.Method='ToyMCMC'
 Jarvis check: prepared 3 sampler-drawn smoke point(s)
 </code></pre></div>
 <ul>
 <li><code>Random</code>, <code>Grid</code>, <code>Bridson</code> and other methods that propose points by themselves give their first points.</li>
-<li>MCMC and nested methods need results before they can propose a point. For them, the check draws uniform points in u-space from <code>Bounds.seed</code>. A card without <code>Method</code> gets the same uniform points.</li>
+<li>MCMC and nested methods need results before they can propose a point. For these methods, the check draws uniform points in u-space. Use a nonzero <code>Bounds.seed</code> to repeat these draws. A card without <code>Method</code> gets the same uniform points.</li>
 </ul>
 <h2 id="read-the-result">Read the result<a class="headerlink" href="#read-the-result" title="Permanent link">&para;</a></h2>
 <p>For each point, the screen shows the inputs, each calculator or opera call with its output, the observables and the likelihood. Each point ends with a summary:</p>
@@ -4302,9 +4335,7 @@ Sample closed
 <li><code>checkpoints/&lt;scan&gt;/&lt;Method&gt;/check/</code>: the checkpoint of a method that you load with <code>Jarvis sampler</code>.</li>
 </ul>
 <p>The check makes no figures. The database and the checkpoint of the scan do not change.</p>
-<p>A second check of the same card adds new points. It does not run the first points again:</p>
-<div class="highlight"><pre><span></span><code>Jarvis check: DATABASE already has 3 row(s); drawing the next batch
-</code></pre></div>
+<p>A second check can use the same point index and UUID again. To compare two checks, save the first results separately. Use a different <code>Scan.name</code> for the second check.</p>
 <h2 id="when-the-check-stops">When the check stops<a class="headerlink" href="#when-the-check-stops" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>The card has an error.</strong> The check validates the full card, as <code>Jarvis run</code> does, also with a CSV. Fix the error first. See <a href="../../core/validation/">Validate a Task Card</a>.</li>

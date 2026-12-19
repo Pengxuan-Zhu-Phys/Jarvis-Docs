@@ -3110,6 +3110,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4245,8 +4273,9 @@
 </div>
 <h2 id="from-modules-to-layers">From modules to layers<a class="headerlink" href="#from-modules-to-layers" title="Permanent link">&para;</a></h2>
 <p><strong>The problem.</strong> Some calculators need the output of other calculators. If you write the full order by hand, you make mistakes. You also lose speed, because two independent steps run one after the other.</p>
-<p><strong>The result you want.</strong> You give only the modules that each module needs. Jarvis-HEP finds the order and runs the independent steps together.</p>
-<p><strong>What Jarvis-HEP does.</strong> Each module can give <code>required_modules</code>. Jarvis-HEP puts the modules into layers:</p>
+<p><strong>The result you want.</strong> You write the inputs and outputs of each module one time. Jarvis-HEP finds the order and runs the independent steps together.</p>
+<p><strong>What Jarvis-HEP does.</strong> It compares the names that each module reads with the names that other modules write. If <code>HiggsTools</code> reads <code>mh</code> and <code>SPheno</code> writes <code>mh</code>, <code>HiggsTools</code> runs after <code>SPheno</code>. Jarvis-HEP reads these names from the input files, the output files, the expressions and <code>selection</code>. It puts the modules into layers.</p>
+<p>A module can also give <code>required_modules</code>. Use it for an order that the names do not show, for example a file that one program writes and another program reads directly:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Calculators</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">Modules</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SPheno</span><span class="w">                                 </span><span class="c1"># layer 0</span>
@@ -4257,24 +4286,29 @@
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Combine</span>
 <span class="w">      </span><span class="nt">required_modules</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">HiggsTools</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">MicrOmegas</span><span class="p p-Indicator">]</span><span class="w">   </span><span class="c1"># layer 2</span>
 </code></pre></div>
+<p><code>required_modules</code> adds to the order that Jarvis-HEP finds. It does not replace it. It can name calculators, operas and <code>LibDeps</code> modules. A <code>LibDeps</code> module is ready before the first point, so it does not change the layers.</p>
 <p>A module goes into the first layer after all modules that it needs. Modules in the same layer do not need each other, so they run at the same time inside one point.</p>
+<p>Jarvis-HEP finds three mistakes before the scan starts. <code>Jarvis validate</code> reports each one with the code <code>JV2-MOD-010</code>:</p>
+<ul>
+<li><strong>An unknown name in <code>required_modules</code>:</strong> <code>Module 'HiggsTools' requires unknown module 'Spheno'</code>.</li>
+<li><strong>A cycle:</strong> <code>Module dependency cycle: A, B</code>.</li>
+<li><strong>One name from two modules:</strong> <code>Module 'C' reads 'm' from ambiguous producers: A, B</code>. Give the two outputs different names.</li>
+</ul>
 <div class="admonition warning">
 <p class="admonition-title">CAUTION</p>
-<p>Jarvis-HEP does not report an unknown name or a cycle in <code>required_modules</code>. It puts each module that it cannot place into one last layer, after all other modules. A module that needs one of them goes into the same last layer and runs at the same time. If a module runs too late, examine the spelling of its <code>required_modules</code> first.</p>
+<p>Jarvis-HEP does not report a name that no module writes. If <code>HiggsTools</code> reads <code>mH</code> and <code>SPheno</code> writes <code>mh</code>, the two modules go into the same layer, and each point fails. Examine the flowchart of a new card.</p>
 </div>
-<p>For example, if <code>HiggsTools</code> has <code>required_modules: [Spheno]</code>, the layers become <code>[SPheno] [MicrOmegas] [HiggsTools, Combine]</code>. <code>Combine</code> then runs at the same time as <code>HiggsTools</code>, not after it.</p>
 <h2 id="the-plan-of-each-point">The plan of each point<a class="headerlink" href="#the-plan-of-each-point" title="Permanent link">&para;</a></h2>
 <p>Jarvis-HEP makes one execution plan from the card. Each point follows the same plan, in this order:</p>
 <ol>
-<li>The calculator layers.</li>
-<li>The opera layers. The <code>required_modules</code> of an opera name other operas. The first opera layer starts after the last calculator layer, so each opera sees all calculator outputs.</li>
+<li>The layers of the calculators and operas. Both types share the same layers. An opera that reads only parameters can run before a calculator and prepare its input. An opera without an <code>input</code> list gets all observables. It runs after the calculators, unless a later module needs its output.</li>
 <li>One nuisance step, only if <code>Sampling.Nuisance</code> is set. See <a href="../../samplers/nuisance/">Nuisance Parameters</a>.</li>
 <li>One likelihood step. It is always the last layer.</li>
 </ol>
-<p>The plan for the example above, with one opera <code>L</code>:</p>
+<p>The plan for the example above, with one opera <code>L</code> that reads an output of <code>Combine</code>:</p>
 <div class="highlight"><pre><span></span><code>[SPheno] [HiggsTools, MicrOmegas] [Combine] [L] [LogLikelihood]
 </code></pre></div>
-<p>The plan does not depend on the data. Jarvis-HEP makes it one time and sends it to the Workers with each point. A Worker runs the layers one after the other. It runs the modules of one layer at the same time.</p>
+<p>The plan does not depend on the data. Jarvis-HEP makes it one time and sends it to the Workers with each point. A Worker runs the layers one after the other. It runs the calculators of one layer at the same time, then the operas of that layer.</p>
 <h2 id="concurrency-inside-a-point">Concurrency inside a point<a class="headerlink" href="#concurrency-inside-a-point" title="Permanent link">&para;</a></h2>
 <p>In one layer, each calculator run waits for a slot in its pool, <code>Calculators.Pools</code>. The pools are global: they count the runs of all Workers together. This has three results:</p>
 <ul>
@@ -4282,7 +4316,7 @@
 <li>The pool limits stay correct. If eight Workers each start <code>MicrOmegas</code>, the total stays inside the pool of <code>MicrOmegas</code>.</li>
 <li>The widest layer sets the number of programs that one Worker can start at the same time. You do not set it.</li>
 </ul>
-<p>Operas run in the Worker process, one after the other. In one opera layer, they run in the order of the card.</p>
+<p>Operas run in the Worker process, one after the other. In one layer, they run after the calculators, in the order of the card.</p>
 <p><a href="../calculator/">Calculators</a> gives the pool keys.</p>
 <h2 id="where-the-observables-go">Where the observables go<a class="headerlink" href="#where-the-observables-go" title="Permanent link">&para;</a></h2>
 <p>Each point has one dictionary of observables. When a step ends, its outputs go into this dictionary:</p>
@@ -4290,14 +4324,14 @@
 <li>The <code>output</code> specification of each calculator.</li>
 <li>The <code>output</code> list of each opera.</li>
 </ul>
-<p>Each later step sees all outputs that are in the dictionary. In one layer, the outputs of each module go in when that module ends. Do not use the order of modules in one layer. If module B reads an output of module A, put A in the <code>required_modules</code> of B.</p>
+<p>Each later step sees all outputs that are in the dictionary. In one layer, the outputs of each module go in when that module ends. Do not use the order of modules in one layer. If module B needs module A, B must read an output of A, or A must be in the <code>required_modules</code> of B.</p>
 <h2 id="see-the-plan-the-flowchart">See the plan: the flowchart<a class="headerlink" href="#see-the-plan-the-flowchart" title="Permanent link">&para;</a></h2>
 <p>Each run writes a flowchart of the workflow into <code>images/&lt;scan&gt;/</code>:</p>
 <ul>
 <li><code>flowchart.json</code>: the nodes and the edges.</li>
 <li><code>flowchart.png</code>: the drawing.</li>
 </ul>
-<p>The nodes are the parameters, the calculators, the operas and the observables. The edges come from the real expressions and the input and output specifications. By default, the flowchart does not show the likelihood nodes. To skip the flowchart, run <code>Jarvis run &lt;card&gt; --skip-draw-flowchart</code>.</p>
+<p>The nodes are the parameters, the calculators, the operas and the observables. The edges show the same dependencies that the Workers use. They come from the expressions, the input and output specifications and <code>required_modules</code>. By default, the flowchart does not show the likelihood nodes. To skip the flowchart, run <code>Jarvis run &lt;card&gt; --skip-draw-flowchart</code>.</p>
 <div class="admonition tip">
 <p class="admonition-title">TIP</p>
 <p>Examine the flowchart for each new card. A missing edge shows a name that does not exist, often a typo in an expression or an <code>entry</code>. Without the flowchart, you find this error only when points fail.</p>

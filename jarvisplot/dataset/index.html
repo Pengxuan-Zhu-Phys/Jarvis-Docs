@@ -3071,6 +3071,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../methods/plot/" class="md-nav__link">
         
   
@@ -4167,7 +4195,7 @@
 <tr>
 <td><code>path</code></td>
 <td>for a file type</td>
-<td>The file. Not allowed for the other types</td>
+<td>The file. For <code>csv</code>, also a list of files with the same columns. Not allowed for the other types</td>
 </tr>
 <tr>
 <td><code>generate</code></td>
@@ -4222,6 +4250,12 @@
 </tr>
 </tbody>
 </table>
+<p>To read the shards of a large scan as one table, give <code>csv</code> a list:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">DataSet</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">scan</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">csv</span>
+<span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">./DATABASE/samples.0001.csv</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">./DATABASE/samples.csv</span><span class="p p-Indicator">]</span>
+</code></pre></div>
 <p>An unknown key stops the check with <code>JP-SCH-001</code>. The message lists the allowed keys.</p>
 <ul>
 <li>A relative <code>path</code> starts from the workdir: the folder of the scene, or <code>project.workdir</code>. See <a href="../yaml-schema/#project">The Plot Scene</a>.</li>
@@ -4289,7 +4323,8 @@
 </tbody>
 </table>
 <ul>
-<li>Give a <code>rename</code> pair for each column that the scene uses. In a test, a layer that used a column without a <code>rename</code> pair failed with <code>name 'tanb' is not defined</code>.</li>
+<li>Without the block <code>columns</code>, an expression can use the last part of a path. <code>m_A</code> is then <code>data/MSSM/m_A</code>, if only one dataset has this name. The log can give <code>JP-VIZ-001 zero points</code> for such a layer, although the figure shows the points.</li>
+<li>With <code>rename</code>, give a pair for each column that the scene uses. In a test, a layer that used a column without a pair failed with <code>name 'tanb' is not defined</code>. <code>jplot doctor</code> does not find this error.</li>
 <li>GAMBIT writes a flag <code>&lt;name&gt;_isvalid</code> next to each column. With <code>clean</code>, Jarvis-PLOT removes the rows where a flag of a loaded column is false, and removes the flag columns. With <code>raw</code>, it keeps all rows and flags. In a test file of 2000 rows with 100 invalid rows, <code>clean</code> gave 1900 rows and <code>raw</code> gave 2000.</li>
 </ul>
 <h2 id="generated-data">Generated data<a class="headerlink" href="#generated-data" title="Permanent link">&para;</a></h2>
@@ -4372,9 +4407,9 @@
 <td>Correct the path. It starts from the workdir</td>
 </tr>
 <tr>
-<td><code>JP-DAT-004</code> <code>has no single string path</code></td>
-<td><code>path</code> is a list</td>
-<td>Give one file for each entry. To draw the shards of a large scan, add one entry for each file and give the layer all names: <code>data: [{source: [s1, s2]}]</code></td>
+<td><code>JP-DAT-006</code></td>
+<td><code>path</code> is a list and the type is not <code>csv</code></td>
+<td>Give one file for each entry. Add one entry for each file, and give the layer all names: <code>data: [{source: [s1, s2]}]</code></td>
 </tr>
 <tr>
 <td><code>name '&lt;column&gt;' is not defined</code></td>

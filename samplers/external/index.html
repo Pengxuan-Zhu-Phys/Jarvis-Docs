@@ -1654,6 +1654,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#support-resume" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Support resume
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#load-the-file" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3104,6 +3115,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4137,6 +4176,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#support-resume" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Support resume
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#load-the-file" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4209,7 +4259,7 @@
 
 
 <h1 id="write-and-load-your-own-sampler">Write and Load Your Own Sampler<a class="headerlink" href="#write-and-load-your-own-sampler" title="Permanent link">&para;</a></h1>
-<p>You can write a sampler as one Python file, load it one time, and then use it as <code>Sampling.Method</code> like a built-in method. The package Jarvis-HEP-Sampler (the SDK) gives the commands and the file contract. Jarvis-HEP does the rest: the variables, <code>selection</code>, the UUIDs, Redis, the workers, the database, the checkpoint and the resume.</p>
+<p>You can write a sampler as one Python file, load it one time, and then use it as <code>Sampling.Method</code> like a built-in method. The package Jarvis-HEP-Sampler (the SDK) gives the commands and the file contract. Jarvis-HEP does the rest: the variables, <code>selection</code>, the UUIDs, Redis, the workers, the database and the checkpoint file.</p>
 <p>The same commands are available as <code>jsampler &lt;command&gt;</code> and as <code>Jarvis sampler &lt;command&gt;</code>.</p>
 <h2 id="select-a-profile">Select a profile<a class="headerlink" href="#select-a-profile" title="Permanent link">&para;</a></h2>
 <p>Each sampler file declares one profile:</p>
@@ -4249,6 +4299,7 @@
 <p>Change <code>draw</code> to your algorithm. Use only the <code>rng</code> that the SDK gives. Do not use another random generator: the resume and the repeatability depend on it.</p>
 </li>
 <li>If your sampler has options, declare them in <code>OPTIONS_SCHEMA</code>. The options come from <code>Bounds</code> in the card.</li>
+<li>If your scans must resume, define the two <a href="#support-resume">checkpoint functions</a>.</li>
 </ol>
 <h2 id="check-the-file-offline">Check the file offline<a class="headerlink" href="#check-the-file-offline" title="Permanent link">&para;</a></h2>
 <p>Check the file before you load it. The check needs no Redis and no workers:</p>
@@ -4265,11 +4316,11 @@
 │ PREPARE        ok  0.0 ms                                                    │
 │ DRAW           ok  100 points, shape (2,), all in [0, 1]                     │
 │ REPEATABILITY  ok  fresh import with the same seed gives identical points    │
-│ RESUME         ok  fresh process at candidate 50 reproduces the stream       │
+│ RESUME         SKIP  checkpoint hooks not defined                            │
 │ HOOKS          ok  none defined                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 </code></pre></div>
-<p>Each row must be <code>ok</code>. The options of <code>check</code>:</p>
+<p>Each row must be <code>ok</code>. The <code>RESUME</code> row is <code>SKIP</code> when the file has no checkpoint functions. The options of <code>check</code>:</p>
 <ul>
 <li><code>--card &lt;file&gt;</code>: take <code>Variables</code> and <code>Bounds</code> from a task card.</li>
 <li><code>--options &lt;file&gt;</code>: a YAML file with the <code>Bounds</code> options of the sampler.</li>
@@ -4277,6 +4328,20 @@
 <li><code>--points &lt;n&gt;</code>: the number of candidates. The default is the value in the card, or 100.</li>
 <li><code>--seed &lt;n&gt;</code>: the seed. The default is the value in the card, or 0.</li>
 </ul>
+<h2 id="support-resume">Support resume<a class="headerlink" href="#support-resume" title="Permanent link">&para;</a></h2>
+<p>A sampler file works without a checkpoint. A scan with such a file cannot resume after a stop. To support <code>--resume</code>, define two functions:</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">checkpoint</span><span class="p">(</span><span class="n">state</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">resume</span><span class="p">(</span><span class="n">setup</span><span class="p">,</span> <span class="n">saved</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">saved</span>
+</code></pre></div>
+<ul>
+<li><code>checkpoint</code> returns all values that the next points depend on, in one dictionary. For the <code>independent</code> profile, <code>state</code> is the result of <code>prepare</code>. For the <code>generational</code> profile, it is the state of your algorithm.</li>
+<li><code>resume</code> gets this dictionary and returns the state again.</li>
+</ul>
+<p>The dictionary can hold numbers, text, lists, dictionaries and numerical NumPy arrays. Define both functions or neither. The functions above are complete when your state already holds only such values. In the template, remove the comment signs from the last two lines.</p>
+<p>Then check the file again. <code>RESUME</code> now gives <code>ok</code>: the check continues from the saved state in a new process and compares the points.</p>
 <h2 id="load-the-file">Load the file<a class="headerlink" href="#load-the-file" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>jsampler<span class="w"> </span>load<span class="w"> </span>MyDesign.py
 </code></pre></div>
@@ -4285,7 +4350,7 @@
 <p>The other commands:</p>
 <ul>
 <li><code>jsampler list</code>: the loaded samplers and their status. <code>Jarvis sampler list</code> also lists the built-in methods.</li>
-<li><code>jsampler info &lt;Method&gt;</code>: one sampler in full, with its source, its copy and its SHA-256.</li>
+<li><code>jsampler info &lt;Method&gt;</code>: one sampler in full, with its functions, its source, its copy and its SHA-256. <code>SUPPORTS CHECKPOINT</code> tells if a scan can resume.</li>
 <li><code>jsampler remove &lt;Method&gt; --yes</code>: unload a sampler and delete its copy. Your file stays.</li>
 </ul>
 <p>The status in <code>list</code>:</p>
@@ -4314,7 +4379,14 @@
 <p>Then validate and run the card as usual. <code>Jarvis validate</code> reads the registry. It does not import your file.</p>
 <h2 id="interrupt-and-resume">Interrupt and resume<a class="headerlink" href="#interrupt-and-resume" title="Permanent link">&para;</a></h2>
 <p>The first time that a scan starts, Jarvis-HEP keeps a copy of the exact source with the checkpoints of the scan. A resume runs that copy, not the copy in the registry. Thus a resume continues the same design, also after you load a new version.</p>
-<p><code>DATABASE/sampler_identity.json</code> records the method, its version, the variables, <code>selection</code>, <code>seed</code>, <code>point_number</code> and your options. If the card changed, the resume refuses to continue.</p>
+<p><code>DATABASE/sampler_identity.json</code> records the method, its version, the variables, <code>selection</code>, <code>seed</code>, <code>point_number</code> and your options.</p>
+<p>A scan with a loaded sampler never starts again in the same directory. Jarvis-HEP stops in these cases and tells you to use a new <code>Scan.name</code>:</p>
+<ul>
+<li>You run the card again without <code>--resume</code>: <code>existing plug-in scan cannot be restarted in place</code>.</li>
+<li>You use <code>--resume</code> and the checkpoint file is missing: <code>checkpoint missing</code>.</li>
+<li>The card changed, or the checkpoint is damaged: <code>checkpoint rejected</code>.</li>
+</ul>
+<p>If the file has no checkpoint functions, <code>--resume</code> gives <code>sampler does not support resume</code>.</p>
 <h2 id="share-a-project-that-uses-your-sampler">Share a project that uses your sampler<a class="headerlink" href="#share-a-project-that-uses-your-sampler" title="Permanent link">&para;</a></h2>
 <p><code>Jarvis project pack</code> adds the source of each sampler that the cards use. <code>Jarvis project fetch</code> checks each source against its hash and tells the colleague the command to load it. It does not load a sampler. The pack carries only the one file. If your sampler imports more than NumPy and SciPy, write the packages in the README of the project.</p>
 <div class="admonition danger">
@@ -4326,7 +4398,7 @@
 <li><a href="../slicemcmc/">SliceMCMC</a>: a complete <code>generational</code> sampler.</li>
 <li><a href="../">Choosing a Sampler</a>: the built-in methods.</li>
 <li><a href="../../running/checkpoint/">Checkpoint and Resume</a>.</li>
-<li>The authoring guide in Jarvis-Books: <a href="https://github.com/Pengxuan-Zhu-Phys/Jarvis-Books/blob/main/Docs/Jarvis-HEP-Sampler/PLUGIN_AUTHORING.md">PLUGIN_AUTHORING.md</a>.</li>
+<li>The <a href="https://github.com/Pengxuan-Zhu-Phys/Jarvis-HEP-Sampler/tree/main/examples">examples</a> of Jarvis-HEP-Sampler: complete sampler files with their task cards.</li>
 </ul>
 
 

@@ -3049,6 +3049,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../methods/plot/" class="md-nav__link">
         
   
@@ -4101,7 +4129,7 @@
 <h1 id="coordinates-and-expressions">Coordinates and Expressions<a class="headerlink" href="#coordinates-and-expressions" title="Permanent link">&para;</a></h1>
 <p>Each drawing method takes inputs with names. <code>scatter</code> takes the inputs <code>x</code>, <code>y</code>, <code>c</code> (colour) and <code>s</code> (size). The block <code>coordinates</code> gives a value to each input. Most values are expressions over the columns of the table. Thus a derived quantity needs no new column in the file.</p>
 <h2 id="keys">Keys<a class="headerlink" href="#keys" title="Permanent link">&para;</a></h2>
-<p>A coordinate has one of two forms:</p>
+<p>A coordinate has one of three forms:</p>
 <table>
 <thead>
 <tr>
@@ -4120,6 +4148,11 @@
 <td>A literal list</td>
 <td><code>x: [0, 5]</code></td>
 <td>The numbers that you write. The layer needs no data</td>
+</tr>
+<tr>
+<td>A column name</td>
+<td><code>label: name</code></td>
+<td>Only for the method <code>pie</code>: the name of a column, with no calculation</td>
 </tr>
 </tbody>
 </table>
@@ -4210,7 +4243,7 @@ Contract
 <p>A name that is not a column and not a function gives <code>JP-EXP-002</code>, for example <code>Symbol 'e' is not a column of this dataset and not a known function.</code></p>
 <div class="admonition note">
 <p class="admonition-title">NOTE</p>
-<p>An expression can give <code>nan</code>, for example <code>log(x - 1)</code> for <code>x &lt; 1</code>. Jarvis-PLOT does not draw these rows. In a test with Jarvis-PLOT 2.1.13, the key <code>fillna</code> next to <code>expr</code> did not replace the <code>nan</code> values.</p>
+<p>An expression can give <code>nan</code>, for example <code>log(x - 1)</code> for <code>x &lt; 1</code>. Jarvis-PLOT does not draw these rows. In a test with Jarvis-PLOT 2.1.17, the key <code>fillna</code> next to <code>expr</code> did not replace the <code>nan</code> values. To replace them, make the column with the transform <code>add_column</code> and its key <code>fillna</code>. See <a href="../transforms/">Transforms</a>.</p>
 </div>
 <h2 id="failure-modes">Failure modes<a class="headerlink" href="#failure-modes" title="Permanent link">&para;</a></h2>
 <table>

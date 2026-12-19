@@ -2969,6 +2969,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../methods/plot/" class="md-nav__link">
         
   
@@ -4338,11 +4366,12 @@
 </code></pre></div>
 </li>
 <li>
-<p>For <code>JP-DAT-004</code>, correct the path. A relative path starts from the workdir, not from the shell. See <a href="../yaml-schema/#project">The Plot Scene</a>.</p>
+<p>For <code>JP-DAT-004</code>, correct the path. A relative path starts from the workdir, not from the shell. With <code>project.workdir</code>, <code>doctor</code> can give this code for a correct path. See <a href="../yaml-schema/#project">The Plot Scene</a>.</p>
 </li>
 <li>For <code>asks for axes '&lt;name&gt;', which this style card does not provide</code>, use an axes name from <code>jplot cap styles</code>.</li>
 <li>Run <code>jplot doctor</code> again until it gives no <code>[error]</code> block.</li>
 </ol>
+<p>If the error names a font, run <code>jplot fonts check</code>. Check the weight and style as well as the family. See <a href="../style/#fonts">Style Cards and Fonts</a>.</p>
 <p>If <code>Jarvis plot &lt;file&gt;</code> stops with exit code 2 and names <code>gen-plot-yaml</code>, the file is a task card, not a scene. Run <code>Jarvis gen-plot-yaml &lt;card&gt;</code> and draw the scene that it writes.</p>
 <h2 id="the-figure-is-empty">The figure is empty<a class="headerlink" href="#the-figure-is-empty" title="Permanent link">&para;</a></h2>
 <ol>
@@ -4360,7 +4389,7 @@
 </ol>
 <div class="admonition note">
 <p class="admonition-title">NOTE</p>
-<p>In Jarvis-PLOT 2.1.13, <code>jplot doctor</code> gives <code>JP-VIZ-001 has zero points</code> for a layer with literal coordinates. It gives <code>JP-VIZ-003</code> for a filter that calls a function of <code>Functions</code>. In these two cases, the figure draws correctly.</p>
+<p>In Jarvis-PLOT 2.1.17, <code>jplot doctor</code> gives <code>JP-VIZ-001 has zero points</code> for the contours of <code>profile_2d</code>, although the figure draws correctly. The check does not calculate the profile.</p>
 </div>
 <h2 id="the-data-is-outside-the-figure">The data is outside the figure<a class="headerlink" href="#the-data-is-outside-the-figure" title="Permanent link">&para;</a></h2>
 <ol>
@@ -4395,7 +4424,7 @@
 <h2 id="the-figure-is-not-where-you-expect">The figure is not where you expect<a class="headerlink" href="#the-figure-is-not-where-you-expect" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Look in <code>output.dir</code>. The default is <code>plots/</code> in the workdir, next to the scene.</li>
-<li><code>--out</code> does not change the folder of the figures. It applies only to <code>--parse-data</code> and <code>flowchart</code>.</li>
+<li><code>--out</code> does not change the folder of the figures. For a plot scene, <code>--out</code> sets the YAML path with <code>--parse-data</code>.</li>
 <li>A figure with <code>enable: false</code> is skipped.</li>
 </ol>
 <h2 id="the-figure-has-the-jarvis-badge">The figure has the Jarvis badge<a class="headerlink" href="#the-figure-has-the-jarvis-badge" title="Permanent link">&para;</a></h2>
@@ -4408,15 +4437,18 @@
 <li>Do not use <code>--rebuild-cache</code> for each draw. It calculates all cached results again.</li>
 </ol>
 <h2 id="the-automatic-plots-of-a-scan-fail">The automatic plots of a scan fail<a class="headerlink" href="#the-automatic-plots-of-a-scan-fail" title="Permanent link">&para;</a></h2>
-<p>After a scan, <code>Jarvis plot</code> draws <code>images/&lt;scan&gt;/samples.png</code> from <code>images/&lt;scan&gt;/plot.yaml</code>.</p>
+<p>At the end of a scan, Jarvis-HEP writes the scene <code>images/&lt;scan&gt;/plot.yaml</code> and draws its figures into the same folder.</p>
 <ol>
-<li>Open <code>plot.yaml</code> and run <code>jplot doctor</code> on it.</li>
-<li>Edit the scene as a normal scene, and draw it with <code>jplot images/&lt;scan&gt;/plot.yaml</code>.</li>
+<li>
+<p>Draw the scene yourself, and read the error:</p>
+<div class="highlight"><pre><span></span><code>jplot<span class="w"> </span>images/&lt;scan&gt;/plot.yaml
+</code></pre></div>
+</li>
+<li>
+<p>If the message names Fira Code, check the installed weights with <code>jplot fonts list --filter Fira</code>. See <a href="../style/#fonts">Style Cards and Fonts</a>.</p>
+</li>
+<li>For a different error, run <code>jplot doctor</code> on <code>plot.yaml</code>. Then edit the scene as a normal scene.</li>
 </ol>
-<div class="admonition note">
-<p class="admonition-title">NOTE</p>
-<p>In Jarvis-PLOT 2.1.13, the run plot of a Dynesty scan stops with <code>could not find a column for 'logvol'</code>. The other figures draw.</p>
-</div>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../cli/">jplot Commands</a>: all commands and options.</li>

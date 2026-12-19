@@ -3099,6 +3099,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4202,7 +4230,10 @@
 <p><code>Sampling.Nuisance</code> finds the best value of one extra parameter inside each point. The sampler does not move this parameter. It gets no dimension in u-space. Use it for a parameter that you want to profile, not to scan, for example a signal scale, a luminosity or a theory error.</p>
 <p>The method is <code>Profile1D</code>, a golden-section search on one parameter. It works with each <code>Sampling.Method</code>, because it runs inside the workflow of each point.</p>
 <h2 id="keys">Keys<a class="headerlink" href="#keys" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="nt">Sampling</span><span class="p">:</span>
+<p>This task card calculates <code>z</code> once per point. Only the fit expression uses the scaled value <code>z*s</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Scan</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">profile</span><span class="p p-Indicator">}</span>
+<span class="nt">EnvReqs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{}</span>
+<span class="nt">Sampling</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">Method</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Random</span>
 <span class="w">  </span><span class="nt">Bounds</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">point_number</span><span class="p">:</span><span class="w"> </span><span class="nv">4</span><span class="p p-Indicator">,</span><span class="nt"> seed</span><span class="p">:</span><span class="w"> </span><span class="nv">3</span><span class="p p-Indicator">}</span>
 <span class="w">  </span><span class="nt">Variables</span><span class="p">:</span>
@@ -4225,6 +4256,12 @@
 <span class="w">    </span><span class="nt">target_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">max</span>
 <span class="w">    </span><span class="nt">max_attempt</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
 <span class="w">    </span><span class="nt">rerun_physics</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="nt">Operas</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">Modules</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Eggbox</span>
+<span class="w">      </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">jarvishep2.testing.eggbox.eggbox2d_numpy</span>
+<span class="w">      </span><span class="nt">input</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">x</span><span class="p p-Indicator">,</span><span class="nt"> expression</span><span class="p">:</span><span class="w"> </span><span class="nv">x</span><span class="p p-Indicator">},</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">y</span><span class="p p-Indicator">,</span><span class="nt"> expression</span><span class="p">:</span><span class="w"> </span><span class="nv">y</span><span class="p p-Indicator">}]</span>
+<span class="w">      </span><span class="nt">output</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">z</span><span class="p p-Indicator">,</span><span class="nt"> entry</span><span class="p">:</span><span class="w"> </span><span class="nv">z</span><span class="p p-Indicator">}]</span>
 </code></pre></div>
 <p>In this card, <code>z</code> comes from an opera. The nuisance parameter <code>s</code> scales <code>z</code>, and <code>pull_s</code> keeps <code>s</code> near 1.</p>
 <table>
@@ -4271,14 +4308,14 @@
 <td><code>max</code> or <code>min</code></td>
 <td><code>min</code></td>
 <td>No</td>
-<td><code>max</code> finds the highest score. <code>min</code> finds the lowest score</td>
+<td><code>max</code> finds the highest score. <code>min</code> finds the lowest score. The long forms <code>maximize</code> and <code>minimize</code> also work</td>
 </tr>
 <tr>
 <td><code>max_attempt</code></td>
 <td>integer</td>
 <td><code>50</code></td>
 <td>No</td>
-<td>The number of trial values for each point. The minimum is 2</td>
+<td>The trial budget. Jarvis-HEP 2.1.5 tries two initial values even with <code>max_attempt: 1</code></td>
 </tr>
 <tr>
 <td><code>rerun_physics</code></td>
@@ -4289,7 +4326,7 @@
 </tr>
 </tbody>
 </table>
-<p>All keys are in lower case. The old keys <code>Method</code>, <code>Variables</code>, <code>TargetMode</code>, <code>MaxAttempt</code> and <code>PassCondition</code> give <code>JV2-SCH-001</code> at <code>$.Sampling.Nuisance</code>.</p>
+<p>All keys are in lower case. A key with capitals, for example <code>TargetMode</code>, gives <code>JV2-SCH-001</code> at <code>$.Sampling.Nuisance</code>.</p>
 <div class="admonition warning">
 <p class="admonition-title">CAUTION</p>
 <p>The default <code>target_mode</code> is <code>min</code>. The <code>log_likelihood</code> terms are log-likelihoods, and a better fit gives a higher value. Set <code>target_mode: max</code> for them. With <code>min</code>, the search goes to the worst value, often an edge of the range.</p>
@@ -4301,20 +4338,22 @@
 <li>It tries two values inside the range, at 38.2% and 61.8% of the range.</li>
 <li>For each trial value, it calculates each <code>log_likelihood</code> term and the <code>pass_condition</code> expressions. The score is the sum of the terms.</li>
 <li>It keeps the part of the range on the side of the better value. It tries one new value in that part.</li>
-<li>Step 4 repeats until <code>max_attempt</code> trial values are done.</li>
+<li>The search stops when it reaches the budget or the interval becomes too small.</li>
 <li>The best value is the trial value with the best score of all trials.</li>
 </ol>
 <p>The search is linear in the parameter. Jarvis-HEP does not use <code>distribution.type</code>, so a <code>Log</code> distribution is also searched on a linear scale.</p>
 <p>The search finds the best value only if the score has one peak in the range. If the score has two peaks, the search can stop at the lower peak. Make the range small enough to hold one peak.</p>
 <h3 id="rerun_physics">rerun_physics<a class="headerlink" href="#rerun_physics" title="Permanent link">&para;</a></h3>
-<ul>
-<li><code>rerun_physics: true</code>: for each trial value, the calculators and the operas run again with the new value. Use it when a calculator or an opera reads the nuisance parameter.</li>
-<li><code>rerun_physics: false</code>: the calculators and the operas run one time. Only the <code>log_likelihood</code> expressions use the trial values. Use it when only the expressions read the nuisance parameter.</li>
-</ul>
 <div class="admonition danger">
 <p class="admonition-title">WARNING</p>
-<p>With <code>rerun_physics: true</code>, each point runs its full workflow one time for each trial value. A scan of N points with <code>max_attempt: 50</code> starts up to 50 × N runs of each calculator. Set <code>rerun_physics: false</code> when no calculator or opera reads the nuisance parameter.</p>
+<p>With <code>rerun_physics: true</code>, Jarvis-HEP 2.1.5 can keep calculator or opera outputs from the last trial alongside the best parameter.
+A later likelihood term can then read inconsistent values.</p>
 </div>
+<p>For example, let <code>prediction = 10*t</code> and minimize <code>(t - 0.4)**2</code> on [0, 1]. With two trials the best <code>t</code> is about 0.382. The stored prediction can be 6.18 although the best trial gives 3.82.</p>
+<ul>
+<li>Use <code>rerun_physics: false</code> when only the nuisance expressions need the parameter. Each trial uses the same calculator and opera outputs.</li>
+<li>If the physics depends on the parameter, <code>true</code> runs the calculators and operas again for each trial. Recalculate the affected outputs at the best value before you use them.</li>
+</ul>
 <h2 id="outputs">Outputs<a class="headerlink" href="#outputs" title="Permanent link">&para;</a></h2>
 <p>The nuisance step writes these values into the observables of each point. They go into <code>samples.csv</code>:</p>
 <ul>
@@ -4323,7 +4362,7 @@
 <li><code>NuisanceLogL</code>: the score at the best value.</li>
 <li><code>nuisance_pass</code>: <code>True</code> if the best value meets all <code>pass_condition</code> expressions.</li>
 </ul>
-<p>The rows of the card above, from a live run:</p>
+<p>Example rows for the EggBox fit with <code>rerun_physics: false</code> follow.</p>
 <div class="highlight"><pre><span></span><code>         z         s    pull_s      fit_z  NuisanceLogL  nuisance_pass       LogL
  12.294455  1.106238 -0.564322 -37.324290    -37.888613           True -37.888613
  54.152228  1.192009 -1.843369  -6.283536     -8.126905           True  -8.126905
@@ -4335,14 +4374,15 @@
 <p>Jarvis-HEP selects the best value by the score only. A <code>pass_condition</code> decides only between two trial values with the same score. Thus a best value can fail a <code>pass_condition</code>. In that case:</p>
 <ul>
 <li><code>nuisance_pass</code> is <code>False</code>.</li>
-<li>The point keeps the status <code>Completed</code>, and its log L goes to the sampler.</li>
+<li>The point has the status <code>Failed</code>. An MCMC method, a nested method or a generational loaded sampler treats it as a failed evaluation.</li>
 </ul>
-<p>To remove these points from the results, select <code>nuisance_pass == True</code> when you read <code>samples.csv</code>. To keep the search away from a region, make the range of the nuisance parameter smaller.</p>
+<p>The row of the point keeps its values. To keep the search away from a region, make the range of the nuisance parameter smaller.</p>
 <h2 id="failure-modes">Failure modes<a class="headerlink" href="#failure-modes" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>The old capitalised keys.</strong> <code>JV2-SCH-001</code> at <code>$.Sampling.Nuisance</code>. Write the keys in lower case.</li>
+<li><strong>A key with capitals.</strong> <code>JV2-SCH-001</code> at <code>$.Sampling.Nuisance</code>. Write the keys in lower case.</li>
 <li><strong>Each point has the nuisance parameter at an edge of its range.</strong> The <code>target_mode</code> is wrong, or the best value is outside the range. Set <code>target_mode: max</code> for log-likelihood terms, or make the range larger.</li>
-<li><strong>An unknown <code>method</code> or <code>target_mode</code>.</strong> Jarvis-HEP does not check these values. Any <code>method</code> runs <code>Profile1D</code>. Any <code>target_mode</code> other than <code>max</code> runs as <code>min</code>.</li>
+<li><strong>An unknown <code>method</code> or <code>target_mode</code>.</strong> <code>JV2-SCH-001</code>, for example <code>'best' is not one of ['min', 'minimize', 'max', 'maximize']</code>.</li>
+<li><strong>Many failed points, but no calculator error.</strong> The best values fail a <code>pass_condition</code>. Look at the column <code>nuisance_pass</code>.</li>
 <li><strong>More variables than one.</strong> Jarvis-HEP uses the first entry and ignores the others. There is no message.</li>
 <li><strong><code>min</code> equal to <code>max</code>.</strong> The range becomes [<code>min</code>, <code>min</code> + 1].</li>
 <li><strong>A scan that is much slower than without <code>Nuisance</code>.</strong> <code>rerun_physics</code> is <code>true</code>. Set it to <code>false</code>, or make <code>max_attempt</code> smaller.</li>

@@ -3071,6 +3071,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../methods/plot/" class="md-nav__link">
         
   
@@ -4204,8 +4232,8 @@ jplot<span class="w"> </span>scenes/money_plot.yaml
 </tr>
 <tr>
 <td>Render</td>
-<td><code>jplot &lt;file&gt;</code></td>
-<td>Draw the figures</td>
+<td><code>jplot &lt;file&gt;</code>, <code>jplot report</code>, <code>jplot flowchart</code></td>
+<td>Draw figures, build A4 reports or draw workflow diagrams</td>
 </tr>
 <tr>
 <td>Maintain</td>
@@ -4227,19 +4255,21 @@ jplot<span class="w"> </span>scenes/money_plot.yaml
 <p><strong>What Jarvis-HEP does.</strong> At the end of a run, Jarvis-HEP writes one scene and draws it:</p>
 <div class="highlight"><pre><span></span><code>images/&lt;scan&gt;/
 ├── plot.yaml        # the scene
-├── samples.png      # the samples, coloured by LogL
+├── samples.png      # the first two variables, coloured by LogL
+├── scatter_x__z.png # one figure for each other pair of variables
 ├── flowchart.json   # the workflow, when the card has calculators
 └── flowchart.png
 </code></pre></div>
 <ul>
-<li>The figure <code>samples</code> is a scatter of the points over the first two variables, coloured by <code>LogL</code>. The scene reads <code>DATABASE/samples.csv</code> and each closed CSV shard.</li>
-<li>For <code>AdaptiveBridson</code>, the figure also draws the contour from <code>levelset.json</code>.</li>
-<li>For <code>Dynesty</code> and <code>MultiNest</code>, the scene also has the figure <code>runplot</code>, from <code>dynesty_result.csv</code> or <code>multinest_result.csv</code>.</li>
+<li>The figure <code>samples</code> is a scatter of the points over the first two variables, coloured by <code>LogL</code>. A card with three or more variables gives one more figure for each other pair, for example <code>scatter_x__z</code>.</li>
+<li>The scene reads <code>DATABASE/samples.csv</code> and each closed CSV shard as one data set.</li>
+<li>For <code>AdaptiveBridson</code>, the figure of the two variables also draws the contour from <code>levelset.json</code>.</li>
+<li>For <code>Dynesty</code> and <code>MultiNest</code>, the scene also has the figure <code>runplot</code>, from <code>dynesty_result.csv</code> or <code>multinest_result.csv</code>. See <a href="../figure-types/#diagnostics-of-a-nested-sampling-run">Figure Types</a>.</li>
 <li>A failed figure does not stop the run. The log <code>core.log</code> then gives the line <code>plot YAML ready (render with: Jarvis plot &lt;path&gt;)</code>.</li>
 </ul>
-<div class="admonition note">
-<p class="admonition-title">NOTE</p>
-<p>In Jarvis-HEP 2.1.2 with Jarvis-PLOT 2.1.13, the figure <code>runplot</code> fails with <code>dynesty_runplot could not find a column for 'logvol'</code>. The figure <code>samples</code> is drawn.</p>
+<div class="admonition warning">
+<p class="admonition-title">CAUTION</p>
+<p>If the log names a missing font, run <code>jplot fonts check</code>. Install the missing faces, then run <code>Jarvis plot images/&lt;scan&gt;/plot.yaml</code>. See <a href="../style/#fonts">Style Cards and Fonts</a>.</p>
 </div>
 <p>To write the scene again from the current data, also for a stopped or a running scan:</p>
 <div class="highlight"><pre><span></span><code>Jarvis<span class="w"> </span>gen-plot-yaml<span class="w"> </span>scan.yaml

@@ -3115,6 +3115,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4284,7 +4312,7 @@ Detailed diagnostics:
 </ul>
 <p>Each finding has these fields:</p>
 <ul>
-<li><strong><code>[error]</code> or <code>[warning]</code></strong>: the severity. An error fails the card.</li>
+<li><strong><code>[error]</code>, <code>[warning]</code> or <code>[info]</code></strong>: the severity. An error fails the card. An <code>[info]</code> line is a note. It never fails the card, also with <code>--strict</code>.</li>
 <li><strong>The code</strong>, for example <code>JV2-MTH-003</code>. The code does not change between releases, so you can search for it in a CI log.</li>
 <li><strong>The path</strong>, for example <code>Sampling.Method</code>: the location in your card. <code>$</code> is the root of the card.</li>
 <li><strong>The message</strong>: what is wrong. When the valid values are a closed set, the message lists them.</li>
@@ -4375,8 +4403,8 @@ Detailed diagnostics:
 </tr>
 <tr>
 <td><code>JV2-MOD</code></td>
-<td><code>Calculators.Modules</code></td>
-<td><a href="../calculator/">Calculators</a></td>
+<td><code>Calculators.Modules</code>, and the order of all modules (<code>JV2-MOD-010</code>)</td>
+<td><a href="../calculator/">Calculators</a>, <a href="../workflow/#from-modules-to-layers">Commands and the Workflow</a></td>
 </tr>
 <tr>
 <td><code>JV2-OPR</code></td>
@@ -4470,9 +4498,7 @@ Detailed diagnostics:
 <p><code>Jarvis validate</code> checks the card, not the programs. These problems pass validation:</p>
 <ul>
 <li>A calculator program that is not installed, or that crashes.</li>
-<li>A <code>LogLikelihood</code> term that uses an observable that no module writes. See <a href="../likelihood/#failure-modes">LogLikelihood</a>.</li>
-<li>A <code>Log</code> distribution with <code>min: 0</code>. See <a href="../variables/#distributions">Variables</a>.</li>
-<li>A value of <code>Sampling.on_failure</code> other than <code>reject</code> or <code>halt</code>. See <a href="../samplers/#on_failure">The Sampling Block</a>.</li>
+<li>A <code>LogLikelihood</code> term or a module input that uses a name that no module writes. See <a href="../likelihood/#failure-modes">LogLikelihood</a>.</li>
 </ul>
 <p><code>Jarvis check</code> runs the real workflow on a few points and finds these problems. Run it after <code>Jarvis validate</code> and before a production run.</p>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>

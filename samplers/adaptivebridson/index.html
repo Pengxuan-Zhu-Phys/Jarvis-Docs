@@ -3093,6 +3093,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4455,7 +4483,7 @@
 </div>
 <p>One scan traces one contour. For a second level, run a second scan. You can give the first results to it with <a href="../csv/">CSV</a>.</p>
 <h2 id="checkpoint-and-resume">Checkpoint and resume<a class="headerlink" href="#checkpoint-and-resume" title="Permanent link">&para;</a></h2>
-<p>The checkpoint is <code>checkpoints/&lt;scan&gt;/AdaptiveBridson/state.pkl</code>. It holds each evaluated point and its <em>f</em>, the cores, <em>r</em>, the generation, the fill pass and the pending UUIDs. A resume continues at the same scale and the same pass. The draws are fixed for each generation and pass, so a resumed scan proposes the same points. See <a href="../../running/checkpoint/">Checkpoint and Resume</a>.</p>
+<p>The checkpoint is <code>checkpoints/&lt;scan&gt;/AdaptiveBridson/runtime.pickle</code>. The sampler saves it at the end of a fill pass. It holds each evaluated point and its <em>f</em>, the cores, <em>r</em>, the generation, the fill pass and the pending UUIDs. A resume continues at the same scale and the same pass. The draws are fixed for each generation and pass, so a resumed scan proposes the same points. See <a href="../../running/checkpoint/">Checkpoint and Resume</a>.</p>
 <h2 id="reading-the-log">Reading the log<a class="headerlink" href="#reading-the-log" title="Permanent link">&para;</a></h2>
 <p>The sampler writes a large log to <code>logs/&lt;scan&gt;/sampler.log</code>. At the start, it prints the settings:</p>
 <div class="highlight"><pre><span></span><code>AdaptiveBridson Sampler Settings -&gt;

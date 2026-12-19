@@ -3165,6 +3165,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4434,17 +4462,18 @@
 <div class="highlight"><pre><span></span><code>JV2-UNIT-002 $.Operas.Modules[0]: ... myops.ring: Operator 'myops.ring' was not found. [contract_missing]
 </code></pre></div>
 <h2 id="resume-a-scan-with-units">Resume a scan with units<a class="headerlink" href="#resume-a-scan-with-units" title="Permanent link">&para;</a></h2>
-<p><code>Jarvis run</code> writes <code>DATABASE/unit_execution.json</code>. It is a fingerprint of the full <code>Operas</code> block, the contracts and the version of Jarvis-Operas. If a checkpoint exists, <code>Jarvis run</code> compares the fingerprint first. A difference stops the run with exit code 2, with or without <code>--resume</code>:</p>
-<div class="highlight"><pre><span></span><code>JV2-UNIT-004 $.Operas: unit policy, bindings, contract, JO version or activation changed; use a new scan name or explicitly start fresh.
+<p>A scan with a unit module resumes as each other scan, with each built-in method. First, Jarvis-HEP makes sure that the units did not change.</p>
+<p><code>Jarvis run</code> writes <code>DATABASE/unit_execution.json</code>. It is a fingerprint of the full <code>Operas</code> block, the contracts and the version of Jarvis-Operas. The checkpoint and each record in <code>DATABASE/</code> hold the same fingerprint. Before a resume, Jarvis-HEP compares all of them. A difference stops the run with exit code 2:</p>
+<div class="highlight"><pre><span></span><code>JV2-UNIT-004 $.Operas: unit policy, bindings, contract, JO version or activation changed; this scan cannot resume. Use a new scan name, or move its DATABASE directory away and start fresh
 </code></pre></div>
-<p>A small change is sufficient: a change to a module without units, an upgrade of Jarvis-Operas, or a new <code>unit</code>. To continue, do one of these:</p>
+<p>A small change is sufficient: a change to a module without units, an upgrade of Jarvis-Operas, or a new <code>unit</code>. The first part of the message gives the reason. To continue, do one of these:</p>
 <ul>
 <li>Give the scan a new <code>Scan.name</code>.</li>
-<li>Delete <code>checkpoints/&lt;scan&gt;/</code>, then run the card again without <code>--resume</code>. The scan starts again with the same name.</li>
+<li>Move <code>outputs/&lt;scan&gt;/DATABASE/</code> to a different location and delete <code>checkpoints/&lt;scan&gt;/</code>. Then run the card again without <code>--resume</code>. The scan starts again with the same name.</li>
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">CAUTION</p>
-<p>Only <code>Grid</code>, <code>Random</code>, <code>Bridson</code> and <code>CSV</code> can resume a scan with a unit module. With each other method, a unit module runs only in a new scan. If such a scan finds a checkpoint, it stops with <code>JV2-UNIT-004</code>. Delete the checkpoint before you run it again.</p>
+<p>Do not delete only the checkpoint. The new run then adds its records to the old <code>DATABASE/</code>. The two sets of records have different fingerprints, so the new run cannot resume.</p>
 </div>
 <h2 id="expressions-write-the-factor">Expressions: write the factor<a class="headerlink" href="#expressions-write-the-factor" title="Permanent link">&para;</a></h2>
 <p>An expression, a selection and a likelihood see only numbers. A function in an expression gets the number that you write, and gives its result in the unit of its contract. Write the factor in the card:</p>
@@ -4600,7 +4629,7 @@
 <tr>
 <td><code>JV2-UNIT-002</code></td>
 <td>run preflight</td>
-<td>Jarvis-Operas is older than 1.5.1, or the operator has no usable contract</td>
+<td>Jarvis-Operas is too old for units, or the operator has no usable contract</td>
 </tr>
 <tr>
 <td><code>JV2-UNIT-003</code></td>
@@ -4610,7 +4639,7 @@
 <tr>
 <td><code>JV2-UNIT-004</code></td>
 <td>run, before a resume</td>
-<td>The unit fingerprint changed, or the method cannot resume units</td>
+<td>The unit fingerprint changed, or it does not agree with the checkpoint or with the records</td>
 </tr>
 <tr>
 <td><code>JV2-UNIT-005</code></td>
@@ -4686,7 +4715,7 @@
 <ul>
 <li><strong>The other keys of an opera module</strong> are in <a href="../../core/operas/">Operas in the Task Card</a>.</li>
 <li><strong>The unit of each shipped function</strong> is in the <a href="../functions/">Function Catalog</a>.</li>
-<li><strong>Unit calls from Python</strong> (<code>call_units</code> and <code>prepare</code> on the registry) are in the Jarvis-Operas documentation in Jarvis-Books, <code>Docs/Jarvis-Operas/user-guide/</code>.</li>
+<li><strong>Unit calls from Python</strong> (<code>call_units</code> and <code>prepare</code> on the registry) are in the <a href="https://github.com/Pengxuan-Zhu-Phys/Jarvis-Operas/blob/main/README.md">Jarvis-Operas README</a>.</li>
 </ul>
 
 

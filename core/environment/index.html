@@ -3159,6 +3159,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../jarvisplot/methods/pie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../jarvisplot/methods/plot/" class="md-nav__link">
         
   
@@ -4525,7 +4553,8 @@ Result                     | -               | -               | FAIL
 <li>The <code>V2</code> map of the file goes under the <code>V2</code> map of the card, key by key. The card always wins.</li>
 <li>The <code>Python</code> and <code>CERN_ROOT</code> blocks merge in the same way.</li>
 <li>The <code>OS</code> list of the file applies only if the card has no <code>OS</code> list.</li>
-<li>A list is never merged. A <code>Dependencies</code> list in the card replaces the list of the file.</li>
+<li>The <code>Python.Dependencies</code> list of the card adds to the list of the file. If both lists have the same package, only the fields that the card gives replace the fields of the file. An empty list, <code>Dependencies: []</code>, clears all package checks.</li>
+<li>No other list is merged. A list in the card replaces the list of the file.</li>
 </ul>
 <p>A missing or malformed file stops the load. The file has the same strict rules as the card.</p>
 <h2 id="v2">V2<a class="headerlink" href="#v2" title="Permanent link">&para;</a></h2>
@@ -4543,8 +4572,9 @@ Result                     | -               | -               | FAIL
 <span class="w">    </span><span class="nt">worker</span><span class="p">:</span><span class="w">                 </span><span class="c1"># policy of each Worker</span>
 <span class="w">      </span><span class="nt">force_serial_layers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 <span class="w">      </span><span class="nt">sample_artifacts</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">auto</span>
-<span class="w">    </span><span class="nt">factory</span><span class="p">:</span><span class="w">                </span><span class="c1"># supervision</span>
+<span class="w">    </span><span class="nt">factory</span><span class="p">:</span><span class="w">                </span><span class="c1"># supervision and packing limit</span>
 <span class="w">      </span><span class="nt">watchdog</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="nv">true</span><span class="p p-Indicator">,</span><span class="nt"> stale_sec</span><span class="p">:</span><span class="w"> </span><span class="nv">30.0</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="nt">archive_backpressure</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="nv">true</span><span class="p p-Indicator">,</span><span class="nt"> high_water_sec</span><span class="p">:</span><span class="w"> </span><span class="nv">10</span><span class="p p-Indicator">,</span><span class="nt"> low_water_sec</span><span class="p">:</span><span class="w"> </span><span class="nv">3</span><span class="p p-Indicator">}</span>
 <span class="w">    </span><span class="nt">redis</span><span class="p">:</span><span class="w">                  </span><span class="c1"># Redis server address</span>
 <span class="w">      </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">127.0.0.1</span>
 <span class="w">      </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">6379</span>
@@ -4606,7 +4636,7 @@ Result                     | -               | -               | FAIL
 <td><code>factory</code></td>
 <td>mapping</td>
 <td>see below</td>
-<td>The Worker watchdog</td>
+<td>The Worker watchdog and the packing limit</td>
 </tr>
 <tr>
 <td><code>redis</code></td>
@@ -4777,7 +4807,13 @@ Result                     | -               | -               | FAIL
 <td><code>factory.watchdog</code></td>
 <td>mapping</td>
 <td>see below</td>
-<td>The only key of <code>factory</code></td>
+<td>The supervision of the Workers</td>
+</tr>
+<tr>
+<td><code>factory.archive_backpressure</code></td>
+<td>mapping</td>
+<td>see below</td>
+<td>The pause of the Workers while the packing of <code>SAMPLE/</code> buckets is behind</td>
 </tr>
 <tr>
 <td><code>monitor.hz</code></td>
@@ -4811,12 +4847,12 @@ Result                     | -               | -               | FAIL
 </tr>
 <tr>
 <td><code>poll_interval_sec</code></td>
-<td><code>1.0</code></td>
+<td><code>2.0</code></td>
 <td>The time between two checks</td>
 </tr>
 <tr>
 <td><code>stale_sec</code></td>
-<td><code>30.0</code></td>
+<td><code>60.0</code></td>
 <td>The silence after which a Worker is replaced</td>
 </tr>
 <tr>
@@ -4826,8 +4862,8 @@ Result                     | -               | -               | FAIL
 </tr>
 <tr>
 <td><code>inflight_idle_grace_sec</code></td>
-<td><code>2.0</code></td>
-<td>The time that a Worker can report idle while it holds a point</td>
+<td><code>30.0</code></td>
+<td>The time that a Worker can report idle while it holds the same point</td>
 </tr>
 <tr>
 <td><code>respawn_cooldown_sec_base</code></td>
@@ -4866,6 +4902,38 @@ Result                     | -               | -               | FAIL
 </tr>
 </tbody>
 </table>
+<p>Fast points can fill buckets faster than the Archiver packs them. The disk then holds many unpacked files. With <code>archive_backpressure</code>, the Workers take no new point while the packing is behind. The points that already run continue.</p>
+<table>
+<thead>
+<tr>
+<th><code>factory.archive_backpressure</code> key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enabled</code></td>
+<td>boolean</td>
+<td><code>false</code>. The project file sets <code>true</code></td>
+<td>Pauses the Workers while the packing is behind</td>
+</tr>
+<tr>
+<td><code>high_water_sec</code></td>
+<td>number &gt; 0</td>
+<td><code>10</code></td>
+<td>The packing work, in seconds, that starts a pause</td>
+</tr>
+<tr>
+<td><code>low_water_sec</code></td>
+<td>number &gt; 0</td>
+<td><code>3</code></td>
+<td>The packing work, in seconds, that ends a pause. It must be less than <code>high_water_sec</code></td>
+</tr>
+</tbody>
+</table>
+<p>The pause applies only when <code>store_samples</code>, <code>sample_directory.pack</code> and <code>archiver.pack_buckets</code> are <code>true</code>. It does not apply during <code>Jarvis check</code>. The time of a pause does not count for the feedback timeout of a sampler. <code>factory.log</code> gets a line with <code>archive admission paused</code> or <code>archive admission open</code> at each change.</p>
 <h2 id="redis">redis<a class="headerlink" href="#redis" title="Permanent link">&para;</a></h2>
 <p>Jarvis-HEP starts a private <code>redis-server</code> for each scan and stops it at the end. Its files are in the <code>.redis/</code> directory of the scan.</p>
 <table>
@@ -4951,7 +5019,7 @@ Result                     | -               | -               | FAIL
 <td><code>enabled</code></td>
 <td>boolean</td>
 <td><code>true</code></td>
-<td>Writes resume snapshots. With <code>false</code>, a stopped scan cannot resume</td>
+<td>Writes resume snapshots. With <code>false</code>, a stopped scan cannot resume, and <code>--resume</code> stops with an error</td>
 </tr>
 <tr>
 <td><code>heartbeat</code></td>
@@ -4966,6 +5034,7 @@ Result                     | -               | -               | FAIL
 <ul>
 <li><strong>A misspelled key in <code>EnvReqs</code>.</strong> <code>JV2-SCH-001</code> at <code>$.EnvReqs</code>, for example <code>Additional properties are not allowed ('Pythonn' was unexpected)</code>. The suggestion names the nearest key.</li>
 <li><strong>An unknown key in <code>V2</code>.</strong> <code>JV2-LOAD-002</code> with <code>unsupported task EnvReqs.V2 setting(s): &lt;key&gt;</code>. The message lists the valid keys.</li>
+<li><strong>A wrong value in <code>archive_backpressure</code>.</strong> <code>JV2-LOAD-002</code>, for example <code>EnvReqs.V2.factory.archive_backpressure.low_water_sec: must be less than high_water_sec</code>.</li>
 <li><strong>A number for <code>worker</code>.</strong> <code>JV2-LOAD-002</code> with <code>EnvReqs.V2.worker is a policy mapping; use workers: N for the worker count</code>.</li>
 <li><strong>A text for a boolean.</strong> <code>JV2-LOAD-002</code>, for example <code>EnvReqs.V2.store_samples must be a YAML boolean (true or false), got 'no'</code>.</li>
 <li><strong>A heartbeat below 30.</strong> <code>JV2-ENV-012</code> at <code>EnvReqs.V2.checkpoint.heartbeat</code>.</li>

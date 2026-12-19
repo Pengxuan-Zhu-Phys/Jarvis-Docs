@@ -2,6 +2,10 @@
 page_type: concept
 applies_to: Jarvis-HEP 2.1.5
 sources:
+  - code: Jarvis-HEP/jarvishep2/queue/_redis_task_broker.py
+  - code: Jarvis-HEP/jarvishep2/io/archiver.py
+  - code: Jarvis-HEP/jarvishep2/runtime/worker.py
+  - code: Jarvis-HEP/jarvishep2/runtime/factory.py
   - tex: 39-distributed-runtime
   - tex: 10-envreqs
   - cmd: Jarvis redis -h
@@ -54,7 +58,7 @@ Jarvis-HEP starts each Worker as a new Python interpreter (the `spawn` method). 
 
 **The result you want.** One place holds the shared state, and each process reads it quickly.
 
-**What Jarvis-HEP does.** Redis is the only shared state of a scan. It holds only small data: IDs, counters and short dictionaries. The results and the files of each point are on the disk.
+**What Jarvis-HEP does.** Redis holds tasks, counters, feedback and results that wait for the Archiver. The Archiver can also keep a receipt in Redis for each archived UUID. Include these receipts when you estimate memory for a large scan.
 
 | Key | Type | Job |
 | --- | --- | --- |
@@ -90,7 +94,7 @@ The settings of the Redis server are in `EnvReqs.V2.redis`. See [EnvReqs](../cor
 
 **The problem.** A point can take one second or one hour. If each Worker gets a fixed share of the points, a fast Worker waits while a slow Worker works.
 
-**The result you want.** Each Worker takes the next point when it is free. No point is lost and no point runs two times.
+**The result you want.** Each Worker takes the next point when it is free. You can tell when the result reaches the database.
 
 **What Jarvis-HEP does.** After its start, each Worker does these steps again and again:
 
@@ -101,7 +105,7 @@ The settings of the Redis server are in `EnvReqs.V2.redis`. See [EnvReqs](../cor
 5. Put the result on `hep:archive_queue`. A failed point also goes there.
 6. Clear `hep:inflight:<N>`. Update the counters and the heartbeat.
 
-A task is always in one place: on the queue, with one Worker, or finished. A Worker runs one point at a time. Inside a point, only the calculators of one layer run in parallel, and the pools limit them. See [Calculators](../core/calculator.md#pools).
+The Worker sends feedback to the sampler separately. The sampler can mark a point complete while its result still waits in the archive queue. A Worker runs one point at a time. Inside a point, only the calculators of one layer run in parallel, and the pools limit them. See [Calculators](../core/calculator.md#pools).
 
 The Workers take tasks from one shared queue. Thus the load balances itself: a Worker with a slow point takes fewer points.
 
@@ -124,12 +128,12 @@ The Archiver packs a bucket only when three conditions are true. The bucket is f
 
 **The problem.** A long scan meets crashes: a calculator stops, a Worker runs out of memory, the computer restarts. You must know what each failure costs.
 
-**The result you want.** A failure costs at most the points that ran at that time, and the scan can continue.
+**The result you want.** You know when the scan can continue and how to check the results.
 
 **What Jarvis-HEP does.**
 
-- **A point fails.** For example, a calculator exits with an error, a timeout occurs, or an observable is missing. The Worker records a failed result, releases the slots and takes the next task. The log and the directory of the point stay.
-- **A Worker dies.** The watchdog of the control process sees the exit, or a heartbeat that stops. It puts the task of the dead Worker back on the queue, releases its pool slots and starts a new Worker. See the log line below.
+- **A point fails.** For example, a calculator exits with an error, a timeout occurs, or an observable is missing. The Worker records a failed result, releases the slots and takes the next task. With `store_samples: true`, you can inspect the log of the point.
+- **A Worker dies.** The watchdog of the control process sees the exit, or a heartbeat that stops. It releases the pool slots and starts a new Worker. It puts the task back on the queue up to `max_sample_retries` times. After that, it submits a failed result.
 - **The Archiver dies.** The results wait in the archive queue. The control process starts the Archiver again. The new Archiver continues with the queue.
 - **Redis dies,** or it stays unreachable for a short time. The scan stops. Jarvis-HEP does not start an empty Redis under a running scan. Resume the scan from its checkpoint.
 - **The control process dies.** Resume the scan from its last checkpoint. See [Checkpoint and Resume](../running/checkpoint.md).
@@ -142,8 +146,10 @@ recovered dead worker 0 (reason=process_exit, requeued=True, inflight_uuid=c987a
 
 The point went back on the queue and finished one time. The settings of the watchdog are in `EnvReqs.V2.factory.watchdog`. See [EnvReqs](../core/environment.md#worker-factory-and-monitor).
 
-!!! note "NOTE"
-    Redis holds nothing that you cannot get again. The queues fill again, and the pools start again from the card. The checkpoint of the sampler and the records of the Archiver are the permanent state. A resume continues from the last checkpoint and evaluates the points after it again.
+!!! danger "WARNING"
+    A resume clears the old Redis queues. A result that was still in the archive queue can be missing from the database. [Check the saved results](../running/checkpoint.md#check-the-saved-results) after a crash.
+
+If a scan stalls after repeated Worker failures, check `factory.log` and `sampler.log`. For example, `AdaptiveBridson` can wait for feedback after the watchdog submits a failed result. The running count can also be too low. Compare it with the Worker activity in [the monitor](../running/monitoring.md#find-the-problem).
 
 ## Next steps
 

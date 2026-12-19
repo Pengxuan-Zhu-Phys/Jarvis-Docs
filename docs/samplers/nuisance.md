@@ -17,7 +17,11 @@ The method is `Profile1D`, a golden-section search on one parameter. It works wi
 
 ## Keys
 
+This task card calculates `z` once per point. Only the fit expression uses the scaled value `z*s`.
+
 ```yaml
+Scan: {name: profile}
+EnvReqs: {}
 Sampling:
   Method: Random
   Bounds: {point_number: 4, seed: 3}
@@ -41,6 +45,12 @@ Sampling:
     target_mode: max
     max_attempt: 20
     rerun_physics: false
+Operas:
+  Modules:
+    - name: Eggbox
+      operator: jarvishep2.testing.eggbox.eggbox2d_numpy
+      input: [{name: x, expression: x}, {name: y, expression: y}]
+      output: [{name: z, entry: z}]
 ```
 
 In this card, `z` comes from an opera. The nuisance parameter `s` scales `z`, and `pull_s` keeps `s` near 1.
@@ -52,7 +62,7 @@ In this card, `z` comes from an opera. The nuisance parameter `s` scales `z`, an
 | `log_likelihood` | list | none | No | Named expressions. Their sum is the score of a trial value |
 | `pass_condition` | list | none | No | Named true or false expressions. They can use the names of the `log_likelihood` terms |
 | `target_mode` | `max` or `min` | `min` | No | `max` finds the highest score. `min` finds the lowest score. The long forms `maximize` and `minimize` also work |
-| `max_attempt` | integer | `50` | No | The number of trial values for each point. The minimum is 2 |
+| `max_attempt` | integer | `50` | No | The trial budget. Jarvis-HEP 2.1.5 tries two initial values even with `max_attempt: 1` |
 | `rerun_physics` | boolean | `true` | No | `true` runs the calculators and the operas again for each trial value |
 
 All keys are in lower case. A key with capitals, for example `TargetMode`, gives `JV2-SCH-001` at `$.Sampling.Nuisance`.
@@ -68,7 +78,7 @@ For each point, Jarvis-HEP does these steps after the operas and before the `Log
 2. It tries two values inside the range, at 38.2% and 61.8% of the range.
 3. For each trial value, it calculates each `log_likelihood` term and the `pass_condition` expressions. The score is the sum of the terms.
 4. It keeps the part of the range on the side of the better value. It tries one new value in that part.
-5. Step 4 repeats until `max_attempt` trial values are done.
+5. The search stops when it reaches the budget or the interval becomes too small.
 6. The best value is the trial value with the best score of all trials.
 
 The search is linear in the parameter. Jarvis-HEP does not use `distribution.type`, so a `Log` distribution is also searched on a linear scale.
@@ -77,11 +87,14 @@ The search finds the best value only if the score has one peak in the range. If 
 
 ### rerun_physics
 
-- `rerun_physics: true`: for each trial value, the calculators and the operas run again with the new value. Use it when a calculator or an opera reads the nuisance parameter.
-- `rerun_physics: false`: the calculators and the operas run one time. Only the `log_likelihood` expressions use the trial values. Use it when only the expressions read the nuisance parameter.
-
 !!! danger "WARNING"
-    With `rerun_physics: true`, each point runs its full workflow one time for each trial value. A scan of N points with `max_attempt: 50` starts up to 50 × N runs of each calculator. Set `rerun_physics: false` when no calculator or opera reads the nuisance parameter.
+    With `rerun_physics: true`, Jarvis-HEP 2.1.5 can keep calculator or opera outputs from the last trial alongside the best parameter.
+    A later likelihood term can then read inconsistent values.
+
+For example, let `prediction = 10*t` and minimize `(t - 0.4)**2` on [0, 1]. With two trials the best `t` is about 0.382. The stored prediction can be 6.18 although the best trial gives 3.82.
+
+- Use `rerun_physics: false` when only the nuisance expressions need the parameter. Each trial uses the same calculator and opera outputs.
+- If the physics depends on the parameter, `true` runs the calculators and operas again for each trial. Recalculate the affected outputs at the best value before you use them.
 
 ## Outputs
 
@@ -92,7 +105,7 @@ The nuisance step writes these values into the observables of each point. They g
 - `NuisanceLogL`: the score at the best value.
 - `nuisance_pass`: `True` if the best value meets all `pass_condition` expressions.
 
-The rows of the card above, from a live run:
+Example rows for the EggBox fit with `rerun_physics: false` follow.
 
 ```text
          z         s    pull_s      fit_z  NuisanceLogL  nuisance_pass       LogL

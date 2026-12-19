@@ -2,6 +2,8 @@
 page_type: operations
 applies_to: Jarvis-HEP 2.1.5
 sources:
+  - code: Jarvis-HEP/jarvishep2/runtime/_resume_service.py
+  - code: Jarvis-HEP/jarvishep2/runtime/_scan_driver.py
   - tex: 32-check-modules
   - cmd: Jarvis check -h
 ---
@@ -70,6 +72,9 @@ For a card with `Method: CSV`, the check CSV holds physical values, as the sourc
 
 ## Use drawn points
 
+!!! warning "CAUTION"
+    With `Method: CSV`, use a fixed check file if the scan has fewer rows than `n_samples`. Otherwise the check can add points with empty parameter sets.
+
 If the file in `data` does not exist, Jarvis-HEP draws `n_samples` points. The screen shows:
 
 ```text
@@ -78,7 +83,7 @@ Jarvis check: prepared 3 sampler-drawn smoke point(s)
 ```
 
 - `Random`, `Grid`, `Bridson` and other methods that propose points by themselves give their first points.
-- MCMC and nested methods need results before they can propose a point. For them, the check draws uniform points in u-space from `Bounds.seed`. A card without `Method` gets the same uniform points.
+- MCMC and nested methods need results before they can propose a point. For these methods, the check draws uniform points in u-space. Use a nonzero `Bounds.seed` to repeat these draws. A card without `Method` gets the same uniform points.
 
 ## Read the result
 
@@ -109,11 +114,7 @@ The check keeps its points apart from the points of a scan:
 
 The check makes no figures. The database and the checkpoint of the scan do not change.
 
-A second check of the same card adds new points. It does not run the first points again:
-
-```text
-Jarvis check: DATABASE already has 3 row(s); drawing the next batch
-```
+A second check can use the same point index and UUID again. To compare two checks, save the first results separately. Use a different `Scan.name` for the second check.
 
 ## When the check stops
 

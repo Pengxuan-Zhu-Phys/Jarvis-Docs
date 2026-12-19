@@ -2,6 +2,7 @@
 page_type: sampler
 applies_to: Jarvis-HEP 2.1.5
 sources:
+  - code: Jarvis-HEP/jarvishep2/sampling/mcmc_sampler.py
   - tex: 23-mcmc
   - cmd: Jarvis man sampler.MCMC --json
   - code: Jarvis-HEP/jarvishep2/sampling/mcmc.py
@@ -99,7 +100,7 @@ R-hat (logL)                | 3.1653
 mean ESS (logL)             | 20.5
 ```
 
-The diagnostic files are `DATABASE/sampler_summary.json` and `DATABASE/chain_history.csv`, as for `ToyMCMC`.
+The diagnostic files are `DATABASE/sampler_summary.json` and `DATABASE/chain_history.csv`, as for [ToyMCMC](toymcmc.md#outputs). See [Reading the log](toymcmc.md#reading-the-log) for the 256-event limit on R-hat and ESS.
 
 ## Summary
 

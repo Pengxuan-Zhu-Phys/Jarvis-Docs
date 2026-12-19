@@ -2,6 +2,7 @@
 page_type: operations
 applies_to: Jarvis-HEP 2.1.5
 sources:
+  - code: Jarvis-HEP/jarvishep2/runtime/_resume_service.py
   - tex: D-troubleshooting
   - cmd: Jarvis man -h
   - cmd: Jarvis redis -h
@@ -119,6 +120,8 @@ The settings of the run are in `EnvReqs.V2`, and it has a closed set of keys. Mo
 
 ## Points fail or the scan is wrong
 
+<span id="a-module-runs-last-or-at-the-same-time-as-a-module-that-it-must-follow"></span>
+
 ### A module runs before a module that it must follow, or at the same time
 
 Jarvis-HEP reads the order from the inputs and outputs in the card. A file that a command reads, but that the card does not name, gives no order.
@@ -186,6 +189,8 @@ The pool of the calculator was full for 30 seconds.
 
 See [Performance](../advanced/performance.md#calculator-pools).
 
+<span id="unknown-io-type-name-for-input-registered"></span>
+
 ### `unsupported input format '<name>'; Portal supports: ...`
 
 `Jarvis validate` reports this as `JV2-SCH-002`. The installed Jarvis-HEP-Portal does not have this file format. Use a name from the list. To see the formats, run `Jarvis portal man`. See [File Formats](../core/io_summary.md).
@@ -212,6 +217,16 @@ Read the first screen of the run. Jarvis-HEP drops a key in `sampler` or `run_ne
 
 ## Resume and outputs
 
+<span id="checkpoint-rejected-at-start-and-the-scan-starts-again"></span>
+
+### `Checkpoint sampler state rejected (starting fresh)`
+
+1. Stop the scan. The new run can append rows to the old database.
+2. Keep a separate copy of the output.
+3. Check the cause in the log. Restore the matching inputs and checkpoint from a backup if available.
+
+See [Checkpoint and Resume](../running/checkpoint.md#when-jarvis-hep-rejects-the-checkpoint) for the checks and recovery options.
+
 ### `sampler checkpoint configuration differs from the current scan`
 
 The `Sampling` block changed after the checkpoint. Jarvis-HEP does not resume the scan. The message is the last line of a Python error report. See the table in [Checkpoint and Resume](../running/checkpoint.md#when-jarvis-hep-rejects-the-checkpoint).
@@ -219,13 +234,15 @@ The `Sampling` block changed after the checkpoint. Jarvis-HEP does not resume th
 - For a new plan, use a new `Scan.name`.
 - For the same plan, restore the card before the next run.
 
+<span id="resume-requested-without-statepkl-starting-fresh"></span>
+
 ### `Run failed: sampler checkpoint missing: ...`
 
-You gave `--resume`, but the scan has no checkpoint for this `Method`. Run the card without `--resume`.
+You gave `--resume`, but the scan has no checkpoint for this `Method`. Check the scan name, method and project root. For a fresh run, use a new scan name without `--resume`.
 
 ### Two rows in `samples.csv` have the same `uuid`
 
-You resumed the scan, or you started it again over an existing `DATABASE/`. Jarvis-HEP keeps all rows. Keep one row for each `uuid` before you count or weight the points. See [Scan Outputs](../running/outputs.md#read-the-results-in-python).
+You resumed the scan, or you started it again over an existing `DATABASE/`. Jarvis-HEP keeps all rows. Check that rows with the same UUID agree before you count a point once. See [Scan Outputs](../running/outputs.md#read-the-results-in-python).
 
 ### `JV2-UNIT-004` at start, and the run stops with exit code 2
 

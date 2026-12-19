@@ -2,6 +2,7 @@
 page_type: operations
 applies_to: Jarvis-HEP 2.1.5
 sources:
+  - code: Jarvis-HEP/jarvishep2/runtime/_resume_service.py
   - tex: 33-cli
   - cmd: Jarvis -h
   - cmd: Jarvis run -h
@@ -36,7 +37,7 @@ Use the three commands in this order. Each one costs more and finds a different 
 
 `Jarvis run` options:
 
-- `--resume`: continues from the checkpoint without a question. Without a checkpoint, the command stops with exit code `1`.
+- `--resume`: requests a resume without a prompt. A missing checkpoint gives exit code `1`. [Back up the scan first](../running/checkpoint.md#resume-after-a-stop). A rejected sampler state can start a fresh scan.
 - `--strict`: changes each validation warning to an error.
 - `--skip-library-installation`: builds nothing under `LibDeps`. Each declared library path must exist.
 - `--skip-draw-flowchart`: does not write `flowchart.json` and `flowchart.png`.

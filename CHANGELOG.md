@@ -6,11 +6,22 @@ Each publication of the site gets one heading: `## YYYY-MM-DD — Jarvis-HEP X.Y
 The version is the Jarvis-HEP release that the changed pages describe. Until then,
 changes collect under `## Unreleased`.
 
-## Unreleased
+## 2026-12-20 — Jarvis-HEP 2.1.5
 
+- Checkpoint and Resume explains how to back up a scan and check for missing or
+  repeated results. Distributed Runtime covers the retry limit and pending results.
+- The CSV replay example selects only input parameters. Check a Calculator Module
+  explains repeated point IDs and short CSV files.
+- The Profile1D example includes the EggBox module. The page explains how to check
+  that predictions match the best parameter.
+- The MCMC pages distinguish proposals from chain positions and explain the
+  256-event window for the log-likelihood diagnostics.
+- Installation, the plotting commands and the font instructions cover Jarvis-PLOT
+  2.2.1, including publication layouts and A4 reports.
+- Links to renamed sections still open the corresponding content.
 - Links that opened "404 Not Found" are replaced or removed on the Command-Line Reference,
   Write and Load Your Own Sampler and Units pages.
-- All pages describe Jarvis-HEP 2.1.5, Jarvis-PLOT 2.1.17, Jarvis-Operas 1.6.1,
+- The guide covers Jarvis-HEP 2.1.5, Jarvis-Operas 1.6.1,
   Jarvis-HEP-Portal 1.5.6 and Jarvis-HEP-Sampler 1.2.2.
 - The checkpoint, resume and summary sections of the sampler pages, the Checkpoint and Resume
   page and the external sampler page describe the current checkpoint files and the resume checks.

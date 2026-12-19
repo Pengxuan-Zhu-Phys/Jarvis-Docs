@@ -2,6 +2,7 @@
 page_type: sampler
 applies_to: Jarvis-HEP 2.1.5
 sources:
+  - code: Jarvis-HEP/jarvishep2/sampling/mcmc_sampler.py
   - tex: 28-ptmcmc
   - cmd: Jarvis man sampler.PTMCMC --json
   - code: Jarvis-HEP/jarvishep2/sampling/ptmcmc.py
@@ -78,12 +79,9 @@ A larger `proposal_scale` for the hot replicas often helps, for example `proposa
 
 ## Outputs
 
-The database and the diagnostic files are the files of [ToyMCMC](toymcmc.md#outputs). For the posterior, use only the cold chain:
+Use the cold chain for the posterior. Select `temperature` equal to `1.0` in `chain_history.csv`. In `samples.csv`, `chain_id` equal to `0` selects the cold replica's evaluations. These include rejected proposals.
 
-- In `chain_history.csv`, select the rows with `temperature` equal to `1.0`.
-- In `samples.csv`, select the rows with `chain_id` equal to `0`.
-
-The rows of the hot replicas do not follow the posterior.
+Account for rejected steps and swaps when you trace the cold chain. See [ToyMCMC outputs](toymcmc.md#outputs). The summary diagnostics combine chains at different temperatures. Check the cold chain separately.
 
 ## Checkpoint and resume
 

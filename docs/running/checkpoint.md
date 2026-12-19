@@ -2,6 +2,8 @@
 page_type: operations
 applies_to: Jarvis-HEP 2.1.5
 sources:
+  - code: Jarvis-HEP/jarvishep2/queue/redis_queue.py
+  - code: Jarvis-HEP/jarvishep2/runtime/_resume_service.py
   - tex: 35-checkpoint
   - cmd: Jarvis man yaml.EnvReqs.V2.checkpoint
   - code: Jarvis-HEP/jarvishep2/sampling/sample_checkpoint.py
@@ -9,7 +11,7 @@ sources:
 
 # Checkpoint and Resume
 
-A power cut, a quota, a cluster preemption or Ctrl+C can stop a scan. Jarvis-HEP saves the state of the sampler at regular intervals. A resume continues from the last saved state. No point is missing after a resume. Jarvis-HEP evaluates again only the points after the last saved state.
+Jarvis-HEP saves the sampler state at regular intervals. A resume starts from the last usable checkpoint. The Archiver writes results to `DATABASE/` separately. After a crash, check the saved rows before you use them.
 
 ## Set the checkpoint
 
@@ -38,6 +40,12 @@ The checkpoint file:
 - A sampler that you load keeps the source that it started with in `plugin/`.
 
 ## Resume after a stop
+
+!!! danger "WARNING"
+    Back up `checkpoints/<scan>/` and `outputs/<scan>/` while the scan is stopped. Keep the original task card and input files.
+    Even with `--resume`, Jarvis-HEP can delete a rejected checkpoint and start at the first point. The old database rows remain.
+
+Check that the files belong to the same scan. For `Grid` and `Bridson`, keep `all.pickle` with `runtime.pickle`. For `CSV`, keep the source file unchanged.
 
 Run the same card again:
 
@@ -68,11 +76,15 @@ A resume can use a different number of Workers, or a different machine. The samp
 
 The new points go to new buckets in `SAMPLE/`. Their numbers start after the last bucket of the earlier run.
 
-!!! note "NOTE"
-    The Workers continue between the last save and the stop. A resume evaluates these points again, and `DATABASE/` then holds two rows with the same `uuid`. To count points, or to weight them, keep one row for each `uuid`.
+### Check the saved results
 
-!!! tip "TIP"
-    In the script of a batch job, use `Jarvis run scan.yaml` without `--resume`. A batch job has no terminal. The first call finds no checkpoint and starts the scan, and each later call resumes it. Then the retry command of your batch system is one line.
+1. Look for `Checkpoint loaded` and `Restored sampler completions` in the log.
+2. Check for `Checkpoint sampler state rejected (starting fresh)`. If it appears, stop the run and examine the cause below.
+3. Compare the saved UUIDs with the expected points across [all database shards](outputs.md#large-scans-shards).
+
+A point that ran after the last save can run again with the same UUID. A crash can also leave a gap. The sampler can mark a point complete before the Archiver writes its row. A resume clears the old Redis queues and skips that completed point.
+
+For a fixed set of points, check for missing UUIDs and duplicates before you count results. If you cannot verify the set, repeat the scan with a new `Scan.name`. For chains, also check the [step history](../samplers/toymcmc.md#checkpoint-and-resume).
 
 ### Resume a completed scan
 
@@ -92,9 +104,11 @@ Ctrl+C stops the scan with exit code 130. It writes no new checkpoint. The last 
 stop reason      | interrupted (continue with --resume)
 ```
 
+<span id="start-a-new-scan-with-resume"></span>
+
 ## When Jarvis-HEP rejects the checkpoint
 
-Before a resume, Jarvis-HEP examines the checkpoint. In these cases, the run stops with exit code 1, before it starts a Worker. The checkpoint and `DATABASE/` do not change.
+Jarvis-HEP checks the file and the configuration before it restores the sampler. The errors in this table stop the run with exit code 1. A failure during the next step can start a fresh scan.
 
 | Message | Cause |
 | --- | --- |
@@ -106,7 +120,7 @@ Before a resume, Jarvis-HEP examines the checkpoint. In these cases, the run sto
 
 For the messages about a changed or unreadable checkpoint, the last line of a Python error report shows the cause.
 
-Each change in `Sampling` counts: a distribution, `Mapper`, `selection`, `LogLikelihood` or a key of `Bounds`. The one exception is `Bounds.max_worker`. A change outside the `Sampling` block, for example the number of Workers, does not reject the checkpoint.
+Each change in `Sampling` counts: a distribution, `Mapper`, `selection`, `LogLikelihood` or a key of `Bounds`. The one exception is `Bounds.max_worker`. You can change the number of Workers. Cards with unit modules have additional checks.
 
 To continue after a rejection, do one of these:
 
@@ -114,12 +128,14 @@ To continue after a rejection, do one of these:
 - Give the changed card a new `Scan.name`. This is the best solution, because the results stay separate.
 - Run without `--resume` in a terminal and answer `y`. The scan starts again from the first point, over the same `DATABASE/`.
 
-If the data behind the points changed, Jarvis-HEP deletes the checkpoint and starts again from the first point. The log gives an `ERROR` line:
+If the sampler rejects its saved state in the cases below, Jarvis-HEP deletes `runtime.pickle` and starts again. The log gives an `ERROR` line:
 
 ```text
 Checkpoint sampler state rejected (starting fresh) -> CSV source file changed
 ```
 
+- `No such file or directory` for `all.pickle` in a `Grid` or `Bridson` scan. Restore the matching pair of files from your backup.
+- `sampler completion counters do not partition the generated points` in a `Random` scan. The saved counts disagree.
 - `CSV source file changed`: the file of a `CSV` scan has different content.
 - `all.pickle does not belong to this runtime/configuration`: the point file of `Grid` or `Bridson` comes from a different scan.
 
@@ -171,9 +187,9 @@ The process writes a temporary file and then renames it. Thus a crash during a s
 
 ## Failures during a run
 
-Jarvis-HEP also recovers from these failures without a resume:
+During a scan, the runtime handles these failures as follows.
 
-- **A Worker stops**, for example out of memory. The factory starts it again. Its point goes back to the queue.
+- **A Worker stops**, for example out of memory. The factory starts a replacement. The watchdog retries the point up to the [retry limit](../advanced/distributed.md#when-a-process-fails).
 - **A point fails.** Jarvis-HEP keeps it as a failed record with its log. The scan continues.
 - **The archiver is slow.** The results wait in Redis. If the packing of `SAMPLE/` is too far behind, the Workers take no new point until it catches up. See [EnvReqs](../core/environment.md#worker-factory-and-monitor).
 

@@ -1,7 +1,9 @@
 ---
 page_type: operations
-applies_to: Jarvis-PLOT 2.1.17
+applies_to: Jarvis-PLOT 2.2.1
 sources:
+  - cmd: jplot cap styles
+  - cmd: jplot report -h
   - tex: 50-plot-tools
   - cmd: jplot -h
   - cmd: jplot cap -h
@@ -41,6 +43,7 @@ Judge:
 Render:
 
 - `jplot <scene>.yaml`: draws the figures.
+- `jplot report`: checks a JSON card or builds an A4 report. See [A4 reports](#a4-reports).
 
 Maintain:
 
@@ -59,13 +62,13 @@ Two rules apply to each command:
 
 `jplot cap` lists each closed vocabulary. The list comes from the installed Jarvis-PLOT, thus it is always current.
 
-- `jplot cap methods`: the drawing methods and their coordinates. Jarvis-PLOT 2.1.17 has 31. See [Plot Methods](methods.md).
-- `jplot cap transforms`: the transform steps and their keys. Jarvis-PLOT 2.1.17 has 19. See [Transforms](transforms.md).
-- `jplot cap types`: the figure types. Jarvis-PLOT 2.1.17 has 4.
-- `jplot cap styles`: the style cards and the axes of each card. Jarvis-PLOT 2.1.17 has 35.
-- `jplot cap cmaps`: the colour maps of Jarvis-PLOT and of Matplotlib. Jarvis-PLOT 2.1.17 adds 12 maps of its own.
+- `jplot cap methods`: the drawing methods and their coordinates. Jarvis-PLOT 2.2.1 has 31. See [Plot Methods](methods.md).
+- `jplot cap transforms`: the transform steps and their keys. Jarvis-PLOT 2.2.1 has 19. See [Transforms](transforms.md).
+- `jplot cap types`: the figure types. Jarvis-PLOT 2.2.1 has 4.
+- `jplot cap styles`: the style cards and the axes of each card. Jarvis-PLOT 2.2.1 has 43.
+- `jplot cap cmaps`: the colour maps of Jarvis-PLOT and of Matplotlib. Jarvis-PLOT 2.2.1 adds 12 maps of its own.
 - `jplot cap funcs`: the functions of an expression. It shows a sample of the names.
-- `jplot cap datasets`: the `DataSet` types and the generated data. Jarvis-PLOT 2.1.17 has 6 types.
+- `jplot cap datasets`: the `DataSet` types and the generated data. Jarvis-PLOT 2.2.1 has 6 types.
 - `jplot cap cli`: the commands of this page.
 - `jplot cap all`: all of the above, in one JSON document.
 
@@ -127,11 +130,11 @@ The exit code is `0` when the structure is correct and `1` for a failure. Jarvis
     A scene with a figure type or a heavy transform gives the status `partial_renderable` and `JP-VIZ-010`. This is not an error. The check skips the heavy steps. Do not change a correct scene because of this status.
 
 !!! warning "CAUTION"
-    In Jarvis-PLOT 2.1.17, `doctor` and the draw do not agree in these cases. Draw the figure to confirm.
+    Check the rendered figure as well as the output of `doctor`.
 
     - A scene with `project.workdir`: `doctor` starts a relative `DataSet.path` from the folder of the scene, not from the workdir. It gives `JP-DAT-004`, and the figure draws.
     - A `profile_2d` figure with `credible_region`: `doctor` gives `JP-VIZ-001` for the contour layer and the status `failed`. The figure draws.
-    - A missing Fira Code font: `doctor` gives `ok`, and the draw fails. See [Style Cards and Fonts](style.md#fonts).
+    - For a missing font or weight, run `jplot fonts check`. See [Style Cards and Fonts](style.md#fonts).
 
 ## The diagnostic codes
 
@@ -203,18 +206,26 @@ jplot config paths st.yaml
 
 ## Fonts
 
-`jplot fonts` shows and changes the typography card:
+- `jplot fonts list` shows the shared aliases in the terminal. Use `--all` for the inventory or `--filter Fira` for one family.
+- `jplot fonts show [ROLE]` shows the current settings. Add `--recommended` for the defaults.
+- `jplot fonts resolve @mono --weight 600` finds the file for a particular weight.
+- `jplot fonts check [CARD]` checks the shared settings or a document. A missing face gives exit code `1`. Use `--strict` to reject substitutions.
+- `jplot fonts install standard` installs Fira Code and Liberation Sans. Give a local file path in place of `standard` to install one file.
+- `jplot fonts remove FACE_ID --dry-run` previews removal of a managed font. System fonts stay in place.
+- `jplot fonts set roles.title.size_pt 14` sets the title size for later runs.
+- `jplot fonts reset [PATH]` restores one setting or all settings.
 
-- `jplot fonts show [ROLE]`: The family, size, weight and style of each role, and the source of each value. `--recommended` ignores your changes.
-- `jplot fonts list [--filter TEXT]`: The fonts that Matplotlib finds, with their files. `--refresh` searches again.
-- `jplot fonts resolve FAMILY`: The font file that Jarvis-PLOT uses for a family. For Helvetica, also the replacement.
-- `jplot fonts check`: Checks each font of the card. A missing font gives exit code `1`. Helvetica has replacements.
-- `jplot fonts set PATH VALUE`: Changes one value for all later runs, for example `jplot fonts set roles.title.size_pt 14`.
-- `jplot fonts reset [PATH]`: Removes one change, or all changes.
+See [Style Cards and Fonts](style.md#fonts) for the aliases and the default families.
 
-- `set` writes `plot-fonts.json` in `JARVIS_HOME` (default `~/.jarvis`). The change applies to all figures on this computer.
-- You can change `families.sans`, `families.serif`, `math.fontset` (`stix` or `dejavusans`), and the family, `size_pt`, weight and style of each role. `size_pt: null` keeps the size of the style card.
-- For one figure only, write the font in the scene.
+## A4 reports
+
+Use a JSON report card for a multi-page document. For a card named `report.json`, follow these steps.
+
+1. Run `jplot report validate report.json` to check the layout.
+2. Run `jplot report inspect report.json` to see where each component goes.
+3. Run `jplot report build report.json --out report --both` to write print and design PDFs.
+
+The separate option `jplot demo.yaml --report` writes diagnostics for a plot scene.
 
 ## The cache
 
@@ -240,6 +251,7 @@ Policy: 5 GiB · 30 days · idle caches only
 
 ## Options of a draw
 
+- `--design` adds a design grid to each figure. See [Publication figures](style.md#publication-figures).
 - `--print`: Draws the final figures without the badge. After all figures are saved, removes the cache of this run.
 - `--report`: Writes `<scene>.render-report.json` next to the scene. It gives the points of each layer, the part of finite values, and the ranges of the data, the axes and the colours.
 - `--rebuild-cache`: Calculates the cache again. It fails if another run uses the cache.

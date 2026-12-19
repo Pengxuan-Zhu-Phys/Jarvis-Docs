@@ -1,7 +1,8 @@
 ---
 page_type: operations
-applies_to: Jarvis-PLOT 2.1.17
+applies_to: Jarvis-PLOT 2.2.1
 sources:
+  - cmd: jplot fonts -h
   - tex: 50-plot-tools
   - tex: 46-plot-layers
   - tex: 47-plot-transforms
@@ -43,7 +44,7 @@ See [jplot Commands](cli.md#the-diagnostic-codes) for the code families.
 5. For `asks for axes '<name>', which this style card does not provide`, use an axes name from `jplot cap styles`.
 6. Run `jplot doctor` again until it gives no `[error]` block.
 
-If each figure fails with `forest font 'Fira code' is unavailable`, install the font Fira Code. See [Style Cards and Fonts](style.md#fonts). To draw at once without the font, use `--print`.
+If the error names a font, run `jplot fonts check`. Check the weight and style as well as the family. See [Style Cards and Fonts](style.md#fonts).
 
 If `Jarvis plot <file>` stops with exit code 2 and names `gen-plot-yaml`, the file is a task card, not a scene. Run `Jarvis gen-plot-yaml <card>` and draw the scene that it writes.
 
@@ -100,7 +101,7 @@ See [Figures and Layers](figures-layers.md#legends-from-layers).
 ## The figure is not where you expect
 
 1. Look in `output.dir`. The default is `plots/` in the workdir, next to the scene.
-2. `--out` does not change the folder of the figures. It applies only to `--parse-data` and `flowchart`.
+2. `--out` does not change the folder of the figures. For a plot scene, `--out` sets the YAML path with `--parse-data`.
 3. A figure with `enable: false` is skipped.
 
 ## The figure has the Jarvis badge
@@ -124,7 +125,7 @@ At the end of a scan, Jarvis-HEP writes the scene `images/<scan>/plot.yaml` and 
     jplot images/<scan>/plot.yaml
     ```
 
-2. If the message names the font Fira Code, install the font. See [Style Cards and Fonts](style.md#fonts).
+2. If the message names Fira Code, check the installed weights with `jplot fonts list --filter Fira`. See [Style Cards and Fonts](style.md#fonts).
 3. For a different error, run `jplot doctor` on `plot.yaml`. Then edit the scene as a normal scene.
 
 ## Next steps

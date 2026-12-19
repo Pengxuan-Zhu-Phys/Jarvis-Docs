@@ -2,6 +2,8 @@
 page_type: operations
 applies_to: Jarvis-HEP 2.1.5
 sources:
+  - code: Jarvis-HEP/jarvishep2/io/archiver.py
+  - code: Jarvis-HEP/jarvishep2/io/database.py
   - tex: 36-outputs
   - cmd: Jarvis convert -h
 ---
@@ -58,15 +60,18 @@ df = pd.read_csv("outputs/scan-01/DATABASE/samples.csv")
 ok = df[df["status"] == "Completed"]
 ```
 
-The CSV has a row for each point, also for a failed point. The columns `uuid`, `sample_index`, `status` and `LogL` are always there. `LogL` is empty for a point without a value. `status` is `Completed` or `Failed`.
+The CSV contains the archived points, including failed evaluations. Check the columns `uuid`, `sample_index`, `status` and `LogL`. `LogL` is empty for a point without a value. `status` is `Completed` or `Failed`.
 
-After a resume, some points can have two rows with the same `uuid`. The same is true if you start a scan again over an existing `DATABASE/`. Before you count or weight the points, keep one row for each `uuid`:
+After a crash or a resume, [check for missing and repeated points](checkpoint.md#check-the-saved-results). For a single CSV file, inspect all rows with a repeated UUID.
 
 ```python
-ok = ok.drop_duplicates("uuid", keep="last")
+repeated = df.loc[df["uuid"].duplicated(keep=False)]
+print(repeated.sort_values("uuid"))
 ```
 
-You can also give `samples.csv` to the `CSV` sampler to run the points again. See [CSV](../samplers/csv.md).
+If two rows disagree, check the inputs and the logs before you select a result. For multiple shards, combine the tables before this check.
+
+To [replay the points](../samplers/csv.md#run-the-best-points-again), keep the UUID and select only the input parameters. Exclude `status` and `sample_index` from the inputs.
 
 ## Read the HDF5 record
 
@@ -82,7 +87,7 @@ print(len(rows), rows[0]["LogL"])
 
 Each document holds the variables, each kept output, the likelihood terms, `LogL`, `uuid`, `sample_index` and `status`. `product_list`, `bucket_dir` and `bucket_id` give the place of the files of the point.
 
-The archiver adds records in batches. During a scan, the file is behind the scan by one batch or less.
+The archiver adds records in batches. Pending batches can still be in Redis when you read the file.
 
 ### Large scans: shards
 
@@ -111,6 +116,10 @@ HDF5 → CSV  (converted)
 ```
 
 `Jarvis convert` reads each `DATABASE/*.hdf5`. It does not use Redis. `samples.csv.md5` tells it if the HDF5 changed after the last export.
+
+!!! danger "WARNING"
+    Check the conversion status of each shard. If a shard is `empty`, an older CSV with the same name can still enter the plot.
+    Move that CSV out of `DATABASE/` before you make the plot.
 
 ## Find the files of one point
 

@@ -22,17 +22,17 @@ Jarvis-HEP is a Python framework for likelihood-based parameter scans in high-en
 
 ## The five packages
 
-One command, `pip install Jarvis-HEP`, installs all five packages. This site documents these versions:
+The command `pip install Jarvis-HEP` installs all five packages. The table lists the versions for this guide. Your installed versions can differ.
 
 | Package | Version | What it gives you |
 | --- | --- | --- |
 | Jarvis-HEP | 2.1.5 | The scan framework and the `Jarvis` command |
 | Jarvis-HEP-Sampler | 1.2.2 | A kit to write your own sampler, and the `jsampler` command |
 | Jarvis-Operas | 1.6.1 | Python functions that run inside a scan, and the `jopera` command |
-| Jarvis-PLOT | 2.1.17 | Figures from a YAML file, and the `jplot` command |
+| Jarvis-PLOT | 2.2.1 | Figures from a YAML file, and the `jplot` command |
 | Jarvis-HEP-Portal | 1.5.6 | Input and output file formats for external programs, and the `jportal` command |
 
-To see the versions on your computer, run `Jarvis --version`.
+Run `Jarvis --version` to see your versions. The [plot gallery](jarvisplot/gallery.md) and [research examples](examples/examples.md) identify the versions that produced the figures.
 
 ## Start here
 
@@ -47,7 +47,7 @@ To see the versions on your computer, run `Jarvis --version`.
 - Each `Jarvis` command prints its help with `-h`. `Jarvis man <topic>` prints the reference for a task-card key.
 - [Troubleshooting](reference/troubleshooting.md) lists symptoms, causes and fixes.
 - Report a bug on [GitHub](https://github.com/Pengxuan-Zhu-Phys/Jarvis-HEP/issues).
-- A PDF manual has the same content in more detail. See [Citing Jarvis and the PDF Manual](reference/citing.md).
+- The PDF manual gives more background. See [Citing Jarvis and the PDF Manual](reference/citing.md).
 
 ## License
 

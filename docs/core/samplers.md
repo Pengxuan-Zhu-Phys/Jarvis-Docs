@@ -2,6 +2,8 @@
 page_type: reference
 applies_to: Jarvis-HEP 2.1.5
 sources:
+  - code: Jarvis-HEP/jarvishep2/runtime/sample_executor.py
+  - code: Jarvis-HEP/jarvishep2/calculators/profile1d.py
   - tex: 07-sampling-block
   - tex: 30-multinest
   - cmd: Jarvis man yaml.Sampling --json
@@ -144,7 +146,7 @@ Sampling:
       - {name: nuis_pull, expression: "-0.5*z**2"}
     target_mode: max
     max_attempt: 50
-    rerun_physics: true
+    rerun_physics: false
 ```
 
 | Key | Type | Default | Required | Meaning |
@@ -152,13 +154,13 @@ Sampling:
 | `method` | string | `Profile1D` | No | The search method. `Profile1D` is a golden-section search over one parameter |
 | `variables` | list | none | Yes | Jarvis-HEP reads only the first entry: its `name` and its `parameters.min` and `max` |
 | `log_likelihood` | list | none | No | Named expressions that Jarvis-HEP adds to the score that it optimizes |
-| `pass_condition` | list | none | No | Named true or false expressions. The result is in the observable `nuisance_pass`. They do not change the best value. A point that does not pass becomes a failed point |
+| `pass_condition` | list | none | No | Named true or false expressions. The result is in the observable `nuisance_pass`. They break ties between equal scores. A point that does not pass becomes a failed point |
 | `target_mode` | `min` or `max` | `min` | No | The search direction. Use `max` for log-likelihood terms |
-| `max_attempt` | integer | `50` | No | The number of trial values for each point |
+| `max_attempt` | integer | `50` | No | The trial budget. Version 2.1.5 tries at least two values |
 | `rerun_physics` | boolean | `true` | No | `true` runs the calculators and operas again for each trial value |
 
-!!! warning "CAUTION"
-    With `rerun_physics: true`, each point runs its complete workflow one time for each trial value. A scan of N points with `max_attempt: 50` can start 50 × N calculator runs. Set `rerun_physics: false` when no calculator reads the nuisance parameter.
+!!! danger "WARNING"
+    If only the expressions use the nuisance parameter, set `rerun_physics: false`. With `true`, version 2.1.5 can pair the best parameter with outputs from the last trial.
 
 [Nuisance Parameters](../samplers/nuisance.md) gives the search, the outputs and the failure modes.
 

@@ -93,15 +93,15 @@ In the commands:
 The modules build in layers. Only `required_modules` sets their order. The log of each module is `<LibDeps.path>/logs/library-<name>.log`. For each command, it gives the command, the directory, the screen output, the exit code (`rc`) and the time (`dur`):
 
 ```text
-·•· Jarvis-HEP.LibDeps.Tool 
-	-> 12-14 13:00:28.838 - [INFO] >>> 
- Run installation command -> 
-	cp /home/you/project/calc/addone.py /home/you/project/deps/build/Tool/addone.py 
- in path -> 
-	/home/you/project/deps/build 
- Screen output -> 
+·•· Jarvis-HEP.LibDeps.Tool
+	-> 12-14 13:00:28.838 - [INFO] >>>
+ Run installation command ->
+	cp /home/you/project/calc/addone.py /home/you/project/deps/build/Tool/addone.py
+ in path ->
+	/home/you/project/deps/build
+ Screen output ->
 
- Command Summary -> [install#00002] 
+ Command Summary -> [install#00002]
 	 rc -> 0 	 dur -> 0.006s 	combined output -> 0B
 ```
 

@@ -198,6 +198,8 @@ The four `interp1` functions show the four interpolation modes: linear or logari
 
 `jopera interp list` and `jopera interp validate` show the manifest of the shipped curves. Jarvis-Operas compiles the curves into `~/.jarvis/operas/curve-cache/` at the first use. `jopera init` does this before the first use.
 
+<span id="hts-higgstools"></span>
+
 ## Your own functions
 
 A namespace that you load yourself joins this list. See [Use the Jarvis-Operas Registry](jarvis-operas.md#add-your-own-functions).

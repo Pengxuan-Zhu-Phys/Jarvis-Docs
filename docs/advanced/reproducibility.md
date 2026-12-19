@@ -2,6 +2,8 @@
 page_type: concept
 applies_to: Jarvis-HEP 2.1.5
 sources:
+  - code: Jarvis-HEP/jarvishep2/runtime/_resume_service.py
+  - code: Jarvis-HEP/jarvishep2/sampling/csv_sampler.py
   - tex: 44-reproducibility
   - tex: 34-project-cli
   - cmd: Jarvis project pack -h
@@ -22,10 +24,10 @@ An analogy: a recipe with the exact amounts, the oven temperature and the brand 
 
 **What Jarvis-HEP does.** For a fixed task card and a fixed `Bounds.seed`:
 
-- **The points are the same for the fixed-set and contour methods.** These methods are `Random`, `Grid`, `CSV`, `Bridson` and `AdaptiveBridson`. Each UUID comes from the method, the seed and the index of the point. The random numbers of each point come from the seed, not from the Worker.
-- **A resume gives the same points for these methods.** The method proposes the same points with the same UUIDs, and no point is missing. The points after the last checkpoint run again, so some UUIDs have two rows. See [Checkpoint and Resume](../running/checkpoint.md).
-- **A replay is exact.** A `CSV` card runs exported points again with their UUIDs. See [CSV](../samplers/csv.md#run-the-best-points-again).
-- **A sampler that you wrote is tied to its file.** Its points depend only on the seed and the index. A SHA-256 binds each scan to the file that drew its points. See [Write and Load Your Own Sampler](../samplers/external.md#interrupt-and-resume).
+- **Repeat a draw.** Keep the seed, the input files and the method settings fixed. For example, `Random` uses the seed and the point index to make each UUID.
+- **Resume a scan.** The checkpoint records sampler progress. A crash can leave missing or repeated rows in the database. [Check the saved results](../running/checkpoint.md#check-the-saved-results) before you analyse them.
+- **Replay a CSV file.** Keep the original UUIDs and the input columns. Without a UUID, the sampler uses the file path and row number to make one. See [CSV](../samplers/csv.md#run-the-best-points-again).
+- **A sampler that you wrote is tied to its file.** A SHA-256 binds each scan to the file that drew its points. See [Write and Load Your Own Sampler](../samplers/external.md#interrupt-and-resume).
 
 A test ran one `Random` card with `seed: 7` and 50 points, one time with 1 Worker and one time with 3 Workers. The two `samples.csv` files had the same 50 UUIDs and the same values.
 
@@ -40,9 +42,9 @@ The nested methods, `Dynesty` and `MultiNest`, are different. Each proposed poin
 
 **The result you want.** You know when two runs give the same points and when they give different points.
 
-**What Jarvis-HEP does.** Each run has a seed. `Bounds.seed` has the default `0`, and `0` is a seed like each other value. Thus a card without a seed gives the same points at each run. In a test, two runs of one card without `seed` gave the same 20 UUIDs.
+**What Jarvis-HEP does.** For `Random`, `Bounds.seed` defaults to `0`. Two runs of the same card without a seed use the same random stream. Set a different seed for a different stream. For example, set `seed: 7` for a second run.
 
-Thus a seed does not give reproducibility. You have it already. A seed gives *independence*. To get two different sets of points from one card, give the two runs two different seeds. A run with `seed: 7` and a run without a seed had no common UUID.
+For `CSV`, the file supplies the points. Its `Bounds` block does not accept `seed`.
 
 See [The Sampling Block](../core/samplers.md#bounds).
 
@@ -92,7 +94,7 @@ The output of `Jarvis --version --json`:
     {"name": "Jarvis-HEP", "version": "2.1.5"},
     {"name": "Jarvis-HEP-Sampler", "version": "1.2.2"},
     {"name": "Jarvis-Operas", "version": "1.6.1"},
-    {"name": "Jarvis-PLOT", "version": "2.1.17"},
+    {"name": "Jarvis-PLOT", "version": "2.2.1"},
     {"name": "Jarvis-HEP-Portal", "version": "1.5.6"}
   ]
 }
@@ -103,7 +105,7 @@ The output of `Jarvis --version --json`:
 Do these steps for each scan that goes into a paper:
 
 1. Put the card in version control. Set a `Bounds.seed` and a `Scan.name` that tells what the scan is. Write the versions of the tools in `README.md`.
-2. Run the scan. If it stops, resume it. An interruption costs at most the work since the last checkpoint.
+2. Run the scan. If it stops, [back up the results before you resume](../running/checkpoint.md#resume-after-a-stop).
 3. Archive `outputs/<scan>/`, or pack the project with `Jarvis project pack . --repro`.
 4. Keep the plot scenes of the figures in the same project. See [Plot Recipes](../jarvisplot/recipes.md).
 5. To check again, unpack the archive. Run `Jarvis check` on known points. Then run the scan again, or replay the published points with a `CSV` card.

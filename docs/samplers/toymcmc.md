@@ -2,6 +2,7 @@
 page_type: sampler
 applies_to: Jarvis-HEP 2.1.5
 sources:
+  - code: Jarvis-HEP/jarvishep2/sampling/Source/MCMC/chain_history.py
   - tex: 22-toymcmc
   - cmd: Jarvis man sampler.ToyMCMC --json
   - cmd: Jarvis man sampler.mcmc-runtime
@@ -87,11 +88,16 @@ The sampler also writes two diagnostic files in the same directory:
 - `sampler_summary.json`: the totals, the acceptance rate, R-hat and ESS, and one record for each chain.
 - `chain_history.csv`: one row for each step, with the columns `chain_id`, `step`, `accepted`, `weight`, `logl`, `temperature` and `state`.
 
-To get the chain as a posterior sample, read `chain_history.csv`. Do not use the rows of `samples.csv` as a posterior: rejected proposals are also in it.
+!!! danger "WARNING"
+    Do not use all evaluated proposals as posterior samples. A rejected proposal leaves the chain at its current position. Count that position again for the rejected step.
+
+Use `chain_history.csv` to check the sequence of steps. The `state` column holds an event label. The parameter coordinates are in the database. In the history, `weight` is 1 for an acceptance and 0 for a rejection. It does not count how long the chain stayed at a position.
 
 ## Checkpoint and resume
 
 The checkpoint is `checkpoints/<scan>/ToyMCMC/runtime.pickle`. The sampler saves it at each heartbeat and at the end. It holds the position, the counters and the random state of each chain, and the proposals in progress. A stop with **Ctrl+C** exits with code 130 and keeps the last save. A resume continues each chain from the saved step. It evaluates the saved proposals again with the same UUIDs.
+
+The sampler appends rows to `chain_history.csv`. Steps after the last checkpoint can appear twice after a resume. Check each pair of `chain_id` and `step` before you analyse the chain. Keep repeated positions at different steps.
 
 A change to the `Sampling` block makes the checkpoint incompatible. Jarvis-HEP then stops and does not start a new chain. A change of the constants in Jarvis-Operas has the same effect. See [Checkpoint and Resume](../running/checkpoint.md).
 
@@ -148,10 +154,12 @@ mean ESS (logL)             | 20.5
 ```
 
 - `proposed` minus `rejected outside the prior` is `submitted`. These proposals did not go to a worker.
-- `R-hat (logL)` compares the chains. A value near 1.0 means that the chains agree. A value above about 1.1 means that the chains did not mix. In this example, the eggbox has many separate peaks and the chains are short, so R-hat is 3.2.
-- `mean ESS (logL)` is the mean number of independent steps in each chain.
+- `R-hat (logL)` compares the variation within and between chains.
+- `mean ESS (logL)` estimates the mean effective sample size of the log L series across chains.
 
-R-hat and ESS use the log L of the accepted steps. They are a check, not a proof of convergence.
+!!! warning "CAUTION"
+    Both diagnostics use only accepted steps from the last 256 events of each chain. A long sequence of rejections can leave both numbers unchanged.
+    Inspect the full history, including rejected steps. Check the parameters separately before you conclude that the chains agree.
 
 ## Summary
 

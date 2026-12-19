@@ -2,6 +2,7 @@
 page_type: sampler
 applies_to: Jarvis-HEP 2.1.5
 sources:
+  - code: Jarvis-HEP/jarvishep2/sampling/mcmc_sampler.py
   - tex: 29-ptensemble
   - cmd: Jarvis man sampler.PTEnsemble --json
   - code: Jarvis-HEP/jarvishep2/sampling/ptensemble.py
@@ -67,7 +68,7 @@ The ladder codes are the codes of [PTMCMC](ptmcmc.md#keys). A `stretch_a` of 1 o
 
 ## Outputs
 
-The outputs are the outputs of [PTMCMC](ptmcmc.md#outputs). For the posterior, use only the cold chain: `temperature` equal to `1.0` in `chain_history.csv`, or `chain_id` equal to `0` in `samples.csv`.
+The outputs are the outputs of [PTMCMC](ptmcmc.md#outputs). For the posterior, follow the cold chain at `temperature` equal to `1.0` in `chain_history.csv`. Filtering `samples.csv` by `chain_id` alone also keeps rejected proposals.
 
 ## Checkpoint and resume
 

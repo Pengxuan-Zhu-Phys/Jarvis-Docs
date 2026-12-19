@@ -92,7 +92,7 @@ Jarvis --version --json
     {"name": "Jarvis-HEP", "version": "2.1.5"},
     {"name": "Jarvis-HEP-Sampler", "version": "1.2.2"},
     {"name": "Jarvis-Operas", "version": "1.6.1"},
-    {"name": "Jarvis-PLOT", "version": "2.1.17"},
+    {"name": "Jarvis-PLOT", "version": "2.2.1"},
     {"name": "Jarvis-HEP-Portal", "version": "1.5.6"}
   ]
 }

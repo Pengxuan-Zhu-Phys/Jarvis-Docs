@@ -10,11 +10,11 @@ Jarvis-HEP, Jarvis-HEP-Sampler, Jarvis-Operas, Jarvis-PLOT and Jarvis-Portal.
 
 ## Status
 
-The pages describe Jarvis-HEP 2.1.2 and Jarvis-PLOT 2.1.13. Each page starts with front
-matter (`page_type`, `applies_to`, `sources`) and follows the current writing standard.
-Its `applies_to` field gives the package version that the page was checked against. The
-research example pages keep their scenes and figures as they were made with
-Jarvis-PLOT 1.x. The old pages are in `archive/`.
+The guide covers Jarvis-HEP 2.1.5. The installation, plotting commands and font
+instructions cover Jarvis-PLOT 2.2.1. Each page lists its reference versions
+in `applies_to` and its sources in `sources`. Jarvis-PLOT 2.1.17 produced the
+gallery figures. The research examples keep their original Jarvis-PLOT 1.x
+scenes and figures. The retired pages are in `archive/`.
 
 ## Writing rules
 

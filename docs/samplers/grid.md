@@ -2,6 +2,7 @@
 page_type: sampler
 applies_to: Jarvis-HEP 2.1.5
 sources:
+  - code: Jarvis-HEP/jarvishep2/runtime/_resume_service.py
   - tex: 18-grid
   - cmd: Jarvis man sampler.Grid --json
   - code: Jarvis-HEP/jarvishep2/sampling/grid.py
@@ -60,7 +61,7 @@ Declare the distribution that you want on each axis. Do not space the physical v
 
 ## Checkpoint and resume
 
-The checkpoint directory is `checkpoints/<scan>/Grid/`. `all.pickle` holds the points of the grid and their UUIDs. Jarvis-HEP writes it one time, at the start. `runtime.pickle` holds the position in the grid and the unfinished points. A resume reads the points from `all.pickle`, so a resumed scan always continues on the same grid. See [Checkpoint and Resume](../running/checkpoint.md).
+The checkpoint directory is `checkpoints/<scan>/Grid/`. `all.pickle` holds the points of the grid and their UUIDs. Jarvis-HEP writes it one time, at the start. `runtime.pickle` holds the position in the grid and the unfinished points. Keep both files together. If `all.pickle` is missing, even `--resume` can delete the checkpoint and start the grid again. See [Checkpoint and Resume](../running/checkpoint.md).
 
 ## Reading the log
 

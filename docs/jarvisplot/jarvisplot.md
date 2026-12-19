@@ -1,7 +1,8 @@
 ---
 page_type: concept
-applies_to: Jarvis-HEP 2.1.5, Jarvis-PLOT 2.1.17
+applies_to: Jarvis-HEP 2.1.5, Jarvis-PLOT 2.2.1
 sources:
+  - cmd: jplot fonts -h
   - tex: 41-jarvisplot
   - cmd: jplot -h
   - cmd: Jarvis plot -h
@@ -67,7 +68,7 @@ The `jplot` commands are in groups:
 | Discover | `data`, `cap`, `man`, `explain`, `fonts` | Examine a data file, list the legal names, read the manual, explain a `JP-*` code |
 | Draft and edit | `template`, `suggest`, `config` | Get a template, make a scene from data, edit a scene by address |
 | Judge | `dryrun`, `doctor` | Examine a scene without drawing it |
-| Render | `jplot <file>` | Draw the figures |
+| Render | `jplot <file>`, `jplot report`, `jplot flowchart` | Draw figures, build A4 reports or draw workflow diagrams |
 | Maintain | `cache` | List or clean the plot caches |
 
 See [jplot Commands](cli.md) for each command.
@@ -103,7 +104,7 @@ images/<scan>/
 - A failed figure does not stop the run. The log `core.log` then gives the line `plot YAML ready (render with: Jarvis plot <path>)`.
 
 !!! warning "CAUTION"
-    These figures need the font Fira Code. If the font is not installed, the scan completes, but `samples.png` is missing. Install the font, then run `Jarvis plot images/<scan>/plot.yaml`. See [Style Cards and Fonts](style.md#fonts).
+    If the log names a missing font, run `jplot fonts check`. Install the missing faces, then run `Jarvis plot images/<scan>/plot.yaml`. See [Style Cards and Fonts](style.md#fonts).
 
 To write the scene again from the current data, also for a stopped or a running scan:
 

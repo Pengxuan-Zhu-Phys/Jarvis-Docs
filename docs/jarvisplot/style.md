@@ -1,7 +1,10 @@
 ---
 page_type: reference
-applies_to: Jarvis-PLOT 2.1.17
+applies_to: Jarvis-PLOT 2.2.1
 sources:
+  - cmd: jplot -h
+  - code: Jarvis-PLOT/jarvisplot/fontsys/card.py
+  - code: Jarvis-PLOT/jarvisplot/fontsys/installer.py
   - tex: 49-plot-style
   - cmd: jplot cap styles
   - cmd: jplot cap cmaps --json
@@ -48,11 +51,17 @@ The cards for a figure on paper:
 Each of these cards, except the pie, also has `axlogo`, the small badge in the corner. For a figure on a web page, see [Web cards](#web-cards).
 
 - Without `style`, a figure with layers uses `[a4paper_2x1, rect]`. A figure type uses `[a4paper_2x1, rectcmap]`.
-- A `2x1` card is 3.3 × 2.75 inches. Two figures fit side by side on an A4 page. A `4x1` card fits four. A `1x1` ternary card is 6.7 × 5.6 inches.
+- The `[a4paper_2x1, rect]` card is 3.3 × 2.75 inches. Two figures fit side by side on an A4 page. A `4x1` card fits four. A `1x1` ternary card is 6.7 × 5.6 inches.
 - The sizes are fixed. The position of each axes is fixed, as a part of the figure. The correlation matrix, the forest and the pie calculate their size from the data.
 - The `a4paper` cards have a white plot area and black ticks. The `gambit` cards have a black plot area, white ticks that point inwards, the colour map `gambit_cmap` and a GAMBIT badge.
 - On a linear axis of an `a4paper` card, Jarvis-PLOT selects four to six ticks with a label. Ticks that you write replace them.
 - A card with `axlogo` draws the Jarvis badge. Only the option `--print` removes it. Use `--print` for the final figures.
+
+### Publication figures
+
+Use `publication_2x1` to align panels and labels on a 5 pt grid. For example, change the style in the [quick start](quickstart.md) to `[publication_2x1, rectcmap]`. Keep `ax` for the scatter and `axc` for the colour bar.
+
+The eight layouts use the same axes names as the corresponding `a4paper_2x1` cards in the table. Run `jplot demo.yaml --design` to see the grid and component boundaries.
 
 ### Web cards
 
@@ -216,49 +225,23 @@ frame:
 
 ## Fonts
 
-Jarvis-PLOT uses one typography card for all figures. The card contains seven roles: `title`, `axis_label`, `tick`, `legend`, `text`, `annotation` and `caption`. Each role has a family, a size, a weight and a style.
+Figures, reports and flowcharts share a font library. Each component keeps its own size, weight and style. Put quotes around an alias in YAML, for example `"@sans"`.
 
-- The words use Helvetica (sans serif) or STIXGeneral (serif).
-- A formula between dollar signs uses the math mode of Matplotlib, with the font set `stix`. This is not LaTeX.
-- If Helvetica is not installed, Jarvis-PLOT uses the first of Arial, Liberation Sans, Nimbus Sans and DejaVu Sans, and tells you. Each other missing family is an error.
-- A value in the scene replaces the value of your font card. Your font card replaces the style card. The style card replaces the recommended card.
+| Alias | Default | Use |
+| --- | --- | --- |
+| `@sans` | Helvetica | Sans serif text |
+| `@serif` | STIXGeneral | Serif text |
+| `@mono` | Fira Code | Monospaced text and the badge |
+| `@body` | Arial | Report text |
+| `@math` | `stix` | Matplotlib MathText |
 
-!!! warning "CAUTION"
-    The `a4paper`, `gambit` and `corrplot` cards also use the font Fira Code, for the badge and for the ticks of a triangle. If the font is not installed, each figure with the badge fails: `forest font 'Fira code' is unavailable`. The exit code is `1`. `jplot doctor` and `jplot fonts check` do not find this problem.
+Run `jplot fonts check` before you draw. A family can be present but lack the requested weight or style. Check the selected file with `jplot fonts resolve @mono --weight 600`.
 
-To install Fira Code:
+1. To get Fira Code and Liberation Sans, run `jplot fonts install standard`. This command needs internet access. Drawing a figure does not download fonts.
+2. For an offline installation, copy a local font file to the computer. Run `jplot fonts install ./FiraCode-Regular.ttf` for that file. Install each weight that the figure needs.
+3. Run `jplot fonts check` again. The default check accepts declared substitutions. Add `--strict` to reject them.
 
-1. Install the package of your system:
-
-    - Ubuntu and Debian: `sudo apt install fonts-firacode`
-    - macOS with Homebrew: `brew install --cask font-fira-code`
-
-2. Let Matplotlib search for the fonts again:
-
-    ```bash
-    jplot fonts list --refresh --filter Fira
-    ```
-
-3. Check the font. The command prints the path of the font file:
-
-    ```bash
-    jplot fonts resolve "Fira Code"
-    ```
-
-If you cannot install the font, draw with `--print`. A figure without the badge does not need the font. The triangle cards always need it.
-
-`jplot fonts` shows and changes the card:
-
-| Command | What it does |
-| --- | --- |
-| `jplot fonts show [ROLE]` | The card in use, or one role. `--recommended` shows the bundled card |
-| `jplot fonts list` | The fonts that Matplotlib knows, with their paths. `--filter TEXT` limits the list |
-| `jplot fonts resolve FAMILY` | The font file that a family gives |
-| `jplot fonts check` | Checks the fonts of the card and tells each Helvetica replacement |
-| `jplot fonts set PATH VALUE` | Changes one value of your card |
-| `jplot fonts reset [PATH]` | Restores one value, or the full card, to the recommended card |
-
-Your changes go into `~/.jarvis/plot-fonts.json`. They apply to all scenes on this computer.
+The font settings are in `plot-fonts.json` under `JARVIS_HOME`, which defaults to `~/.jarvis`. To inspect or change a setting, see [Font commands](cli.md#fonts).
 
 ## The design overlay
 
@@ -278,7 +261,7 @@ A figure with `layers: []` has no data. It is a layout reference. For `[a4paper_
 - The block `Debug` of the style card sets how the overlay looks.
 
 !!! warning "CAUTION"
-    The option `--debug` of the command adds messages to the log. It does not draw the overlay, except for a pie without the key `debug`. For all other figures, the overlay is the key `debug` in the scene.
+    The option `--debug` of the command adds messages to the log. It does not draw the overlay, except for a pie without the key `debug`. Use `debug: true` for the dimension lines. Use `--design` for the grid.
 
 ## Failure modes
 
@@ -291,5 +274,5 @@ A figure with `layers: []` has no data. It is a layout reference. For `[a4paper_
 | Tick positions of the card are lost | A list in `frame` replaces the list of the card | Write each entry that you want |
 | The badge is on the final figure | No `--print` | Draw the final figures with `--print` |
 | No dimension lines with `--debug` | Except for a pie, `--debug` changes only the log | Add `debug: true` to the figure |
-| `forest font 'Fira code' is unavailable` | The font Fira Code is not installed | Install it. See [Fonts](#fonts). Or draw with `--print` |
+| A weight or style of Fira Code is missing | The selected file lacks that face | Run `jplot fonts install standard` and [check the fonts](#fonts) |
 | A message about a missing font | The family of a role is not installed | Run `jplot fonts check`. Install the font, or change the role with `jplot fonts set` |

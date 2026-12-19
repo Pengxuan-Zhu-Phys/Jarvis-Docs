@@ -2,6 +2,7 @@
 page_type: tutorial
 applies_to: Jarvis-HEP 2.1.5
 sources:
+  - cmd: jplot fonts -h
   - cmd: Jarvis --version --json
   - cmd: Jarvis redis -h
   - cmd: Jarvis man yaml.EnvReqs --json
@@ -82,21 +83,23 @@ On a shared cluster login node, you often cannot use `sudo`. Run `Jarvis redis i
 
 ## Install the font for the figures
 
-Jarvis-PLOT draws the first figures of each scan with the font Fira Code. Without the font, a scan completes, but `samples.png` is missing.
+The default badge uses Fira Code. A scan can finish even if a missing font stops the draw. With Jarvis-PLOT 2.2.1, check the fonts before the first scan.
 
-1. Install the package of your system:
-
-    - Ubuntu and Debian: `sudo apt install fonts-firacode`
-    - macOS with Homebrew: `brew install --cask font-fira-code`
-
-2. Check that Jarvis-PLOT finds the font. The command prints the path of the font file:
+1. Check the fonts available to Jarvis-PLOT.
 
     ```bash
-    jplot fonts list --refresh --filter Fira
-    jplot fonts resolve "Fira Code"
+    jplot fonts check
     ```
 
-See [Style Cards and Fonts](../jarvisplot/style.md#fonts) for a system without this package.
+2. If Fira Code or Liberation Sans is missing, install the standard set on a computer with internet access.
+
+    ```bash
+    jplot fonts install standard
+    ```
+
+3. Run `jplot fonts check` again. Exit code `0` means the check passed.
+
+If your version has no `fonts install` command, install Fira Code with your system package manager. See [Style Cards and Fonts](../jarvisplot/style.md#fonts) for offline installation and other missing fonts.
 
 ## Check the installation
 

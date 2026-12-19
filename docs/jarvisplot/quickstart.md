@@ -1,7 +1,9 @@
 ---
 page_type: tutorial
-applies_to: Jarvis-PLOT 2.1.17
+applies_to: Jarvis-PLOT 2.2.1
 sources:
+  - cmd: jplot -v
+  - cmd: jplot fonts -h
   - tex: 41-jarvisplot
   - tex: 51-plot-recipes
   - cmd: jplot template -h
@@ -15,8 +17,8 @@ On this page, you write a scene for a scatter plot, examine it, and draw it. The
 
 ## Before you start
 
-- Jarvis-HEP is installed. Jarvis-PLOT installs with it. `jplot -v` prints `Jarvis-PLOT 2.1.17`.
-- The font Fira Code is installed. The figures on this page use it for the badge. `jplot fonts resolve "Fira Code"` prints its path. To install it, see [Style Cards and Fonts](style.md#fonts).
+- Jarvis-HEP is installed. Jarvis-PLOT installs with it. `jplot -v` prints `Jarvis-PLOT 2.2.1`.
+- Run `jplot fonts check`. The default badge uses Fira Code. To install it, see [Style Cards and Fonts](style.md#fonts).
 - You have a CSV file with a header line. This page uses `data/points.csv` with the columns `x`, `y` and `LogL`. The `DATABASE/samples.csv` of a scan is also correct.
 
 To make a test file:
